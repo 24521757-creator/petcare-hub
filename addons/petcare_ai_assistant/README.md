@@ -15,7 +15,7 @@ Tích hợp chạy thật hiện dùng petcare.demo.pet của petcare_foundation
 2. Mở sản phẩm → tab Gợi ý theo hồ sơ: loài, kiểu lông, cân nặng thú cưng tối thiểu/tối đa, độ ưu tiên, cờ đã duyệt.
 3. Bán hàng → Đơn hàng → Đơn hàng: tiếp tục dùng form/list chuẩn, không thay logic xử lý đơn ngoài UC-10.
 4. PetCare Hub → Thú cưng → tạo/lưu hồ sơ với loài, cân nặng >0, kiểu lông → Trợ lý gợi ý → Lấy gợi ý sản phẩm.
-5. Quản trị viên: PetCare Hub → Cấu hình API gợi ý → điền model được phép sử dụng và key trong ô che mật khẩu. Key cũ không đọc ngược lên form. Không chụp cấu hình và không gửi key vào chat/Git.
+5. Quản trị viên: PetCare Hub → Cấu hình API gợi ý → chọn OpenAI hoặc Google Gemini → điền model và key tương ứng trong ô che mật khẩu. Chọn Gemini sẽ gợi sẵn gemini-3.1-flash-lite. Key được tách riêng theo nhà cung cấp; đổi nhà cung cấp sẽ xóa key chưa lưu trên form. Không chụp cấu hình có key và không gửi key vào chat/Git.
 
 ## Dữ liệu sản phẩm
 
@@ -29,10 +29,14 @@ Sản phẩm hiện có giữ nguyên, mặc định KHÔNG được duyệt cho
 
 ## API và lỗi
 
-Endpoint cố định https://api.openai.com/v1/chat/completions theo API reference chính thức:
+OpenAI dùng endpoint cố định https://api.openai.com/v1/chat/completions theo API reference chính thức:
 https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 
-Đọc cấu hình PETCARE_AI_API_KEY / PETCARE_AI_MODEL từ environment hoặc ir.config_parameter: petcare_ai.api_key / petcare_ai.model. Form cấu hình dùng tham số DB; nếu env có giá trị thì env được ưu tiên. Không có model mặc định để tránh gọi nhầm tài khoản/model.
+Google Gemini dùng API native `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, xác thực bằng header `x-goog-api-key` (key không nằm trong URL). Model mặc định Gemini: `gemini-3.1-flash-lite`; cần quyền/hạn mức của tài khoản. Chỉ nhận candidate STOP và phần text không phải thought; phản hồi bị chặn/cắt ngắn dùng fallback. Output budget 2048 token.
+
+Tài liệu: https://ai.google.dev/api/generate-content và https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite
+
+Provider lấy từ `petcare_ai.provider` (mặc định openai để giữ tương thích). OpenAI đọc PETCARE_AI_API_KEY / PETCARE_AI_MODEL hoặc petcare_ai.api_key / petcare_ai.model. Gemini đọc PETCARE_GEMINI_API_KEY / PETCARE_GEMINI_MODEL hoặc petcare_ai.gemini.api_key / petcare_ai.gemini.model. Form cấu hình dùng tham số DB; env có giá trị thì được ưu tiên. Không dùng lại key OpenAI khi chọn Gemini. Tên model không chấp nhận email/đường dẫn.
 
 Chỉ gửi loài/cân nặng/kiểu lông và tên/ID tối đa 3 sản phẩm đã chọn; không gửi tên thú cưng/chủ, địa chỉ, ghi chú. API viết lời khuyên tiếng Việt, không quyết định danh sách sản phẩm. Lời khuyên vẫn cần nhân viên kiểm tra và không thay thế bác sĩ thú y. Không có cơ chế chứng minh tự động mọi câu LLM đều đúng; nhân viên phải xem lại nội dung.
 
@@ -52,5 +56,7 @@ Cập nhật lần sau dùng -u thay -i. Không cần down hoặc restore databa
 Chạy integration test bằng Odoo shell: exec nội dung tests_runtime.py rồi gọi run(env). Bộ test dùng savepoint, rollback tất cả fixture. Chi tiết kết quả/ảnh trong gói minh chứng đi kèm.
 
 5 nhóm test đã chạy đạt trên Odoo: lọc chó ≤3, lọc mèo/biên cân nặng/không ứng viên, dữ liệu sai, API lỗi và fallback, thiếu cấu hình/quyền public. API success/error được MOCK ở HTTP transport (unittest.mock), KHÔNG phải lời gọi model thật. UI fallback đã chạy thật không key, chụp ảnh có nhãn TEST; dữ liệu tạm đã xóa, fingerprint dữ liệu cũ khớp trước/sau.
+
+Kiểm thử bổ sung Gemini tại `tests_gemini.py`: payload native, response parsing, bỏ thought, xử lý safety/truncation/JSON sai, fallback timeout/HTTP/kết nối, phân tách key và chặn nhập email làm model. Các request trong test đều mock; chưa khẳng định gọi Gemini thật thành công trước khi người dùng nhập key.
 
 Chưa nghiệm thu: API thật (thiếu key/model); petcare_pet_profile chuẩn; metadata đã xác minh cho sản phẩm đang có; hồ sơ thú cưng thật để dùng nghiệp vụ. Không ghi các phần đó là hoàn thành.
