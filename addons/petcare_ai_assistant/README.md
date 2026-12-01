@@ -59,4 +59,6 @@ Chạy integration test bằng Odoo shell: exec nội dung tests_runtime.py rồ
 
 Kiểm thử bổ sung Gemini tại `tests_gemini.py`: payload native, response parsing, bỏ thought, xử lý safety/truncation/JSON sai, fallback timeout/HTTP/kết nối, phân tách key và chặn nhập email làm model. Các request trong test đều mock; chưa khẳng định gọi Gemini thật thành công trước khi người dùng nhập key.
 
-Chưa nghiệm thu: API thật (thiếu key/model); petcare_pet_profile chuẩn; metadata đã xác minh cho sản phẩm đang có; hồ sơ thú cưng thật để dùng nghiệp vụ. Không ghi các phần đó là hoàn thành.
+Ngày 01/12/2026 đã kiểm thử Gemini thật bằng key người dùng nhập riêng trong Odoo: ca chó và mèo đều HTTP 200; ca thiếu kiểu lông và không có ứng viên không gọi mạng; ca dùng key giả cố ý sai nhận HTTP 400 và fallback. Cả 5 ca đạt; fixture rollback, dữ liệu cũ không đổi. Lần thử đầu gặp HTTP 503, một lần chạy lại có kiểm soát sau đó thành công; ứng dụng không tự retry. Không đưa key vào source/ảnh/log.
+
+Chưa nghiệm thu: petcare_pet_profile chuẩn; metadata đã xác minh cho sản phẩm đang có; hồ sơ thú cưng thật để dùng nghiệp vụ. Không ghi các phần đó là hoàn thành.
