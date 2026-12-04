@@ -3,6 +3,7 @@ import json
 from unittest.mock import patch
 import requests
 from odoo.exceptions import UserError
+from odoo.addons.petcare_ai_assistant.tests_acceptance import fixtures, good_response
 
 
 def run(env):
@@ -24,12 +25,16 @@ def run(env):
     try:
         with env.cr.savepoint():
             Advice = env['petcare.ai.advice']
-            pet = env['petcare.demo.pet'].create({'name':'TN09 GEMINI TEST rollback','owner_id':env.user.partner_id.id,'species':'dog','weight':8,'pc_ai_coat':'short'})
-            product = env['product.template'].create({'name':'TN09 GEMINI TEST product','pc_ai_enabled':True,'pc_ai_species':'dog','pc_ai_coat':'short','pc_ai_priority':-2000})
+            wh, partner, pet, cat, product_factory = fixtures(env)
+            product = product_factory('GEMINI')
             config = {'provider':'gemini','model':'gemini-3.1-flash-lite','key':'test-only-gemini'}
-            good = {'candidates':[{'finishReason':'STOP','content':{'parts':[{'text':'Nội dung suy nghĩ không được hiển thị','thought':True},{'text':'Hãy đọc nhãn sản phẩm và tham khảo bác sĩ thú y khi cần.'}]}}]}
+            def good(*args, **kwargs):
+                response = good_response(*args, **kwargs)
+                response.body['candidates'][0]['content']['parts'].insert(0,
+                    {'text':'Nội dung suy nghĩ không được hiển thị','thought':True})
+                return response
             with patch.object(type(Advice),'_api_config',return_value=config):
-                with patch('requests.post',return_value=Response(good)) as post:
+                with patch('requests.post',side_effect=good) as post:
                     wizard = Advice.create({'pet_id':pet.id})
                     wizard.action_generate()
                     assert wizard.status=='api' and 'suy nghĩ' not in wizard.advice
@@ -40,6 +45,7 @@ def run(env):
                     data=json.loads(body['contents'][0]['parts'][0]['text'])
                     assert set(data)=={'species','weight_kg','coat','products'}
                     assert body['generationConfig']['maxOutputTokens']==2048
+                    assert body['generationConfig']['responseMimeType']=='application/json'
                 results.append({'id':'G01','result':'PASS','mode':'MOCK_GEMINI_SUCCESS','detail':'Native generateContent URL/header/payload; Vietnamese text, thought parts excluded; <=3 products'})
                 for body in [{}, {'candidates':[]}, {'candidates':[{'finishReason':'SAFETY'}]}, {'candidates':[{'finishReason':'MAX_TOKENS'}]}, {'candidates':['invalid']}, {'candidates':[{'finishReason':'STOP','content':{'parts':['invalid']}}]}]:
                     with patch('requests.post',return_value=Response(body)):

@@ -1,0 +1,77 @@
+{
+  "observed_at": "2026-12-04T23:20:53.124124+07:00",
+  "before": {
+    "database": "petcare_hub",
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0,
+    "quants": 2,
+    "business_sha256": "98f7e6f4944c9909219e9056e5c5156391533ff0fb2ba00cb53e99dbc10ed5a1",
+    "canonical_profile_installed": false
+  },
+  "after": {
+    "database": "petcare_hub",
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0,
+    "quants": 2,
+    "business_sha256": "98f7e6f4944c9909219e9056e5c5156391533ff0fb2ba00cb53e99dbc10ed5a1",
+    "canonical_profile_installed": false
+  },
+  "business_data_unchanged": true,
+  "cleanup": {
+    "own_test_records_removed": true
+  },
+  "live_ui": {
+    "status": "api",
+    "count": 3,
+    "detail": "API đã trả lời; diễn giải đã đối chiếu với các câu căn cứ. Tồn khả dụng được kiểm tra khi lấy gợi ý, chưa giữ hàng."
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/01_product_list.png",
+      "url": "http://localhost:8070/odoo/products?view_type=list",
+      "route": "Bán hàng → Sản phẩm → Sản phẩm → Danh sách",
+      "note": ""
+    },
+    {
+      "file": "screenshots/02_product_source.png",
+      "url": "http://localhost:8070/odoo/products/946",
+      "route": "Bán hàng → Sản phẩm → mở sản phẩm → Gợi ý theo hồ sơ",
+      "note": "TEST: nguồn .invalid và ngưỡng đều là fixture; không nhận là nguồn nhà sản xuất"
+    },
+    {
+      "file": "screenshots/03_orders.png",
+      "url": "http://localhost:8070/odoo/orders",
+      "route": "Bán hàng → Đơn hàng → Đơn hàng",
+      "note": "Chỉ xem đơn cũ"
+    },
+    {
+      "file": "screenshots/04_order_form.png",
+      "url": "http://localhost:8070/odoo/orders/9",
+      "route": "Bán hàng → Đơn hàng → mở đơn",
+      "note": "Không đổi trạng thái đơn cũ; xem log NT05 cho luồng đơn TEST"
+    },
+    {
+      "file": "screenshots/05_pet_assistant.png",
+      "url": "http://localhost:8070/odoo/action-512/73",
+      "route": "PetCare Hub → Thú cưng → mở hồ sơ → Trợ lý gợi ý",
+      "note": "Hồ sơ demo TEST, chưa phải petcare.pet"
+    },
+    {
+      "file": "screenshots/06_assistant_result.png",
+      "url": "http://localhost:8070/odoo/action-512/73",
+      "route": "Hồ sơ → Trợ lý gợi ý → Lấy gợi ý sản phẩm",
+      "note": "API theo cấu hình thật; trạng thái thực lưu trong log"
+    },
+    {
+      "file": "screenshots/07_staff_server_denial.png",
+      "url": "http://localhost:8070/odoo/products/946",
+      "route": "Staff UC-10 → Sản phẩm → thử sửa và Lưu",
+      "note": "Server chặn dù Staff có thêm Product Manager; thay đổi không được lưu"
+    }
+  ],
+  "fixture_kind": "Labelled synthetic TEST only",
+  "capture_complete": true,
+  "staff_only_followup": false
+}

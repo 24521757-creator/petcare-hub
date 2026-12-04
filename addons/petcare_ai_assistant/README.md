@@ -1,64 +1,75 @@
 # PETCARE HUB — TN-08 / TN-09
 
-Add-on Odoo 19 viết riêng cho UC-10. Không sửa petcare_foundation, không làm Figma và không đổi quy trình thanh toán/grooming.
+Add-on UC-10 trên Odoo 19, phiên bản 19.0.1.2.0. Dùng UI Odoo; không làm Figma hoặc thay checkout/grooming.
 
-## Trạng thái tích hợp
+## Phạm vi và phụ thuộc
 
-Đã cài/chạy trên DB petcare_hub, Odoo 19.0-20261112 tại localhost:8070.
-Nhánh main mới nhất đã pull: 6422b5a. Nhánh goi3/goi5 hiện chỉ có .gitkeep cho petcare_pet_profile/UC10, chưa có source.
+Bộ Docker hiện có: petcare_odoo, DB petcare_hub, Odoo 19.0-20261112.
+Dùng lại product.template/product.product, sale.order và stock.picking của Odoo.
+Hiện tích hợp với petcare.demo.pet của petcare_foundation. Add-on chuẩn petcare_pet_profile chưa có mã trong bản kiểm tra; không tạo model giả petcare.pet.
 
-Tích hợp chạy thật hiện dùng petcare.demo.pet của petcare_foundation. KHÔNG tạo add-on giả mang tên petcare_pet_profile và KHÔNG khẳng định đã tích hợp hồ sơ chuẩn của nhóm. Khi Nam Hiên nộp module cần đối chiếu schema, ACL/record rule và chuyển phần bridge sang đúng model; giữ nguyên bộ lọc/API độc lập.
+Hợp đồng ghép sau này: petcare.pet, customer_id, species, breed, weight_kg, coat_type (short/long/curly). Hiện bản demo dùng owner_id, weight, pc_ai_coat. Giá trị hairless được giữ tương thích, không được map thành curly.
 
-## Đường đi trên Odoo
+## Đường đi và quyền
 
-1. Bán hàng → Sản phẩm → Sản phẩm → chuyển chế độ danh sách: có cột Đã duyệt cho gợi ý. Menu tìm kiếm có Đã duyệt / Chưa duyệt.
-2. Mở sản phẩm → tab Gợi ý theo hồ sơ: loài, kiểu lông, cân nặng thú cưng tối thiểu/tối đa, độ ưu tiên, cờ đã duyệt.
-3. Bán hàng → Đơn hàng → Đơn hàng: tiếp tục dùng form/list chuẩn, không thay logic xử lý đơn ngoài UC-10.
-4. PetCare Hub → Thú cưng → tạo/lưu hồ sơ với loài, cân nặng >0, kiểu lông → Trợ lý gợi ý → Lấy gợi ý sản phẩm.
-5. Quản trị viên: PetCare Hub → Cấu hình API gợi ý → chọn OpenAI hoặc Google Gemini → điền model và key tương ứng trong ô che mật khẩu. Chọn Gemini sẽ gợi sẵn gemini-3.1-flash-lite. Key được tách riêng theo nhà cung cấp; đổi nhà cung cấp sẽ xóa key chưa lưu trên form. Không chụp cấu hình có key và không gửi key vào chat/Git.
+1. Bán hàng → Sản phẩm → Sản phẩm → Danh sách: cột duyệt và bộ lọc.
+2. Mở sản phẩm → Gợi ý theo hồ sơ: loài, lông, khoảng cân nặng, ưu tiên; URL nguồn, căn cứ duyệt, ngày đối chiếu.
+3. Bán hàng → Đơn hàng → mở đơn → phiếu Giao hàng: dùng quy trình chuẩn.
+4. PetCare Hub → Thú cưng → mở hồ sơ → Trợ lý gợi ý → Lấy gợi ý sản phẩm.
+5. Admin: PetCare Hub → Cấu hình API gợi ý. Không chụp key, không gửi key qua chat/Git.
 
-## Dữ liệu sản phẩm
+Nhóm vai trò mới: **PETCARE UC-10: Staff xử lý đơn và xem gợi ý**. Admin Cài đặt cấp nhóm này cho đúng tài khoản Staff khi triển khai. Module không tự đổi nhóm của người dùng hiện có. Nhóm có quyền Sales/Inventory để xử lý đơn; create/write/unlink sản phẩm và biến thể bị kiểm tra ở server, kể cả khi nhóm khác cấp Product Manager. Admin Cài đặt được quản lý sản phẩm. Tài khoản nội bộ không thuộc vai trò Staff/Admin không được gọi trợ lý. Test Staff là tài khoản tạm và đã rollback.
 
-Sản phẩm hiện có giữ nguyên, mặc định KHÔNG được duyệt cho AI. Cần kiểm tra hướng dẫn nhà sản xuất trước khi nhập suitability; không suy đoán cân nặng thú cưng từ trọng lượng bao bì hoặc lấy field weight của sản phẩm làm ngưỡng.
+## Quy tắc dữ liệu và chọn ứng viên
 
-- Loài: chó, mèo hoặc cả hai.
-- Khoảng cân nặng: min/max theo kg, tính cả hai biên; max=0 nghĩa là không đặt giới hạn trên (chỉ chọn khi có cơ sở).
-- Kiểu lông: ngắn, dài, không lông hoặc mọi kiểu lông.
-- Sắp xếp độ ưu tiên rồi ID; chọn tối đa 3; chỉ active/sale_ok/đã duyệt.
-- Không có ứng viên: báo rõ và không gọi API. Không tạo gợi ý dựa trên tên chứa từ khóa chưa xác minh.
+- Duyệt phải có URL http(s) công khai, căn cứ và ngày đối chiếu không ở tương lai. Đây là dấu vết người quản trị xác minh, không phải chương trình tự đọc và xác thực nội dung website.
+- Chỉ dùng sản phẩm active, sale_ok, đã xuất bản website, đúng công ty hoặc dùng chung, đã duyệt nguồn, khớp loài/lông/cân nặng.
+- Min/max kg gồm hai biên; max=0 không đặt giới hạn trên. Không lấy cân nặng bao bì làm cân nặng pet; không tự tạo ngưỡng khi nguồn không nói.
+- Hàng vật lý phải theo dõi tồn kho; ít nhất một biến thể active có free_qty > 0 tại kho công ty mặc định. free_qty trừ lượng đã giữ chỗ. Không cộng tồn của kho khác. Hàng không theo dõi tồn bị loại vì chưa đủ căn cứ còn hàng.
+- Lọc khả dụng **trước** khi cắt tối đa 3, thứ tự ưu tiên rồi ID. Đây không phải điểm học máy hay chứng cứ phù hợp nhất.
+- Dịch vụ không có tồn vật lý; chỉ kiểm tra điều kiện mở bán/duyệt/thuộc tính. Không cam kết lịch trống hoặc tích hợp grooming chuẩn.
+- Tồn là ảnh chụp tại thời điểm kiểm tra, không giữ hàng. Danh sách mẫu theo template chỉ xác nhận có ít nhất một biến thể khả dụng.
+- Hồ sơ thiếu dữ liệu/đã archive: chặn; không ứng viên: no_match, không gọi API. Không tự điền dữ liệu pet.
 
-## API và lỗi
+Sản phẩm cũ không tự được duyệt. Fixture https://example.invalid/tn09-fixture-only chỉ là dữ liệu kiểm thử có nhãn TEST, không được dùng làm nguồn nhà sản xuất hoặc đưa thành sản phẩm nghiệp vụ.
 
-OpenAI dùng endpoint cố định https://api.openai.com/v1/chat/completions theo API reference chính thức:
-https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+## API diễn giải tiếng Việt có kiểm soát
 
-Google Gemini dùng API native `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, xác thực bằng header `x-goog-api-key` (key không nằm trong URL). Model mặc định Gemini: `gemini-3.1-flash-lite`; cần quyền/hạn mức của tài khoản. Chỉ nhận candidate STOP và phần text không phải thought; phản hồi bị chặn/cắt ngắn dùng fallback. Output budget 2048 token.
+Gemini native generateContent; OpenAI Chat Completions. Provider/key/model giữ riêng trong cấu hình server như bản cũ; env được ưu tiên. Không đổi key đã lưu.
 
-Tài liệu: https://ai.google.dev/api/generate-content và https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite
+Model bàn giao giữ `gemini-3.1-flash-lite` như cấu hình ban đầu. Đã thử có kiểm soát 2.5: một ca HTTP 200, sau đó API trả 404 về khả năng dùng model cho tài khoản. Model 3.5 có trong danh sách nhưng request thử cũng trả 404. Vì vậy đã khôi phục 3.1, giữ nguyên key. Log giữ cả thành công và lỗi; không nhận API hiện ổn định chỉ dựa vào một ca 200, không tự đổi model/retry trong ứng dụng.
 
-Provider lấy từ `petcare_ai.provider` (mặc định openai để giữ tương thích). OpenAI đọc PETCARE_AI_API_KEY / PETCARE_AI_MODEL hoặc petcare_ai.api_key / petcare_ai.model. Gemini đọc PETCARE_GEMINI_API_KEY / PETCARE_GEMINI_MODEL hoặc petcare_ai.gemini.api_key / petcare_ai.gemini.model. Form cấu hình dùng tham số DB; env có giá trị thì được ưu tiên. Không dùng lại key OpenAI khi chọn Gemini. Tên model không chấp nhận email/đường dẫn.
+Lần UI cuối 23:20 ngày 04/12 trên model 3.1 đã trả lời thật, đúng ba sản phẩm TEST và các câu căn cứ; xem ảnh 06/log UI trong gói minh chứng mới. Các lỗi model/503 trước đó vẫn có trong lịch sử, không bị thay bằng kết quả mock.
 
-Chỉ gửi loài/cân nặng/kiểu lông và tên/ID tối đa 3 sản phẩm đã chọn; không gửi tên thú cưng/chủ, địa chỉ, ghi chú. API viết lời khuyên tiếng Việt, không quyết định danh sách sản phẩm. Lời khuyên vẫn cần nhân viên kiểm tra và không thay thế bác sĩ thú y. Không có cơ chế chứng minh tự động mọi câu LLM đều đúng; nhân viên phải xem lại nội dung.
+Payload chỉ gồm species, weight_kg, coat, tối đa 3 ID/tên sản phẩm và ba câu căn cứ do bộ lọc tính. Không gửi tên pet/chủ, liên hệ hoặc ghi chú. API trả JSON items, mỗi ID đúng một lần, advice ghép đủ ba câu tiếng Việt đã cung cấp, được đổi thứ tự. Server đối chiếu toàn bộ câu; thêm công dụng/chẩn đoán/sản phẩm, thiếu câu, trùng ID hoặc JSON sai đều bị loại.
 
-Timeout kết nối 3.05s/đọc 15s; giới hạn phản hồi 64KB; không follow redirect hoặc tự retry. Thiếu cấu hình, lỗi HTTP/kết nối/timeout hoặc JSON bất hợp lệ: giữ danh sách lọc, hiển thị nhãn GỢI Ý THEO QUY TẮC — CHƯA CÓ LỜI KHUYÊN TỪ API và lý do an toàn; không log key/body lỗi nhà cung cấp.
+Đây là **ngôn ngữ đầu ra bị giới hạn** nhằm chặn nội dung ngoài căn cứ, không phải thuật toán hiểu và kiểm chứng mọi lời văn tự do. API không được tự viết tư vấn mở. Không tự chứng minh metadata con người duyệt là đúng.
 
-## Cài đặt và kiểm thử
+Timeout connect 3.05s/read 15s (không phải deadline tổng); tối đa 64KB phản hồi; không redirect/retry tự động. Gemini chỉ nhận STOP và bỏ thought, yêu cầu application/json. Thiếu cấu hình, lỗi mạng/JSON/nội dung sai → fallback có nhãn. Phân biệt 429, 5xx và lỗi truy cập; không ghi body lỗi hoặc key vào log.
 
-Sao chép nguyên petcare_ai_assistant vào addons đang mount. Backup DB trước khi cài. Trên bộ Docker đang chạy:
+Tài liệu chính thức:
+- https://ai.google.dev/api/generate-content
+- https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+- https://github.com/odoo/odoo/blob/19.0/addons/stock/models/product.py
+- https://github.com/odoo/documentation/blob/19.0/content/developer/reference/backend/security.rst
+
+## Cập nhật an toàn
+
+Backup DB và add-on trước; dùng đúng mount addons và DB đang có. Không down -v, không restore đè. Cập nhật module bằng -u petcare_ai_assistant --stop-after-init --no-http trên container đang chạy, rồi restart Odoo. Dependencies sale_stock và stock đã có trên bản kiểm tra. Không đổi tên volume hay cài bộ Docker khác.
+
+## Kiểm thử có thể chạy lại
+
+Từ repo dùng Python trên máy, Docker đang chạy:
 
 ```powershell
-docker exec petcare_odoo /entrypoint.sh odoo -d petcare_hub -i petcare_ai_assistant --stop-after-init --no-http --max-cron-threads=0
-docker restart petcare_odoo
+python scripts/uc10_verify.py snapshot --output ../TN08_TN09_2026-12-04/logs
+python scripts/uc10_verify.py acceptance --output ../TN08_TN09_2026-12-04/tests
+python scripts/uc10_verify.py gemini_mock --output ../TN08_TN09_2026-12-04/tests
+python scripts/uc10_verify.py gemini_live --output ../TN08_TN09_2026-12-04/tests
 ```
 
-Cập nhật lần sau dùng -u thay -i. Không cần down hoặc restore database.
+acceptance: 5 nhóm trên ORM thật, HTTP giả lập; tồn kho/biên, dữ liệu thiếu, nội dung thiếu căn cứ, lỗi API, quyền Staff và đơn TEST giao hoàn tất. gemini_mock: 5 nhóm adapter/cấu hình. gemini_live dùng key đã lưu, có tính quota, 2 ca thành công mong đợi và một ca key giả cố ý sai; tất cả fixture rollback. Log mỗi lần có tên riêng, giữ cả lần FAIL.
 
-Chạy integration test bằng Odoo shell: exec nội dung tests_runtime.py rồi gọi run(env). Bộ test dùng savepoint, rollback tất cả fixture. Chi tiết kết quả/ảnh trong gói minh chứng đi kèm.
+Kết quả ngày 01/12 nằm trong docs/UC10/TN09_gemini_live_results.json là lịch sử **phiên bản trước**. Các PASS cũ chỉ kiểm tra luồng kỹ thuật; LIVE01 cũ có lời gán công dụng không được dữ liệu hỗ trợ. Không dùng kết quả cũ để nghiệm thu phiên bản 1.2.0.
 
-5 nhóm test đã chạy đạt trên Odoo: lọc chó ≤3, lọc mèo/biên cân nặng/không ứng viên, dữ liệu sai, API lỗi và fallback, thiếu cấu hình/quyền public. API success/error được MOCK ở HTTP transport (unittest.mock), KHÔNG phải lời gọi model thật. UI fallback đã chạy thật không key, chụp ảnh có nhãn TEST; dữ liệu tạm đã xóa, fingerprint dữ liệu cũ khớp trước/sau.
-
-Kiểm thử bổ sung Gemini tại `tests_gemini.py`: payload native, response parsing, bỏ thought, xử lý safety/truncation/JSON sai, fallback timeout/HTTP/kết nối, phân tách key và chặn nhập email làm model. Các request trong test đều mock; chưa khẳng định gọi Gemini thật thành công trước khi người dùng nhập key.
-
-Ngày 01/12/2026 đã kiểm thử Gemini thật bằng key người dùng nhập riêng trong Odoo: ca chó và mèo đều HTTP 200; ca thiếu kiểu lông và không có ứng viên không gọi mạng; ca dùng key giả cố ý sai nhận HTTP 400 và fallback. Cả 5 ca đạt; fixture rollback, dữ liệu cũ không đổi. Lần thử đầu gặp HTTP 503, một lần chạy lại có kiểm soát sau đó thành công; ứng dụng không tự retry. Không đưa key vào source/ảnh/log.
-
-Chưa nghiệm thu: petcare_pet_profile chuẩn; metadata đã xác minh cho sản phẩm đang có; hồ sơ thú cưng thật để dùng nghiệp vụ. Không ghi các phần đó là hoàn thành.
+Nguồn tham chiếu, chính sách và trạng thái mới: docs/UC10/TN08_TN09_hoan_thien_2026-12-04.md. Chỉ ghi các ca có log/ảnh mới là đã chạy; hồ sơ chuẩn và duyệt sản phẩm nghiệp vụ vẫn cần nghiệm thu riêng.

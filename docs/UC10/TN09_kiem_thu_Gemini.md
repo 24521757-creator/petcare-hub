@@ -1,5 +1,7 @@
 # TN-09 — Kiểm thử Gemini thật, 01/12/2026
 
+> Lịch sử của bản 1.1.0. Các PASS bên dưới là tiêu chí kỹ thuật của lần chạy cũ; LIVE01 có công dụng API tự gán chưa được dữ liệu hỗ trợ. Không dùng để nghiệm thu bản 1.2.0. Xem [bản hoàn thiện 04/12](TN08_TN09_hoan_thien_2026-12-04.md).
+
 Môi trường: Odoo 19 Docker, DB petcare_hub, model Gemini đã cấu hình nội bộ. Không chứa key hoặc thông tin chủ nuôi.
 
 Kết quả máy đọc: [TN09_gemini_live_results.json](TN09_gemini_live_results.json).

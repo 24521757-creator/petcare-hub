@@ -1,0 +1,8 @@
+{
+  "model": "gemini-2.5-flash-lite",
+  "provider": "gemini",
+  "key_is_test_fixture": false,
+  "models_http": 200,
+  "provider_status": null,
+  "diagnostic_categories": []
+}

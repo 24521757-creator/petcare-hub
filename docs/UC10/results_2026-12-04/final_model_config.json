@@ -1,0 +1,5 @@
+{
+  "final_model": "gemini-3.1-flash-lite",
+  "saved_key_unchanged": true,
+  "reason": "Restored original configured model; 2.5 returned retirement NOT_FOUND after one success; 3.5 advertised in list but returned NOT_FOUND for this request/account. No automatic model fallback."
+}

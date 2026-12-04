@@ -1,0 +1,39 @@
+{
+  "tests": [
+    {
+      "id": "G01",
+      "result": "PASS",
+      "mode": "MOCK_GEMINI_SUCCESS",
+      "detail": "Native generateContent URL/header/payload; Vietnamese text, thought parts excluded; <=3 products"
+    },
+    {
+      "id": "G02",
+      "result": "PASS",
+      "mode": "MOCK_GEMINI_BAD_RESPONSE",
+      "detail": "Empty/blocked/truncated/malformed response returns labelled fallback"
+    },
+    {
+      "id": "G03",
+      "result": "PASS",
+      "mode": "MOCK_GEMINI_ERROR",
+      "detail": "Timeout, HTTP and connection errors safely fall back"
+    },
+    {
+      "id": "G04",
+      "result": "PASS",
+      "mode": "CONFIG_ISOLATION",
+      "detail": "Keys kept separate; changing provider clears typed key; saved key not redisplayed"
+    },
+    {
+      "id": "G05",
+      "result": "PASS",
+      "mode": "CONFIG_VALIDATION",
+      "detail": "Email rejected as model; provider change clears unsaved key"
+    }
+  ],
+  "passed": 5,
+  "live_gemini_called": false,
+  "fixtures": "rolled back",
+  "observed_at": "2026-12-04T23:19:57.663326+07:00",
+  "mode": "gemini_mock"
+}

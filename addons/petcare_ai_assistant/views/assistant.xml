@@ -12,8 +12,9 @@
     <field name="arch" type="xml">
       <xpath expr="//notebook" position="inside">
         <page string="Gợi ý theo hồ sơ" name="uc10_ai">
-          <div class="alert alert-info" role="status">Chỉ duyệt sản phẩm sau khi kiểm tra thông tin nhà sản xuất. Trọng lượng sản phẩm không phải cân nặng thú cưng.</div>
+          <div class="alert alert-info" role="status">Chỉ duyệt sau khi đối chiếu nhãn hoặc hướng dẫn nhà sản xuất. Ghi nguồn và lý do cho từng tiêu chí; không lấy khối lượng bao bì làm cân nặng thú cưng. Hàng vật lý phải được theo dõi tồn kho và còn khả dụng; sản phẩm chưa xuất bản không được gợi ý.</div>
           <group><group><field name="pc_ai_enabled"/><field name="pc_ai_species"/><field name="pc_ai_coat"/></group><group><field name="pc_ai_min_kg"/><field name="pc_ai_max_kg"/><field name="pc_ai_priority"/></group></group>
+          <group string="Căn cứ duyệt"><field name="pc_ai_source_url" widget="url"/><field name="pc_ai_source_note"/><field name="pc_ai_checked_on"/></group>
         </page>
       </xpath>
     </field>
@@ -23,12 +24,12 @@
     <field name="arch" type="xml">
       <form string="Hồ sơ thú cưng — UC-10">
         <sheet>
-          <div class="alert alert-warning" role="status">Hồ sơ thử nghiệm của petcare_foundation. Add-on petcare_pet_profile của nhóm chưa được nộp; chưa xác nhận tích hợp với hồ sơ chuẩn.</div>
+          <div class="alert alert-warning" role="status">Đây là hồ sơ thử nghiệm; chưa xác nhận tích hợp với hồ sơ chuẩn của nhóm.</div>
           <group><group><field name="name" string="Tên thú cưng"/><field name="owner_id" string="Chủ nuôi"/><field name="species" string="Loài"/><field name="breed" string="Giống"/></group><group><field name="weight"/><field name="pc_ai_coat"/><field name="birth_date" string="Ngày sinh"/><field name="active" string="Đang hoạt động"/></group></group>
           <notebook><page string="Ghi chú"><field name="notes"/></page>
             <page string="Trợ lý gợi ý" name="uc10_assistant">
-              <div class="alert alert-info" role="status">Bộ lọc chọn tối đa 3 sản phẩm đã duyệt theo loài, cân nặng và kiểu lông. API chỉ viết lời khuyên tiếng Việt; khi API lỗi sẽ hiển thị gợi ý theo quy tắc có nhãn rõ ràng.</div>
-              <button name="action_pc_ai_advice" type="object" string="Lấy gợi ý sản phẩm" class="btn-primary"/>
+              <div class="alert alert-info" role="status">Chọn tối đa 3 sản phẩm đã duyệt, phù hợp hồ sơ và còn khả dụng tại kho công ty. API diễn giải các lý do đã kiểm tra; nội dung thêm công dụng không có căn cứ sẽ bị loại và thay bằng kết quả theo quy tắc.</div>
+              <button name="action_pc_ai_advice" type="object" string="Lấy gợi ý sản phẩm" class="btn-primary" groups="base.group_system,petcare_ai_assistant.group_uc10_staff"/>
             </page>
           </notebook>
         </sheet>
@@ -45,9 +46,9 @@
     <field name="name">petcare.ai.advice.form</field><field name="model">petcare.ai.advice</field>
     <field name="arch" type="xml">
       <form string="Trợ lý gợi ý">
-        <div class="alert alert-info" role="status">Lời khuyên tham khảo; không thay thế hướng dẫn nhà sản xuất hoặc bác sĩ thú y.</div>
-        <group><field name="pet_id"/><field name="status"/><field name="detail"/></group>
-        <field name="product_ids"><list create="0" edit="0" delete="0"><field name="name" string="Sản phẩm đã lọc"/><field name="list_price" string="Giá bán"/><field name="pc_ai_species"/><field name="pc_ai_coat"/></list></field>
+        <div class="alert alert-info" role="status">Lời khuyên chỉ giải thích thuộc tính phù hợp, không xác nhận công dụng y tế. Tồn khả dụng tính tại thời điểm lấy gợi ý; chưa giữ hàng hoặc kiểm tra lịch trống của dịch vụ. Đọc hướng dẫn nhà sản xuất và hỏi bác sĩ thú y khi cần.</div>
+        <group><field name="company_id" invisible="1"/><field name="pet_id"/><field name="warehouse_id"/><field name="status"/><field name="detail"/></group>
+        <field name="product_ids"><list create="0" edit="0" delete="0"><field name="name" string="Sản phẩm đã lọc"/><field name="list_price" string="Giá bán"/><field name="pc_ai_species"/><field name="pc_ai_coat"/><field name="pc_ai_source_url" widget="url"/><field name="pc_ai_checked_on"/></list></field>
         <field name="advice" nolabel="1"/>
         <footer><button string="Đóng" special="cancel" class="btn-primary"/></footer>
       </form>
