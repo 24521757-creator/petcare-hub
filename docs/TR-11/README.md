@@ -38,3 +38,10 @@ Mục 4.4.2 về thuật toán AI vẫn do thành viên phụ trách viết/ghé
 - Lúc 18:48 ngày 06/12/2026, Odoo đã gọi Gemini thật một lần bằng hồ sơ chó thử nghiệm. Google trả HTTP 200, trạng thái Odoo là `api`, ba sản phẩm được chọn và các câu gợi ý đều khớp dữ liệu đã duyệt. Xem [kết quả kiểm thử](gemini_live_2026-12-06.json).
 - Dữ liệu thử đã được hoàn tác. Kiểm thử với hồ sơ chính thức và danh mục cửa hàng còn phụ thuộc vào việc tích hợp NH-08 và duyệt thông tin sản phẩm.
 - Thông tin `doi_chieu_2026-12-06.json` là ảnh chụp tình trạng **trước cài AI**, giữ lại cho lịch sử; JSON cài đặt mới ghi trạng thái sau cài. Phụ lục D.3 và mục 5.2 của báo cáo đã cập nhật trạng thái mới.
+
+### Ảnh chụp giao diện Odoo
+
+Hai ảnh dưới đây được chụp trong lần kiểm thử lại lúc 18:57 ngày 06/12/2026 trên máy Thùy Trâm. Cơ sở dữ liệu minh chứng dùng cùng mã mô-đun, với hồ sơ và sản phẩm thử riêng. Gemini trả HTTP 200 cho một yêu cầu. Log lúc 18:48 ở trên thuộc lần chạy trước trên cơ sở dữ liệu của cửa hàng.
+
+1. [Hồ sơ chó Milo, 8 kg, lông ngắn và nút lấy gợi ý](minh-chung/01-ho-so-thu-cung.png).
+2. [Kết quả sau khi Gemini phản hồi, ba sản phẩm thử và lý do phù hợp](minh-chung/02-ket-qua-gemini.png).
