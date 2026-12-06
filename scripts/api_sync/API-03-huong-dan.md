@@ -74,3 +74,14 @@ Chụp dòng **START**, thời gian UTC, kết quả đọc lại SKU, dòng **H
 ## Minh chứng để nộp
 
 GitHub chứa collection, script, input, cấu hình cron và hướng dẫn này. Đưa ảnh Postman mã đúng/sai, ảnh phiếu giao Odoo trước/sau, ảnh lịch và log lượt chạy tự động thành công vào [Drive 04_Odoo Demo → API_DongBo](https://drive.google.com/drive/folders/15XM9XfNDLeKs06yNJ-7gl51Nv2U1n4-6). Dùng tên có tiền tố `API03_` để phân biệt bài của ba bạn. Sau khi đối chiếu đủ minh chứng, chuyển dòng API-03 sang **Chờ Review**.
+
+Chạy nhiều phiếu trong một lượt
+
+Collection hỗ trợ CSV có picking_name, tracking_number, expect_missing. File mẫu postman/API-03_danh-sach.csv có hai phiếu demo. Nhập lại collection mới và chọn cập nhật bản có sẵn khi được hỏi. Giữ môi trường PetCare Local – API03. Mở Run → Functional / Local hoặc Run manually → Iteration data / Data file và chọn CSV. Đối chiếu từng cặp mã phiếu, mã vận đơn trong bản xem trước rồi chạy.
+
+Nếu Postman yêu cầu nâng cấp gói khi chọn CSV, từ gốc repo chạy Python:
+
+python scripts/api_sync/sync_tracking.py --input scripts/api_sync/postman/API-03_danh-sach.csv --dry-run
+python scripts/api_sync/sync_tracking.py --input scripts/api_sync/postman/API-03_danh-sach.csv
+
+Script hỏi tài khoản và mật khẩu nếu chưa có trong biến môi trường. Toàn bộ mã phiếu được kiểm tra trước lần ghi đầu tiên. Nếu gặp lỗi sau khi đã ghi một số phiếu, các phiếu đã cập nhật vẫn được giữ và có thể chạy lại để hoàn tất. Mã vận đơn thực tế lấy từ đơn vị vận chuyển. Các mã PCH-API03-DEMO trong file mẫu phục vụ bài thực hành.
