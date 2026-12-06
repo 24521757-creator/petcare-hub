@@ -35,6 +35,6 @@ Mục 4.4.2 về thuật toán AI vẫn do thành viên phụ trách viết/ghé
 - `petcare_ai_assistant` đã installed, phiên bản 19.0.1.2.0. `/shop` trả HTTP 200 sau khởi động lại.
 - Chạy lại NT01–NT05 và G01–G05: 10 nhóm PASS; API dùng HTTP mock, dữ liệu TEST rollback. Xem `ai_install_test_2026-12-06.json`.
 - Đối chiếu trực tiếp backup trước cài: 757 sản phẩm, 7 đơn, 2 bản ghi tồn; các trường đã liệt kê trong JSON giữ nguyên. Đây không phải kiểm toán toàn CSDL.
-- Chọn Gemini/model theo bản bàn giao; chưa có khóa Gemini trên máy Trâm. Người dùng nhập trực tiếp tại **PetCare Hub → Cấu hình API gợi ý**, action 518; không gửi khóa qua chat/GitHub.
-- Chưa có sản phẩm được duyệt metadata AI; chưa thử API Google thật trên máy Trâm. Không tự duyệt hàng loạt sản phẩm để làm demo.
+- Lúc 18:48 ngày 06/12/2026, Odoo đã gọi Gemini thật một lần bằng hồ sơ chó thử nghiệm. Google trả HTTP 200, trạng thái Odoo là `api`, ba sản phẩm được chọn và các câu gợi ý đều khớp dữ liệu đã duyệt. Xem [kết quả kiểm thử](gemini_live_2026-12-06.json).
+- Dữ liệu thử đã được hoàn tác. Kiểm thử với hồ sơ chính thức và danh mục cửa hàng còn phụ thuộc vào việc tích hợp NH-08 và duyệt thông tin sản phẩm.
 - Thông tin `doi_chieu_2026-12-06.json` là ảnh chụp tình trạng **trước cài AI**, giữ lại cho lịch sử; JSON cài đặt mới ghi trạng thái sau cài. Phụ lục D.3 và mục 5.2 của báo cáo đã cập nhật trạng thái mới.
