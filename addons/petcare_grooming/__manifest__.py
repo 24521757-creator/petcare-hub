@@ -1,0 +1,17 @@
+{
+    "name": "PetCare Hub - Grooming",
+    "version": "19.0.1.0.0",
+    "depends": ["website_sale", "payment", "petcare_pet_profile"],
+    "data": [
+    "security/ir.model.access.csv",
+    "data/booking_sequence.xml",
+    "data/booking_cron.xml",
+    "views/product_template_views.xml",
+    "views/booking_views.xml",
+    "views/timeslot_views.xml",
+    "views/service_price_views.xml",
+    "views/website_booking_templates.xml",
+    ],
+    "installable": True,
+    "license": "LGPL-3",
+}

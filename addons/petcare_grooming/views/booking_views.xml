@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_petcare_booking_list" model="ir.ui.view">
+        <field name="name">petcare.booking.list</field>
+        <field name="model">petcare.booking</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="pet_id"/>
+                <field name="service_id"/>
+                <field name="timeslot_id"/>
+                <field name="state"/>
+                <field name="expires_at"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_petcare_booking_form" model="ir.ui.view">
+        <field name="name">petcare.booking.form</field>
+        <field name="model">petcare.booking</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Xác nhận" class="btn-primary"
+                            invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object"
+                            string="Từ chối"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="customer_id" readonly="1"/>
+                            <field name="pet_id" readonly="1"/>
+                            <field name="timeslot_id" readonly="1"/>
+                            <field name="service_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="booked_price" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="staff_id" readonly="1"/>
+                            <field name="expires_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" readonly="1"/>
+                        <field name="cancel_reason"
+                               readonly="state != 'pending'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_petcare_booking" model="ir.actions.act_window">
+        <field name="name">Lịch grooming</field>
+        <field name="res_model">petcare.booking</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_petcare_grooming_root"
+              name="PetCare Grooming"
+              sequence="30"/>
+    <menuitem id="menu_petcare_bookings"
+              name="Lịch hẹn"
+              parent="menu_petcare_grooming_root"
+              action="action_petcare_booking"
+              sequence="10"/>
+</odoo>

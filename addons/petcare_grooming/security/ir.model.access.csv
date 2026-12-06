@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_petcare_timeslot_user,petcare.timeslot user,model_petcare_timeslot,base.group_user,1,1,1,0
+access_petcare_service_price_user,petcare.service.price user,model_petcare_service_price,base.group_user,1,1,1,0
+access_petcare_booking_user,petcare.booking user,model_petcare_booking,base.group_user,1,1,1,0
+access_petcare_booking_history_user,petcare.booking.history user,model_petcare_booking_history,base.group_user,1,0,1,0
