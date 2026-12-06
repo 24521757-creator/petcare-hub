@@ -1,0 +1,1 @@
+0 1,13 * * * /bin/sh /app/cron/run-stock.sh >> /proof/cron.log 2>&1
