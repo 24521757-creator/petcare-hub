@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-06 Asia/Saigon",
+  "scope": "TR-11; report tab t.0 sections 4.4.1 and Appendix D",
+  "source_revision": "AHj4eMTIuwY-ygzbMDGhyFMYTnel6fCBmm0igZmj2q2psorU5jIgi4tojQzj5JSAihxhmMdKhusIsVKmURc41YBxKcfVKLBaiBmLl7Z-H_c",
+  "configuration_checked_read_only": {
+    "database": "petcare_hub",
+    "base_url": "http://localhost:8070",
+    "currency": "VND",
+    "stripe_state": "test",
+    "stripe_published": true,
+    "test_key_formats": true,
+    "webhook_secret_present": true,
+    "capture_manually": false,
+    "cod_state": "enabled",
+    "cod_published": true,
+    "carrier_name": "Giao hàng tiêu chuẩn",
+    "allow_cash_on_delivery": true,
+    "ai_installed_on_tram_machine": false,
+    "stripe_cli_running_at_check": false
+  },
+  "payment_evidence": {
+    "commit": "a24fb73c3a801bf1c250ebdfe1e236204f18bafb",
+    "recorded": "2026-11-28",
+    "cod": "S00010 pending / sale",
+    "success": "S00011 done / sale",
+    "declined": "S00012 error / draft",
+    "api_cancel": "TR10-CANCEL-S00012 cancel / draft",
+    "new_payment_created_this_review": false
+  },
+  "ai_handoff": {
+    "commit": "e6244fc6e5d105869958243a90243a32e14f7a85",
+    "version": "19.0.1.2.0",
+    "observed": "2026-12-04 on Nhi environment",
+    "provider": "Gemini",
+    "configured_model": "gemini-3.1-flash-lite",
+    "canonical_profile_integrated": false,
+    "openai_live_test_proven": false,
+    "uses_test_fixtures": true
+  },
+  "limits": [
+    "No fresh end-to-end payment or AI execution in this documentation change.",
+    "PDF export returned 403; page layout cannot be certified by export.",
+    "Master workbook status and reviewer comments were not overwritten.",
+    "UC-10 algorithm section 4.4.2 remains member-owned; API contract documented from delivered code, not claimed deployed on Tram machine."
+  ]
+}
