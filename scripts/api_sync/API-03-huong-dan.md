@@ -85,3 +85,11 @@ python scripts/api_sync/sync_tracking.py --input scripts/api_sync/postman/API-03
 python scripts/api_sync/sync_tracking.py --input scripts/api_sync/postman/API-03_danh-sach.csv
 
 Script hỏi tài khoản và mật khẩu nếu chưa có trong biến môi trường. Toàn bộ mã phiếu được kiểm tra trước lần ghi đầu tiên. Nếu gặp lỗi sau khi đã ghi một số phiếu, các phiếu đã cập nhật vẫn được giữ và có thể chạy lại để hoàn tất. Mã vận đơn thực tế lấy từ đơn vị vận chuyển. Các mã PCH-API03-DEMO trong file mẫu phục vụ bài thực hành.
+
+Chạy danh sách bằng biến môi trường
+
+Trong Postman, có thể dùng biến tracking_batch trong Environment để chứa danh sách JSON. Mỗi phần tử có picking_name và tracking_number. Ví dụ [{"picking_name":"WH/OUT/00004","tracking_number":"PCH-API03-DEMO-001"},{"picking_name":"WH/OUT/00005","tracking_number":"PCH-API03-DEMO-002"}].
+
+Nhập collection mới, thêm biến tracking_batch, chọn Runner → Functional → Local, giữ Iteration data là None, đặt Iterations bằng số phần tử (ví dụ 2), chọn đủ bốn request và Start run. Ở lượt thứ nhất collection lấy phần tử đầu, lượt thứ hai lấy phần tử kế tiếp. Mã không tìm thấy làm dừng lượt chạy trước lệnh ghi. Để quay về gửi từng phiếu theo các biến môi trường thông thường, để tracking_batch trống.
+
+Đã kiểm tra với Newman và máy chủ giả lập: hai dòng chạy tám request, từng phiếu được ghi đúng mã riêng. Ca không tồn tại chạy hai request và dừng trước write. Kiểm thử này chưa ghi mã vào Odoo của nhóm.
