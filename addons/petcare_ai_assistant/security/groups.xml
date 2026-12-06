@@ -1,0 +1,7 @@
+<odoo>
+  <record id="group_uc10_staff" model="res.groups">
+    <field name="name">PETCARE UC-10: Staff xử lý đơn và xem gợi ý</field>
+    <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman')), (4, ref('stock.group_stock_user'))]"/>
+    <field name="comment">Staff UC-10 không được tạo/sửa/lưu trữ/xóa sản phẩm hoặc biến thể, kể cả khi nhóm Odoo khác cấp quyền ghi. Admin Cài đặt được quản lý sản phẩm.</field>
+  </record>
+</odoo>

@@ -1,5 +1,6 @@
 {
   "date": "2026-12-06 Asia/Saigon",
+  "phase": "Initial read-only audit before user requested AI installation; see ai_install_test_2026-12-06.json for later state.",
   "scope": "TR-11; report tab t.0 sections 4.4.1 and Appendix D",
   "source_revision": "AHj4eMTIuwY-ygzbMDGhyFMYTnel6fCBmm0igZmj2q2psorU5jIgi4tojQzj5JSAihxhmMdKhusIsVKmURc41YBxKcfVKLBaiBmLl7Z-H_c",
   "configuration_checked_read_only": {

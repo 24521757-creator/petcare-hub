@@ -1,0 +1,201 @@
+{
+  "observed_at": "2026-12-06 Asia/Saigon",
+  "source_commit": "e6244fc6e5d105869958243a90243a32e14f7a85",
+  "configuration": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "gemini_key_present": false
+  },
+  "database_backup_taken": true,
+  "preinstall_backup_comparison": {
+    "product_template": {
+      "fields": [
+        "id",
+        "name",
+        "list_price",
+        "sale_ok",
+        "active"
+      ],
+      "count": 757,
+      "changed_existing": 0,
+      "new": 0,
+      "missing": 0
+    },
+    "sale_order": {
+      "fields": [
+        "id",
+        "name",
+        "state",
+        "amount_total",
+        "partner_id"
+      ],
+      "count": 7,
+      "changed_existing": 0,
+      "new": 0,
+      "missing": 0
+    },
+    "stock_quant": {
+      "fields": [
+        "id",
+        "product_id",
+        "location_id",
+        "quantity",
+        "reserved_quantity"
+      ],
+      "count": 2,
+      "changed_existing": 0,
+      "new": 0,
+      "missing": 0
+    }
+  },
+  "acceptance": {
+    "tests": [
+      {
+        "id": "NT01",
+        "result": "PASS",
+        "mode": "ODOO_MOCK_HTTP",
+        "detail": "3 eligible stocked/source-reviewed products; only allowed Vietnamese facts; minimal payload."
+      },
+      {
+        "id": "NT02",
+        "result": "PASS",
+        "mode": "ODOO_STOCK_BOUNDARY",
+        "detail": "Zero/reserved/untracked/other-warehouse/hidden/archived/non-sale/wrong traits excluded BEFORE Top3; inclusive boundary; service bypasses physical stock, not booking availability."
+      },
+      {
+        "id": "NT03",
+        "result": "PASS",
+        "mode": "ODOO_VALIDATION",
+        "detail": "Missing pet data and no match skip API; invalid approval URL/note/date/range rejected."
+      },
+      {
+        "id": "NT04",
+        "result": "PASS",
+        "mode": "MOCK_FAILURES_CONTENT_CHECK",
+        "detail": "Explicit fallback; unsupported claim/duplicate ID rejected, even in otherwise valid JSON.",
+        "branches": [
+          {
+            "case": "timeout",
+            "result": "PASS"
+          },
+          {
+            "case": "http400",
+            "result": "PASS"
+          },
+          {
+            "case": "http403",
+            "result": "PASS"
+          },
+          {
+            "case": "http404",
+            "result": "PASS"
+          },
+          {
+            "case": "http429",
+            "result": "PASS"
+          },
+          {
+            "case": "http503",
+            "result": "PASS"
+          },
+          {
+            "case": "malformed",
+            "result": "PASS"
+          },
+          {
+            "case": "invented_benefit",
+            "result": "PASS"
+          },
+          {
+            "case": "duplicate_id",
+            "result": "PASS"
+          }
+        ]
+      },
+      {
+        "id": "NT05",
+        "result": "PASS",
+        "mode": "ODOO_ROLE_AND_TEST_ORDER",
+        "staff_denied_operations": [
+          "create_template",
+          "write_template",
+          "archive_template",
+          "unlink_template",
+          "write_variant",
+          "unlink_variant"
+        ],
+        "detail": "Staff writes blocked despite Product Manager ACL; Staff can read/advice/process NEW test order through delivery done; cancelled order rejected; no payment created; email sending mocked."
+      }
+    ],
+    "passed": 5,
+    "before": {
+      "products": 757,
+      "orders": 7,
+      "demo_pets": 0
+    },
+    "after": {
+      "products": 757,
+      "orders": 7,
+      "demo_pets": 0
+    },
+    "fixtures_rolled_back": true,
+    "live_provider_called": false,
+    "metadata_kind": "Explicit synthetic TEST fixtures; not real manufacturer approval",
+    "canonical_profile_integrated": false
+  },
+  "gemini_mock": {
+    "tests": [
+      {
+        "id": "G01",
+        "result": "PASS",
+        "mode": "MOCK_GEMINI_SUCCESS",
+        "detail": "Native generateContent URL/header/payload; Vietnamese text, thought parts excluded; <=3 products"
+      },
+      {
+        "id": "G02",
+        "result": "PASS",
+        "mode": "MOCK_GEMINI_BAD_RESPONSE",
+        "detail": "Empty/blocked/truncated/malformed response returns labelled fallback"
+      },
+      {
+        "id": "G03",
+        "result": "PASS",
+        "mode": "MOCK_GEMINI_ERROR",
+        "detail": "Timeout, HTTP and connection errors safely fall back"
+      },
+      {
+        "id": "G04",
+        "result": "PASS",
+        "mode": "CONFIG_ISOLATION",
+        "detail": "Keys kept separate; changing provider clears typed key; saved key not redisplayed"
+      },
+      {
+        "id": "G05",
+        "result": "PASS",
+        "mode": "CONFIG_VALIDATION",
+        "detail": "Email rejected as model; provider change clears unsaved key"
+      }
+    ],
+    "passed": 5,
+    "live_gemini_called": false,
+    "fixtures": "rolled back"
+  },
+  "module_state": "installed",
+  "installed_version": "19.0.1.2.0",
+  "before": {
+    "products": 757,
+    "orders": 7,
+    "demo_pets": 0,
+    "business_fields_sha256": "585abbc5647f9a3e3aab5f7fde6eb43607501875f68176e63c7ac676e155b346"
+  },
+  "after": {
+    "products": 757,
+    "orders": 7,
+    "demo_pets": 0,
+    "business_fields_sha256": "585abbc5647f9a3e3aab5f7fde6eb43607501875f68176e63c7ac676e155b346"
+  },
+  "business_fields_unchanged": true,
+  "live_provider_called": false,
+  "canonical_profile_integrated": false,
+  "note": "Fingerprint covers listed product/order/stock fields, not the entire DB."
+}

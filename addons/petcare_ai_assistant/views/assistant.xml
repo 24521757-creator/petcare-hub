@@ -1,0 +1,67 @@
+<odoo>
+  <record id="config_form" model="ir.ui.view">
+    <field name="name">petcare.ai.config.form</field><field name="model">petcare.ai.config</field>
+    <field name="arch" type="xml"><form string="Cấu hình API — UC-10"><div class="alert alert-info" role="status">Chọn nhà cung cấp trước, rồi nhập tên model và API key tương ứng. Không điền email hoặc mật khẩu Odoo. Key được lưu riêng cho từng nhà cung cấp và không hiển thị lại; để trống để giữ key cũ. Chi phí/hạn mức theo nhà cung cấp.</div><group><field name="provider"/><field name="model_name" placeholder="Ví dụ Gemini: gemini-3.1-flash-lite"/><field name="new_key" password="True" autocomplete="off" placeholder="Dán API key của nhà cung cấp đã chọn"/></group><footer><button name="action_save" type="object" string="Lưu cấu hình" class="btn-primary"/><button string="Hủy" special="cancel"/></footer></form></field>
+  </record>
+  <record id="config_action" model="ir.actions.act_window"><field name="name">Cấu hình API gợi ý</field><field name="res_model">petcare.ai.config</field><field name="view_mode">form</field><field name="target">new</field></record>
+  <menuitem id="config_menu" name="Cấu hình API gợi ý" parent="petcare_foundation.menu_petcare" action="config_action" groups="base.group_system" sequence="99"/>
+  <record id="product_ai_form" model="ir.ui.view">
+    <field name="name">product.template.uc10.ai</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_form_view"/>
+    <field name="arch" type="xml">
+      <xpath expr="//notebook" position="inside">
+        <page string="Gợi ý theo hồ sơ" name="uc10_ai">
+          <div class="alert alert-info" role="status">Chỉ duyệt sau khi đối chiếu nhãn hoặc hướng dẫn nhà sản xuất. Ghi nguồn và lý do cho từng tiêu chí; không lấy khối lượng bao bì làm cân nặng thú cưng. Hàng vật lý phải được theo dõi tồn kho và còn khả dụng; sản phẩm chưa xuất bản không được gợi ý.</div>
+          <group><group><field name="pc_ai_enabled"/><field name="pc_ai_species"/><field name="pc_ai_coat"/></group><group><field name="pc_ai_min_kg"/><field name="pc_ai_max_kg"/><field name="pc_ai_priority"/></group></group>
+          <group string="Căn cứ duyệt"><field name="pc_ai_source_url" widget="url"/><field name="pc_ai_source_note"/><field name="pc_ai_checked_on"/></group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <record id="pet_ai_form" model="ir.ui.view">
+    <field name="name">petcare.demo.pet.uc10.form</field><field name="model">petcare.demo.pet</field>
+    <field name="arch" type="xml">
+      <form string="Hồ sơ thú cưng — UC-10">
+        <sheet>
+          <div class="alert alert-warning" role="status">Đây là hồ sơ thử nghiệm; chưa xác nhận tích hợp với hồ sơ chuẩn của nhóm.</div>
+          <group><group><field name="name" string="Tên thú cưng"/><field name="owner_id" string="Chủ nuôi"/><field name="species" string="Loài"/><field name="breed" string="Giống"/></group><group><field name="weight"/><field name="pc_ai_coat"/><field name="birth_date" string="Ngày sinh"/><field name="active" string="Đang hoạt động"/></group></group>
+          <notebook><page string="Ghi chú"><field name="notes"/></page>
+            <page string="Trợ lý gợi ý" name="uc10_assistant">
+              <div class="alert alert-info" role="status">Chọn tối đa 3 sản phẩm đã duyệt, phù hợp hồ sơ và còn khả dụng tại kho công ty. API diễn giải các lý do đã kiểm tra; nội dung thêm công dụng không có căn cứ sẽ bị loại và thay bằng kết quả theo quy tắc.</div>
+              <button name="action_pc_ai_advice" type="object" string="Lấy gợi ý sản phẩm" class="btn-primary" groups="base.group_system,petcare_ai_assistant.group_uc10_staff"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="pet_ai_list_action" model="ir.actions.act_window.view">
+    <field name="sequence">1</field><field name="view_mode">list</field><field name="act_window_id" ref="petcare_foundation.action_pet"/>
+  </record>
+  <record id="pet_ai_form_action" model="ir.actions.act_window.view">
+    <field name="sequence">10</field><field name="view_mode">form</field><field name="view_id" ref="pet_ai_form"/><field name="act_window_id" ref="petcare_foundation.action_pet"/>
+  </record>
+  <record id="advice_form" model="ir.ui.view">
+    <field name="name">petcare.ai.advice.form</field><field name="model">petcare.ai.advice</field>
+    <field name="arch" type="xml">
+      <form string="Trợ lý gợi ý">
+        <div class="alert alert-info" role="status">Lời khuyên chỉ giải thích thuộc tính phù hợp, không xác nhận công dụng y tế. Tồn khả dụng tính tại thời điểm lấy gợi ý; chưa giữ hàng hoặc kiểm tra lịch trống của dịch vụ. Đọc hướng dẫn nhà sản xuất và hỏi bác sĩ thú y khi cần.</div>
+        <group><field name="company_id" invisible="1"/><field name="pet_id"/><field name="warehouse_id"/><field name="status"/><field name="detail"/></group>
+        <field name="product_ids"><list create="0" edit="0" delete="0"><field name="name" string="Sản phẩm đã lọc"/><field name="list_price" string="Giá bán"/><field name="pc_ai_species"/><field name="pc_ai_coat"/><field name="pc_ai_source_url" widget="url"/><field name="pc_ai_checked_on"/></list></field>
+        <field name="advice" nolabel="1"/>
+        <footer><button string="Đóng" special="cancel" class="btn-primary"/></footer>
+      </form>
+    </field>
+  </record>
+  <record id="product_ai_list" model="ir.ui.view">
+    <field name="name">product.template.uc10.list</field><field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_tree_view"/>
+    <field name="arch" type="xml"><xpath expr="//list" position="inside"><field name="pc_ai_enabled" optional="show"/><field name="pc_ai_species" optional="hide"/><field name="pc_ai_coat" optional="hide"/></xpath></field>
+  </record>
+  <record id="product_ai_search" model="ir.ui.view">
+    <field name="name">product.template.uc10.search</field><field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_search_view"/>
+    <field name="arch" type="xml"><xpath expr="//search" position="inside"><separator/><filter name="uc10_reviewed" string="Đã duyệt cho gợi ý" domain="[('pc_ai_enabled','=',True)]"/><filter name="uc10_unreviewed" string="Chưa duyệt cho gợi ý" domain="[('pc_ai_enabled','=',False)]"/></xpath></field>
+  </record>
+</odoo>

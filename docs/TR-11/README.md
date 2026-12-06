@@ -17,7 +17,7 @@ Cập nhật 06/12/2026. Người thực hiện: Bạch Đặng Thùy Trâm. Rev
 4. Danh sách listener gồm processing, amount_capturable_updated, succeeded, payment_failed, canceled; log TR-10 chỉ xác nhận ba loại cuối và phép phát lại payload có chữ ký test.
 5. HTTP 200 của webhook là tiếp nhận, không đồng nghĩa đã trả tiền. Kết quả phải đối chiếu PaymentIntent/transaction/order. API khi khách quay về cũng có thể cung cấp kết quả cuối; không bắt buộc đợi webhook mới xác nhận đơn.
 6. Bổ sung API Gemini từ bản bàn giao Nhi, header x-goog-api-key, dữ liệu tối thiểu, JSON nghiệp vụ, kiểm tra câu căn cứ và fallback. Adapter OpenAI có trong mã nhưng không có minh chứng gọi thật trong gói này.
-7. Nêu rõ bản AI trên nhánh Nhi chưa cài trên máy Trâm; còn dùng petcare.demo.pet (weight, pc_ai_coat), chưa ghép petcare.pet (weight_kg, coat_type). Không nhận hoàn tất tích hợp NH-08 hoặc thuật toán thuộc TN-09.
+7. Đã cài bản AI 19.0.1.2.0 từ nhánh Nhi lên máy Trâm ngày 06/12 theo yêu cầu tiếp theo của Trâm. Bản này còn dùng petcare.demo.pet (weight, pc_ai_coat), chưa ghép petcare.pet (weight_kg, coat_type). Không nhận hoàn tất tích hợp NH-08 hoặc thuật toán thuộc TN-09.
 
 ## Kiểm tra và giới hạn
 
@@ -28,3 +28,13 @@ Cập nhật 06/12/2026. Người thực hiện: Bạch Đặng Thùy Trâm. Rev
 - `doi_chieu_2026-12-06.json` ghi các cấu hình đã đối chiếu, mã nguồn bằng chứng và giới hạn, không chứa khóa.
 
 Mục 4.4.2 về thuật toán AI vẫn do thành viên phụ trách viết/ghép theo phân công. TR-12 vẫn cần kiểm thử tích hợp các luồng; không dùng trạng thái TR-11 để kết luận toàn bộ hệ thống đã đạt.
+
+## Cài AI trên máy Trâm sau lần đối chiếu ban đầu
+
+- Sao lưu CSDL trước cài; thêm mới đúng thư mục add-on từ commit e6244fc, không thay mã foundation/payment hoặc nhập dữ liệu từ máy Nhi.
+- `petcare_ai_assistant` đã installed, phiên bản 19.0.1.2.0. `/shop` trả HTTP 200 sau khởi động lại.
+- Chạy lại NT01–NT05 và G01–G05: 10 nhóm PASS; API dùng HTTP mock, dữ liệu TEST rollback. Xem `ai_install_test_2026-12-06.json`.
+- Đối chiếu trực tiếp backup trước cài: 757 sản phẩm, 7 đơn, 2 bản ghi tồn; các trường đã liệt kê trong JSON giữ nguyên. Đây không phải kiểm toán toàn CSDL.
+- Chọn Gemini/model theo bản bàn giao; chưa có khóa Gemini trên máy Trâm. Người dùng nhập trực tiếp tại **PetCare Hub → Cấu hình API gợi ý**, action 518; không gửi khóa qua chat/GitHub.
+- Chưa có sản phẩm được duyệt metadata AI; chưa thử API Google thật trên máy Trâm. Không tự duyệt hàng loạt sản phẩm để làm demo.
+- Thông tin `doi_chieu_2026-12-06.json` là ảnh chụp tình trạng **trước cài AI**, giữ lại cho lịch sử; JSON cài đặt mới ghi trạng thái sau cài. Phụ lục D.3 và mục 5.2 của báo cáo đã cập nhật trạng thái mới.
