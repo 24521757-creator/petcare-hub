@@ -202,6 +202,22 @@ def validate(odoo, items, loc_id, enable_tracking):
     for it in items:
         prod = by_sku[it["sku"]][0]
         plan.append(dict(it, product=prod))
+    price_templates = {p["product"]["product_tmpl_id"][0] for p in plan if p["price"] is not None}
+    if price_templates:
+        variants = odoo.execute(
+            "product.product", "search_read",
+            [[("product_tmpl_id", "in", list(price_templates))]],
+            {"fields": ["id", "product_tmpl_id"]},
+        )
+        variant_counts = {}
+        for variant in variants:
+            tmpl_id = variant["product_tmpl_id"][0]
+            variant_counts[tmpl_id] = variant_counts.get(tmpl_id, 0) + 1
+        affected = [p["sku"] for p in plan if p["price"] is not None
+                    and variant_counts.get(p["product"]["product_tmpl_id"][0], 0) != 1]
+        if affected:
+            raise SkuError("Không đổi giá theo SKU cho sản phẩm có nhiều biến thể hoặc không đọc được biến thể: "
+                           + ", ".join(affected))
     wants_stock = [p for p in plan if p["counted_qty"] is not None]
     untracked = [p["sku"] for p in wants_stock if not p["product"].get("is_storable")]
     if untracked and not enable_tracking:

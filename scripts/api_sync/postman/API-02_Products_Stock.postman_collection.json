@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7c1f3a52-0a42-4a6e-9b53-0a1b2c3d4e5f",
     "name": "API-02_Products_Stock",
-    "description": "API-02 – Cập nhật sản phẩm và tồn kho (PETCARE HUB, Odoo 19), gọi POST {{base_url}}/jsonrpc.\n\nCÁCH DÙNG\n1. Import file Environment mẫu petcare_local.postman_environment.example.json, điền login và password của tài khoản Odoo trên máy bạn (không lưu mật khẩu vào collection hay GitHub). Hoặc tự tạo Environment có đủ: base_url, db, login, password.\n2. Chọn Environment, mở collection, bấm Run và chạy theo thứ tự. Request 01 lưu uid.\n3. Đổi sku, new_price, counted_qty ở tab Variables của collection để thử sản phẩm khác. control_sku là một sản phẩm KHÁC dùng để chứng minh không bị đổi.\n\nTài khoản cần quyền Inventory > Administrator (hoặc tương đương) để ghi tồn kho.",
+    "description": "API-02 – Cập nhật sản phẩm và tồn kho (PETCARE HUB, Odoo 19), gọi POST {{base_url}}/jsonrpc.\n\nCÁCH DÙNG\n1. Tự tạo Environment với base_url, db, login, password của tài khoản Odoo trên máy bạn. Không lưu mật khẩu vào collection hoặc GitHub.\n2. Chọn Environment, mở collection, bấm Run và chạy theo thứ tự. Request 01 lưu uid.\n3. Đổi sku, new_price, counted_qty ở tab Variables của collection để thử sản phẩm khác. control_sku là một sản phẩm KHÁC dùng để chứng minh không bị đổi.\n\nTài khoản cần quyền Inventory > Administrator (hoặc tương đương) để ghi tồn kho.\n\nPhạm vi demo: đúng một kho và SKU thuộc product.template có đúng một biến thể. Collection dừng trước bước ghi khi điều kiện này không đạt; dùng script Python để kiểm tra toàn bộ file JSON trước khi cập nhật.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -17,7 +17,11 @@
           "pm.test('Phản hồi không có error', function () {",
           "  const detail = body.error ? ((body.error.data && body.error.data.message) || body.error.message) : '';",
           "  pm.expect(body.error, detail).to.be.undefined;",
-          "});"
+          "});",
+          "if (pm.response.code !== 200 || body.error) {",
+          "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
+          "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
+          "}"
         ]
       }
     }
@@ -97,8 +101,8 @@
                   "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
                   "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
                   "}",
-                  "pm.test('Tìm thấy ít nhất 1 kho', function () { pm.expect(rows.length).to.be.above(0); });",
-                  "if (rows.length) {",
+                  "pm.test('Có đúng 1 kho', function () { pm.expect(rows.length).to.eql(1); });",
+                  "if (rows.length === 1) {",
                   "  const loc = rows[0].lot_stock_id; // dạng [id, 'WH/Stock']",
                   "  cv.set('location_id', loc[0]);",
                   "  console.log('Vị trí tồn kho:', loc[1], '(id ' + loc[0] + ')');",
@@ -133,7 +137,7 @@
                 "jsonrpc"
               ]
             },
-            "description": "Đọc kho và lấy vị trí tồn kho chính (lot_stock_id, thường là WH/Stock) lưu vào location_id. Tên vị trí xem ở tab Console."
+            "description": "Chỉ demo khi Odoo có đúng một kho. Nếu có nhiều kho, dừng để tránh chọn sai vị trí tồn."
           },
           "response": []
         },
@@ -157,6 +161,7 @@
                   "  cv.set('product_id', rows[0].id);",
                   "  cv.set('product_tmpl_id', rows[0].product_tmpl_id[0]);",
                   "  pm.test('Sản phẩm đã bật Track Inventory (is_storable)', function () { pm.expect(rows[0].is_storable).to.eql(true); });",
+                  "  if (rows[0].is_storable !== true) { stopRun(); }",
                   "} else { stopRun(); }"
                 ]
               }
@@ -189,6 +194,55 @@
               ]
             },
             "description": "Tìm product.product theo default_code = {{sku}}. Lưu product_id và product_tmpl_id. SKU sai thì test đỏ và dừng, không chạy tiếp."
+          },
+          "response": []
+        },
+        {
+          "name": "03b Kiểm tra sản phẩm chỉ có một biến thể",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "function stopRun() {",
+                  "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
+                  "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
+                  "}",
+                  "pm.test('Template có đúng 1 biến thể', function () { pm.expect(res.result).to.eql(1); });",
+                  "if (res.result !== 1) { stopRun(); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\"{{db}}\", {{uid}}, \"{{password}}\", \"product.product\", \"search_count\", [[[\"product_tmpl_id\", \"=\", {{product_tmpl_id}}]]]]\n  },\n  \"id\": 31\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/jsonrpc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "jsonrpc"
+              ]
+            },
+            "description": "Đếm các biến thể của template trước khi ghi list_price. Dừng nếu có nhiều hơn một biến thể."
           },
           "response": []
         },
@@ -366,7 +420,8 @@
                   "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
                   "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
                   "}",
-                  "pm.test('Ghi giá thành công (result = true)', function () { pm.expect(res.result).to.eql(true); });"
+                  "pm.test('Ghi giá thành công (result = true)', function () { pm.expect(res.result).to.eql(true); });",
+                  "if (res.result !== true) { stopRun(); }"
                 ]
               }
             }
@@ -416,7 +471,8 @@
                   "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
                   "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
                   "}",
-                  "pm.test('Ghi số lượng đếm thành công (result = true)', function () { pm.expect(res.result).to.eql(true); });"
+                  "pm.test('Ghi số lượng đếm thành công (result = true)', function () { pm.expect(res.result).to.eql(true); });",
+                  "if (res.result !== true) { stopRun(); }"
                 ]
               }
             }
@@ -468,7 +524,9 @@
                   "}",
                   "pm.test('Áp dụng xong, không bị chặn bởi hộp thoại cảnh báo của Odoo', function () {",
                   "  pm.expect(res.result && res.result.res_model).to.be.undefined;",
-                  "});"
+                  "});",
+                  "pm.test('Odoo không trả lỗi', function () { pm.expect(res.error).to.be.undefined; });",
+                  "if (res.error || !Object.prototype.hasOwnProperty.call(res, 'result') || (res.result && res.result.res_model)) { stopRun(); }"
                 ]
               }
             }
@@ -746,7 +804,8 @@
                   "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
                   "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
                   "}",
-                  "pm.test('Ghi lại số lượng đếm (result = true)', function () { pm.expect(res.result).to.eql(true); });"
+                  "pm.test('Ghi lại số lượng đếm (result = true)', function () { pm.expect(res.result).to.eql(true); });",
+                  "if (res.result !== true) { stopRun(); }"
                 ]
               }
             }
@@ -798,7 +857,9 @@
                   "}",
                   "pm.test('Áp dụng lại không bị chặn bởi hộp thoại cảnh báo', function () {",
                   "  pm.expect(res.result && res.result.res_model).to.be.undefined;",
-                  "});"
+                  "});",
+                  "pm.test('Odoo không trả lỗi', function () { pm.expect(res.error).to.be.undefined; });",
+                  "if (res.error || !Object.prototype.hasOwnProperty.call(res, 'result') || (res.result && res.result.res_model)) { stopRun(); }"
                 ]
               }
             }
