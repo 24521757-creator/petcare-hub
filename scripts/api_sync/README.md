@@ -20,3 +20,9 @@ Kết quả được ghi vào `scripts/api_sync/orders_output.json`, gồm mã �
 ## Kết quả kiểm tra
 
 Lần chạy đầu xuất 1 đơn. Lần chạy thứ hai xuất 0 đơn mới; tổng số đơn trong file vẫn là 1. Các thông tin trong JSON đã được đối chiếu với đơn trên Odoo.
+
+## Kiểm tra bằng Postman
+
+Import `postman/API-01_Orders.postman_collection.json` và `postman/petcare_local.postman_environment.example.json` vào Postman. Chọn Environment `petcare_local`, điền tài khoản và mật khẩu Odoo trên máy cá nhân.
+
+Chạy lần lượt `01 Đăng nhập` → `02 Đọc đơn đã xác nhận` → `03 Đọc dòng sản phẩm của đơn`. Kiểm tra các request đều có kết quả test đạt, rồi đối chiếu mã đơn, khách hàng, tổng tiền và các dòng sản phẩm với Odoo và `orders_output.json`. Không đưa Environment chứa mật khẩu lên GitHub.
