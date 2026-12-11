@@ -1,0 +1,97 @@
+{
+  "tests": [
+    {
+      "id": "NT01",
+      "result": "PASS",
+      "mode": "ODOO_MOCK_HTTP",
+      "detail": "3 eligible stocked/source-reviewed products; only allowed Vietnamese facts; minimal payload."
+    },
+    {
+      "id": "NT02",
+      "result": "PASS",
+      "mode": "ODOO_STOCK_BOUNDARY",
+      "detail": "Zero/reserved/untracked/other-warehouse/hidden/archived/non-sale/wrong traits excluded BEFORE Top3; inclusive boundary; service bypasses physical stock, not booking availability."
+    },
+    {
+      "id": "NT03",
+      "result": "PASS",
+      "mode": "ODOO_VALIDATION",
+      "detail": "Missing pet data and no match skip API; invalid approval URL/note/date/range rejected."
+    },
+    {
+      "id": "NT04",
+      "result": "PASS",
+      "mode": "MOCK_FAILURES_CONTENT_CHECK",
+      "detail": "Explicit fallback; unsupported claim/duplicate ID rejected, even in otherwise valid JSON.",
+      "branches": [
+        {
+          "case": "timeout",
+          "result": "PASS"
+        },
+        {
+          "case": "http400",
+          "result": "PASS"
+        },
+        {
+          "case": "http403",
+          "result": "PASS"
+        },
+        {
+          "case": "http404",
+          "result": "PASS"
+        },
+        {
+          "case": "http429",
+          "result": "PASS"
+        },
+        {
+          "case": "http503",
+          "result": "PASS"
+        },
+        {
+          "case": "malformed",
+          "result": "PASS"
+        },
+        {
+          "case": "invented_benefit",
+          "result": "PASS"
+        },
+        {
+          "case": "duplicate_id",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "NT05",
+      "result": "PASS",
+      "mode": "ODOO_ROLE_AND_TEST_ORDER",
+      "staff_denied_operations": [
+        "create_template",
+        "write_template",
+        "archive_template",
+        "unlink_template",
+        "write_variant",
+        "unlink_variant"
+      ],
+      "detail": "Staff writes blocked despite Product Manager ACL; Staff can read/advice/process NEW test order through delivery done; cancelled order rejected; no payment created; email sending mocked."
+    }
+  ],
+  "passed": 5,
+  "before": {
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0
+  },
+  "after": {
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0
+  },
+  "fixtures_rolled_back": true,
+  "live_provider_called": false,
+  "metadata_kind": "Explicit synthetic TEST fixtures; not real manufacturer approval",
+  "canonical_profile_integrated": false,
+  "observed_at": "2026-12-04T23:19:55.742297+07:00",
+  "mode": "acceptance"
+}

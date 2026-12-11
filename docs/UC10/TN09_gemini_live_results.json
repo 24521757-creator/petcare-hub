@@ -1,0 +1,68 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "tests": [
+    {
+      "id": "LIVE01",
+      "case": "Dog 8kg short coat; select max 3; REAL Gemini request",
+      "http": [
+        200
+      ],
+      "state": "api",
+      "selected_count": 3,
+      "correct_candidates": true,
+      "detail": "API đã trả lời; danh sách sản phẩm do bộ lọc quy tắc quyết định.",
+      "advice": "Dưới đây là thông tin về các sản phẩm bạn đã chọn:\n\n*   **TN09 TEST san pham cho cho 1:** Sản phẩm hỗ trợ chăm sóc hàng ngày cho chó, giúp duy trì vệ sinh và sức khỏe nền tảng.\n*   **TN09 TEST san pham cho cho 2:** Sản phẩm hỗ trợ bổ sung dưỡng chất, phù hợp với nhu cầu cơ bản của giống chó lông ngắn.\n*   **TN09 TEST san pham cho cho 3:** Sản phẩm chăm sóc ngoại quan, giúp hỗ trợ duy trì trạng thái tốt cho da và lông.\n\n**Lưu ý:** Vui lòng đọc kỹ nhãn sản phẩm trước khi sử dụng. Nếu bạn có bất kỳ thắc mắc nào về sức khỏe hoặc liều lượng, hãy tham khảo ý kiến của bác sĩ thú y.",
+      "result": "PASS"
+    },
+    {
+      "id": "LIVE02",
+      "case": "Cat 4kg long coat; REAL Gemini request",
+      "http": [
+        200
+      ],
+      "state": "api",
+      "selected_count": 1,
+      "correct_candidates": true,
+      "advice": "Sản phẩm \"TN09 TEST san pham cho meo\" là sản phẩm dùng cho mèo, giúp hỗ trợ chăm sóc hàng ngày cho thú cưng của bạn.\n\nVui lòng đọc kỹ nhãn sản phẩm trước khi sử dụng. Nếu bạn có bất kỳ thắc mắc nào về sức khỏe của mèo, hãy tham khảo ý kiến bác sĩ thú y.",
+      "result": "PASS"
+    },
+    {
+      "id": "LIVE03",
+      "case": "Missing coat rejected before network",
+      "result": "PASS",
+      "network_calls": 0
+    },
+    {
+      "id": "LIVE04",
+      "case": "No match skips API",
+      "result": "PASS",
+      "network_calls": 0,
+      "state": "no_match"
+    },
+    {
+      "id": "LIVE05",
+      "case": "REAL Google API with intentionally invalid dummy credential; saved key untouched",
+      "http": [
+        400
+      ],
+      "state": "fallback",
+      "selected_count": 3,
+      "detail": "API trả lỗi HTTP; hãy kiểm tra quyền truy cập hoặc hạn mức.",
+      "result": "PASS"
+    }
+  ],
+  "live_provider_success": true,
+  "before": {
+    "products": 657,
+    "orders": 3,
+    "pets": 0
+  },
+  "after": {
+    "products": 657,
+    "orders": 3,
+    "pets": 0
+  },
+  "fixtures_rolled_back": true,
+  "observed_at": "2026-12-01T11:12:33.666914+07:00"
+}

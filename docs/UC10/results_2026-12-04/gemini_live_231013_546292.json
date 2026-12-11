@@ -1,0 +1,43 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "tests": [
+    {
+      "id": "LIVE01",
+      "mode": "REAL_GEMINI",
+      "http": [],
+      "status": "fallback",
+      "selected_count": 3,
+      "correct_candidates": true,
+      "verified_sentences_only": true,
+      "detail": "API quá thời gian chờ; không tự gửi lại.",
+      "advice": "GỢI Ý THEO QUY TẮC — CHƯA CÓ LỜI KHUYÊN TỪ API.\n• TN09 TEST LIVE DOG 0: Loài trên hồ sơ là chó, thuộc phạm vi sử dụng đã duyệt. Cân nặng 8 kg nằm trong khoảng 2 đến 10 kg đã duyệt. Kiểu lông ngắn trên hồ sơ khớp thông tin sử dụng đã duyệt.\n\n• TN09 TEST LIVE DOG 1: Loài trên hồ sơ là chó, thuộc phạm vi sử dụng đã duyệt. Cân nặng 8 kg nằm trong khoảng 2 đến 10 kg đã duyệt. Kiểu lông ngắn trên hồ sơ khớp thông tin sử dụng đã duyệt.\n\n• TN09 TEST LIVE DOG 2: Loài trên hồ sơ là chó, thuộc phạm vi sử dụng đã duyệt. Cân nặng 8 kg nằm trong khoảng 2 đến 10 kg đã duyệt. Kiểu lông ngắn trên hồ sơ khớp thông tin sử dụng đã duyệt.\n\nKhả dụng tại thời điểm kiểm tra; chưa giữ hàng hoặc kiểm tra lịch dịch vụ. Đọc nhãn và tham khảo bác sĩ thú y khi cần.",
+      "result": "FAIL"
+    },
+    {
+      "id": "LIVE03",
+      "mode": "REAL_INVALID_DUMMY_KEY",
+      "http": [
+        400
+      ],
+      "status": "fallback",
+      "detail": "API từ chối yêu cầu; hãy kiểm tra cấu hình và quyền truy cập.",
+      "result": "PASS"
+    }
+  ],
+  "before": {
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0
+  },
+  "synthetic_fixtures": true,
+  "canonical_profile_integrated": false,
+  "after": {
+    "products": 657,
+    "orders": 3,
+    "demo_pets": 0
+  },
+  "fixtures_rolled_back": true,
+  "observed_at": "2026-12-04T23:10:13.545753+07:00",
+  "mode": "gemini_live"
+}
