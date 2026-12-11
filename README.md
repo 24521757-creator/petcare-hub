@@ -7,6 +7,9 @@
 | --- | --- |
 | `addons/petcare_pet_profile/` | Module hồ sơ thú cưng của Nam Hiên. |
 | `addons/petcare_grooming/` | Module đặt lịch grooming của Phương Thùy. |
+| `addons/petcare_payment_vi/` | Giao diện thanh toán tiếng Việt của PetCare Hub. |
+| `addons/petcare_quotation/` | Nhận diện và định dạng báo giá của PetCare Hub. |
+| `addons/petcare_delivery_report/` | Mẫu phiếu giao hàng và font tiếng Việt cho chứng từ Wave. |
 | `diagrams/00_chung/` | Use Case tổng, kiến trúc, ERD và Class tổng thể. |
 | `diagrams/UC01/` | Sơ đồ tìm kiếm, lọc sản phẩm và giỏ hàng. |
 | `diagrams/UC04/` | Sơ đồ hồ sơ thú cưng. |
@@ -18,7 +21,7 @@
 | `compose.yaml` | Cấu hình Docker dùng chung. |
 | `.env.example` | Mẫu cấu hình máy cá nhân. Sao chép thành `.env` rồi điền giá trị riêng. |
 
-Các thư mục module đang là chỗ để nộp code, chưa có chức năng được lập trình.
+Trạng thái mã nguồn tùy từng nhánh. Riêng nhánh `codex/phieu-giao-font` có các module thanh toán, báo giá và phiếu giao hàng được mô tả bên dưới.
 
 ## Ai làm nhánh nào?
 
@@ -54,6 +57,43 @@ Sau đó mở `http://localhost:8070/web/database/manager`, chọn **Restore Dat
 Máy đã chạy bản zip cũ: chạy `docker compose down` (không có `-v`) trong thư mục cũ, rồi `docker compose up -d` trong repo. Tên project, container và volume giống nhau nên dữ liệu được giữ nguyên.
 
 `proxy_mode` đã bật để nhận webhook Stripe qua đường hầm (TR-10). Cổng 8070 chỉ mở trên máy mình (127.0.0.1).
+
+## Cập nhật giao diện thanh toán, báo giá và phiếu giao hàng
+
+Các thay đổi sau hiện có trên nhánh [`codex/phieu-giao-font`](https://github.com/24521757-creator/petcare-hub/tree/codex/phieu-giao-font); nhánh này **chưa được nhập vào `main`**:
+
+- **Thanh toán:** giữ nhận diện PetCare Hub màu xanh lá, điều chỉnh giao diện thanh toán tiếng Việt (`petcare_payment_vi`).
+- **Báo giá / đơn hàng:** mẫu Wave với logo PetCare Hub, xanh lá và hồng pastel, lời giới thiệu và chân trang công ty (`petcare_quotation`).
+- **Hoạt động lấy hàng và phiếu giao hàng:** dùng phong cách tương tự báo giá; sắp xếp lại thông tin trên mẫu hoạt động lấy hàng, giữ mã vạch và bảng hàng hóa, bỏ mục vận chuyển trùng (`petcare_delivery_report`).
+- **Font tiếng Việt:** dùng font DejaVu Sans có đủ dấu cho phần đầu, nội dung và chân trang của các chứng từ dùng bố cục Wave. Font và giấy phép nằm trong module `petcare_delivery_report`.
+
+### Cách cập nhật trên máy cá nhân
+
+1. Trong thư mục kho mã Git của nhóm, lưu hoặc commit các thay đổi đang làm trước khi chuyển nhánh. Lấy nhánh chứa bản cập nhật:
+
+   ```powershell
+   git fetch origin codex/phieu-giao-font:refs/remotes/origin/codex/phieu-giao-font
+   git switch --track origin/codex/phieu-giao-font
+   ```
+
+   Nếu máy đã có nhánh `codex/phieu-giao-font`, dùng `git switch codex/phieu-giao-font` rồi `git pull`. Nếu Git báo xung đột hoặc có thay đổi chưa lưu, không ghi đè: cần xử lý các thay đổi đó trước.
+
+2. Bảo đảm Odoo đang chạy bằng thư mục mã vừa cập nhật. Với `compose.yaml` của dự án, thư mục `addons` được kết nối vào Odoo; khởi động lại dịch vụ từ thư mục chứa file này:
+
+   ```powershell
+   docker compose up -d
+   docker compose restart odoo
+   ```
+
+3. Đăng nhập Odoo bằng tài khoản quản trị, bật **chế độ nhà phát triển**, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Tìm và cài **PetCare Hub - Thanh toán tiếng Việt** (`petcare_payment_vi`) nếu chưa có. Cài **PetCare Hub - Phiếu giao hàng** (`petcare_delivery_report`); Odoo sẽ cài các phụ thuộc cần thiết, trong đó có `petcare_quotation`. Nếu module đã cài từ bản cũ, chọn **Nâng cấp** module tương ứng. Xóa bộ lọc **Ứng dụng** khi tìm không thấy module kỹ thuật.
+
+4. Kiểm tra **Cài đặt → Công ty → Cấu hình bố cục chứng từ**: chọn **Wave**, kiểm tra logo, màu xanh lá / hồng pastel và chân trang PetCare Hub. Cấu hình công ty được lưu trong cơ sở dữ liệu; Git không tự đồng bộ các chỉnh sửa cấu hình đã có trên máy khác. Dữ liệu mặc định của module báo giá không tự ghi đè lại cấu hình đã được thiết lập khi nâng cấp.
+
+5. Mở một báo giá trong **Bán hàng** và in PDF; mở một phiếu giao trong **Kho vận** rồi in **Hoạt động lấy hàng** hoặc **Phiếu giao hàng**. Kiểm tra logo, tiếng Việt có dấu, bảng sản phẩm và thông tin giao hàng. Vào trang thanh toán của cửa hàng để kiểm tra giao diện. Nội dung đơn hàng và phiếu giao phụ thuộc dữ liệu trên từng máy.
+
+Ảnh, dữ liệu đơn hàng và thay đổi trực tiếp trong Odoo thuộc cơ sở dữ liệu; chỉ `pull` mã nguồn không sao chép các dữ liệu này. Không xóa volume hoặc phục hồi đè cơ sở dữ liệu đang dùng chỉ để cập nhật giao diện.
+
+**API-02:** bản sửa Postman cho sản phẩm thử được lưu riêng tại nhánh [`codex/api02-postman-fix`](https://github.com/24521757-creator/petcare-hub/tree/codex/api02-postman-fix), chưa mặc định nằm trong nhánh báo giá / giao hàng này.
 
 ## Dữ liệu và cấu hình Odoo
 

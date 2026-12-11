@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wave_vietnamese_font" inherit_id="web.external_layout_wave" priority="90">
+        <xpath expr="//div[contains(@t-attf-class, 'header o_company_')]" position="attributes">
+            <attribute name="t-attf-class" add="petcare-vietnamese-font" separator=" "/>
+        </xpath>
+        <xpath expr="//div[contains(@t-attf-class, 'article o_report_layout_wave')]" position="attributes">
+            <attribute name="t-attf-class" add="petcare-vietnamese-font" separator=" "/>
+        </xpath>
+        <xpath expr="//div[contains(@t-attf-class, 'footer o_company_')]" position="attributes">
+            <attribute name="t-attf-class" add="petcare-vietnamese-font" separator=" "/>
+        </xpath>
+    </template>
+    <template id="report_picking_petcare" inherit_id="stock.report_picking" priority="90">
+        <xpath expr="//t[@t-call='web.report_layout']" position="attributes">
+            <attribute name="t-call">web.html_container</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('article')]" position="attributes">
+            <attribute name="class">petcare-picking-container</attribute>
+        </xpath>
+        <xpath expr="//t[@t-foreach='docs']" position="attributes">
+            <attribute name="t-call">web.external_layout</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="class" add="petcare-picking-report" separator=" "/>
+        </xpath>
+        <xpath expr="//div[strong[normalize-space(.)='Carrier:']]" position="replace"/>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <style>
+                .petcare-picking-report { color: #253b31; font-size: 12px; }
+                .petcare-picking-report h2, .petcare-picking-report h3 { color: #306e58; }
+                .petcare-picking-report h3 { font-size: 18px; margin-bottom: 4px; }
+                .petcare-picking-report h2 { font-size: 23px; margin-top: 0; }
+                .petcare-picking-report strong { color: #225a45; }
+                .petcare-picking-report .o_stock_report_header_row { display: block !important; margin-top: 24px !important; margin-bottom: 18px !important; }
+                .petcare-picking-report .o_stock_report_header_row:after { content: ''; display: block; clear: both; }
+                .petcare-picking-report .o_stock_report_header_row &gt; div { display: inline-block; vertical-align: top; width: 31%; margin: 0 1.5% 12px 0; white-space: normal; overflow-wrap: break-word; }
+                .petcare-picking-report .o_stock_report_header_row p { margin: 3px 0 0; }
+                .petcare-picking-report table thead th { background-color: #f9d5e8 !important; color: #225a45 !important; border-bottom: 2px solid #306e58 !important; padding: 8px 6px; }
+                .petcare-picking-report table tbody td { border-bottom: 1px solid #e8eee9; padding: 7px 6px; }
+            </style>
+        </xpath>
+    </template>
+    <template id="report_delivery_petcare" inherit_id="stock.report_delivery_document" priority="90">
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="class" add="petcare-delivery-report" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <style>
+                .petcare-delivery-report { color: #253b31; }
+                .petcare-delivery-report h2, .petcare-delivery-report #informations strong { color: #306e58; }
+                .petcare-delivery-report table thead th { background-color: #f9d5e8 !important; color: #225a45 !important; border-bottom: 2px solid #306e58 !important; padding: 8px 6px; }
+                .petcare-delivery-report table tbody td { border-bottom: 1px solid #e8eee9; padding: 7px 6px; }
+            </style>
+        </xpath>
+    </template>
+</odoo>
