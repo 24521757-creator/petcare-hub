@@ -6,6 +6,6 @@
         <field name="secondary_color">#f9d5e8</field>
         <field name="external_report_layout_id" ref="web.external_layout_wave"/>
         <field name="report_header" type="html"><div>Chăm chút từng khoảnh khắc bên bé</div></field>
-        <field name="report_footer" eval="False"/>
+        <field name="report_footer" type="html"><div style="text-align: center;"><strong>PETCARE HUB</strong><br/>Chăm sóc thú cưng tận tâm<br/>Điện thoại: 0359928352 | Email: 24521801@gm.uit.edu.vn</div></field>
     </record>
 </odoo>
