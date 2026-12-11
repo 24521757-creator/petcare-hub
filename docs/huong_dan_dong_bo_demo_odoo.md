@@ -1,13 +1,13 @@
 # Đồng bộ mã và giao diện demo Odoo
 
-Bản sao `petcare_hub_demo_20261211.zip` được tạo từ cơ sở dữ liệu `petcare_hub` trên máy Trâm ngày 11/12/2026 bằng chức năng sao lưu của Odoo 19, bao gồm `dump.sql`, `manifest.json` và filestore. Bản sao hiện chỉ ở máy Trâm; cần nhận trực tiếp hoặc qua vị trí Drive được nhóm cho phép. Đây là bản sao dữ liệu thực tế của môi trường demo, có thể chứa thông tin tài khoản, thông tin cá nhân và cấu hình nhạy cảm; không đưa vào Git hoặc nơi công khai. Người quản lý bản demo cần rà soát thông tin nhạy cảm và cung cấp bản phù hợp cho nhóm trước khi chia sẻ.
+Bản `petcare_hub_demo_chia_se_v2.zip` được tạo từ bản sao Odoo của Trâm ngày 11/12/2026, bao gồm `dump.sql`, `manifest.json` và filestore. Nhận trực tiếp từ Trâm qua nơi giới hạn thành viên; không đưa bản sao vào Git hoặc nơi công khai. Tài khoản Odoo dùng chung và mật khẩu nhận riêng từ Trâm, không đăng vào Git. Bản sao còn chứa dữ liệu và ảnh demo nên cần được chia sẻ có kiểm soát.
 
-Bản ZIP đã được kiểm tra tính toàn vẹn và khôi phục thử vào một cơ sở dữ liệu kiểm tra riêng ở chế độ vô hiệu hóa tác vụ; bản kiểm tra nhận 1.162 tệp filestore và 5 module PetCare đang cài. Cơ sở dữ liệu kiểm tra đã được xóa sau đó. Bản ZIP gốc là bản sao nguyên trạng, **không mặc định vô hiệu hóa lịch chạy hoặc xóa khóa / mật khẩu**; cần rà soát trước khi chia sẻ hoặc kết nối ra ngoài.
+Bản chia sẻ đã thay thông tin đăng nhập Odoo theo tài khoản nhóm và loại các khóa Stripe, email, AI được xác định. Các tác vụ tự chạy đã tắt; cấu hình thử cần được thiết lập lại riêng. Lịch sử thư và một số tệp đính kèm đã được loại, do đó dữ liệu không hoàn toàn giống bản gốc. Ảnh sản phẩm, giao diện và các module được giữ để demo. Các ảnh đính kèm chưa được kiểm tra nội dung từng ảnh nên cần quản lý quyền truy cập bản sao.
 
-Mã SHA-256 của bản sao được tạo: `22910a7a1fe3cfc3553f88dda9399f897a1187d3dea288f09fc4a7b3c49fa7fa`. Trên Windows, đối chiếu sau khi nhận tệp bằng PowerShell:
+Mã SHA-256 của bản chia sẻ: `745b886c0a9b7d0dce46fcd14e0e1126e7bc3c2d84cd39d221389d7784a976de`. Trên Windows, đối chiếu sau khi nhận tệp bằng PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "đường-dẫn-đến-tệp\petcare_hub_demo_20261211.zip"
+Get-FileHash -Algorithm SHA256 "đường-dẫn-đến-tệp\petcare_hub_demo_chia_se_v2.zip"
 ```
 
 Nếu mã không khớp, không phục hồi; nhận lại đúng tệp. Không đổi tên nội dung hoặc giải nén rồi nén lại trước khi phục hồi.
