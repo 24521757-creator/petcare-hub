@@ -1,11 +1,11 @@
 # petcare-hub
 Đồ án EC312 — PETCARE HUB: Website B2C bán sản phẩm và đặt lịch grooming thú cưng, dùng Odoo 19 Community theo hướng BUY/CUSTOMIZE.
 
-## Bản tổng hợp cho cả nhóm
+## Bản chung cho cả nhóm
 
-Nhánh **`codex/tich-hop-nhom`** tập hợp lịch sử các nhánh GitHub đã có tại thời điểm rà soát ngày 11/12/2026, bao gồm phần thanh toán / chứng từ, ba API, mã AI và mã đặt lịch đang làm. Nhánh này **chưa được nhập vào `main`** và không có nghĩa mọi chức năng đã được nghiệm thu. Các nhánh cá nhân vẫn giữ nguyên để tiếp tục làm việc.
+Nhánh **`main`** tập hợp lịch sử các nhánh GitHub đã có tại thời điểm rà soát ngày 11/12/2026, bao gồm phần thanh toán / chứng từ, ba API, mã AI và mã đặt lịch đang làm. Có mã trên `main` không có nghĩa mọi chức năng đã được nghiệm thu hoặc tự hiện trong Odoo. Các nhánh cá nhân vẫn được giữ lại.
 
-| Phần việc | Người / phần phụ trách theo phân công | Nơi xem trong nhánh tổng hợp | Tình trạng cần biết |
+| Phần việc | Người / phần phụ trách theo phân công | Nơi xem trong `main` | Tình trạng cần biết |
 | --- | --- | --- | --- |
 | Sản phẩm, tồn kho và API-02 | Xuân Dung | `data/`, `scripts/api_sync/sync_products_stock.py`, `scripts/api_sync/postman/API-02_Products_Stock.postman_collection.json` | Có bản sửa collection đã kiểm thử trên sản phẩm thử; cần có dữ liệu thử phù hợp trên máy sử dụng. |
 | Đơn hàng và API-01 | Phương Thùy | `scripts/api_sync/export_orders.py`, `scripts/api_sync/postman/API-01_Orders.postman_collection.json`, `scripts/api_sync/README.md` | Đã có mã và collection; kiểm tra bằng tài khoản, CSDL và đơn hàng của máy mình. |
@@ -24,20 +24,21 @@ Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection
 4. **Xuân Dung và Thùy Trâm:** kiểm tra lại dữ liệu thử, thông tin kết nối và lịch chạy trên máy sẽ demo; kết quả kiểm thử trên máy Trâm không tự chứng minh máy khác đã cấu hình xong. Việc nhóm duyệt kết quả API-02 / API-03 cần xác nhận trên bảng phân công.
 5. **Cả nhóm:** rà lại phần việc, mã hoặc tài liệu đang lưu riêng chưa nộp; danh sách này dựa trên các nhánh GitHub truy cập được, không chứng minh đã thu đủ tệp trên máy hoặc tài khoản của từng người. Mỗi phần mới cần ghi cách cài, chạy, kiểm tra và tình trạng còn dở.
 
-Để lấy bản tổng hợp khi nhóm cần kiểm tra, từ thư mục Git của dự án:
+Để cập nhật bản chung, từ thư mục Git của dự án, trước tiên lưu hoặc commit công việc đang làm. Sau đó:
 
 ```powershell
-git fetch origin codex/tich-hop-nhom:refs/remotes/origin/codex/tich-hop-nhom
-git switch --track origin/codex/tich-hop-nhom
+git fetch origin main
+git switch main
+git pull --ff-only origin main
 ```
 
-Nếu đã có nhánh này trên máy, chuyển sang `codex/tich-hop-nhom` và cập nhật bằng `git pull`. Lưu hoặc commit công việc hiện tại trước khi chuyển nhánh; không ghi đè thay đổi của mình. Sau khi lấy mã, thực hiện phần cài module bên dưới và xem hướng dẫn riêng của phần cần dùng. Nếu Odoo chạy từ **thư mục khác** với thư mục Git, phải đồng bộ đúng thư mục `addons` đang được Odoo sử dụng; chỉ pull trong thư mục Git không tự cập nhật thư mục kia.
+Nếu Git báo thay đổi chưa lưu hoặc không thể cập nhật nhanh (`--ff-only`), dừng lại và xử lý các thay đổi / commit riêng trước; không ghi đè hoặc xóa chúng. Sau khi lấy mã, thực hiện phần cài module bên dưới và xem hướng dẫn riêng của phần cần dùng. Nếu Odoo chạy từ **thư mục khác** với thư mục Git, phải đồng bộ đúng thư mục `addons` đang được Odoo sử dụng; chỉ pull trong thư mục Git không tự cập nhật thư mục kia. Kiểm tra các thay đổi của thư mục đích trước khi chép và giữ lại cấu hình riêng, `.env` và dữ liệu đang dùng.
 
 ## Đặt file vào đâu?
 
 | Thư mục / file | Nội dung |
 | --- | --- |
-| `addons/petcare_pet_profile/` | Module hồ sơ thú cưng của Nam Hiên. |
+| `addons/petcare_pet_profile/` | Thư mục chờ module hồ sơ thú cưng của Nam Hiên; hiện chưa có mã module chuẩn. |
 | `addons/petcare_grooming/` | Module đặt lịch grooming đang phát triển của Phương Thùy. |
 | `addons/petcare_ai_assistant/` | Module AI gợi ý theo hồ sơ demo của Thảo Nhi. |
 | `addons/petcare_payment_vi/` | Giao diện thanh toán tiếng Việt của PetCare Hub. |
@@ -60,7 +61,7 @@ Trạng thái mã nguồn tùy từng nhánh; xem bảng tổng hợp ở đầu
 
 | Nhánh | Người phụ trách | Bỏ gì vào? |
 | --- | --- | --- |
-| `main` | Phương Thùy và Thùy Trâm tích hợp | Bản chung đã được duyệt. |
+| `main` | Phương Thùy và Thùy Trâm tích hợp | Bản chung; xem tình trạng từng chức năng trong bảng ở đầu README. |
 | `codex/goi1-san-pham-gio-hang` | Xuân Dung | `diagrams/UC01/`, CSV sản phẩm trong `data/`, ghi chép cấu hình cửa hàng trong `docs/`. |
 | `codex/goi2-thanh-toan` | Thùy Trâm | `diagrams/UC05/`, Docker, hướng dẫn sandbox và webhook trong `docs/`. |
 | `codex/goi3-ho-so-thu-cung` | Nam Hiên | `addons/petcare_pet_profile/`, `diagrams/UC04/`. |
@@ -93,7 +94,7 @@ Máy đã chạy bản zip cũ: chạy `docker compose down` (không có `-v`) t
 
 ## Cập nhật giao diện thanh toán, báo giá và phiếu giao hàng
 
-Các thay đổi sau có trong nhánh tổng hợp `codex/tich-hop-nhom` và nhánh riêng [`codex/phieu-giao-font`](https://github.com/24521757-creator/petcare-hub/tree/codex/phieu-giao-font); chưa được nhập vào `main`:
+Các thay đổi sau có trong `main`:
 
 - **Thanh toán:** giữ nhận diện PetCare Hub màu xanh lá, điều chỉnh giao diện thanh toán tiếng Việt (`petcare_payment_vi`).
 - **Báo giá / đơn hàng:** mẫu Wave với logo PetCare Hub, xanh lá và hồng pastel, lời giới thiệu và chân trang công ty (`petcare_quotation`).
@@ -102,14 +103,7 @@ Các thay đổi sau có trong nhánh tổng hợp `codex/tich-hop-nhom` và nh�
 
 ### Cách cập nhật trên máy cá nhân
 
-1. Trong thư mục kho mã Git của nhóm, lưu hoặc commit các thay đổi đang làm trước khi chuyển nhánh. Lấy nhánh tổng hợp theo hướng dẫn ở đầu README. Nếu chỉ cần phần chứng từ và thanh toán, có thể lấy nhánh riêng:
-
-   ```powershell
-   git fetch origin codex/phieu-giao-font:refs/remotes/origin/codex/phieu-giao-font
-   git switch --track origin/codex/phieu-giao-font
-   ```
-
-   Nếu máy đã có nhánh `codex/phieu-giao-font`, dùng `git switch codex/phieu-giao-font` rồi `git pull`. Nếu Git báo xung đột hoặc có thay đổi chưa lưu, không ghi đè: cần xử lý các thay đổi đó trước.
+1. Cập nhật `main` theo hướng dẫn ở đầu README. Xác định đúng thư mục `addons` mà Odoo đang dùng và đồng bộ mã vào đó nếu Odoo chạy từ thư mục khác.
 
 2. Bảo đảm Odoo đang chạy bằng thư mục mã vừa cập nhật. Với `compose.yaml` của dự án, thư mục `addons` được kết nối vào Odoo; khởi động lại dịch vụ từ thư mục chứa file này:
 
@@ -118,7 +112,7 @@ Các thay đổi sau có trong nhánh tổng hợp `codex/tich-hop-nhom` và nh�
    docker compose restart odoo
    ```
 
-3. Đăng nhập Odoo bằng tài khoản quản trị, bật **chế độ nhà phát triển**, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Tìm và cài **PetCare Hub - Thanh toán tiếng Việt** (`petcare_payment_vi`) nếu chưa có. Cài **PetCare Hub - Phiếu giao hàng** (`petcare_delivery_report`); Odoo sẽ cài các phụ thuộc cần thiết, trong đó có `petcare_quotation`. Nếu module đã cài từ bản cũ, chọn **Nâng cấp** module tương ứng. Xóa bộ lọc **Ứng dụng** khi tìm không thấy module kỹ thuật.
+3. Đăng nhập Odoo bằng tài khoản quản trị, bật **chế độ nhà phát triển**, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Tìm và cài **PetCare Hub - Thanh toán tiếng Việt** (`petcare_payment_vi`) nếu chưa có. Cài **PetCare Hub - Phiếu giao hàng** (`petcare_delivery_report`); Odoo sẽ cài các phụ thuộc cần thiết, trong đó có `petcare_quotation`. Nếu cần chức năng AI demo, cài hoặc nâng cấp `petcare_ai_assistant` theo `addons/petcare_ai_assistant/README.md`. Nếu module đã cài từ bản cũ, chọn **Nâng cấp** module tương ứng. Xóa bộ lọc **Ứng dụng** khi tìm không thấy module kỹ thuật. Chưa thể cài grooming chuẩn cho tới khi có module hồ sơ thú cưng cần thiết.
 
 4. Kiểm tra **Cài đặt → Công ty → Cấu hình bố cục chứng từ**: chọn **Wave**, kiểm tra logo, màu xanh lá / hồng pastel và chân trang PetCare Hub. Cấu hình công ty được lưu trong cơ sở dữ liệu; Git không tự đồng bộ các chỉnh sửa cấu hình đã có trên máy khác. Dữ liệu mặc định của module báo giá không tự ghi đè lại cấu hình đã được thiết lập khi nâng cấp.
 
@@ -126,7 +120,7 @@ Các thay đổi sau có trong nhánh tổng hợp `codex/tich-hop-nhom` và nh�
 
 Ảnh, dữ liệu đơn hàng và thay đổi trực tiếp trong Odoo thuộc cơ sở dữ liệu; chỉ `pull` mã nguồn không sao chép các dữ liệu này. Không xóa volume hoặc phục hồi đè cơ sở dữ liệu đang dùng chỉ để cập nhật giao diện.
 
-**API-02:** bản sửa Postman cho sản phẩm thử có trong `codex/tich-hop-nhom` và nhánh riêng [`codex/api02-postman-fix`](https://github.com/24521757-creator/petcare-hub/tree/codex/api02-postman-fix); không mặc định nằm trong nhánh riêng `codex/phieu-giao-font`.
+**API-02:** bản sửa Postman cho sản phẩm thử có trong `main`. Bộ sản phẩm / vị trí thử phải tồn tại trong CSDL của từng máy trước khi chạy các bước có ghi.
 
 ## Dữ liệu và cấu hình Odoo
 

@@ -65,8 +65,8 @@ Chụp ảnh cấu hình có đủ hai giờ. Giữ Docker chạy và máy thứ
 6. Sau mốc giờ, mở Terminal và đọc hai log sau. Trước lượt đầu tiên có thể chưa có file. Lệnh chạy tay và log preflight không dùng làm minh chứng lịch tự chạy.
 
 ```powershell
-Get-Content scripts/api_sync/cron/logs/cron.log -Tail 25
-Get-Content scripts/api_sync/cron/logs/sync.log -Tail 15
+Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
+Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
 ```
 
 Chụp dòng **START**, thời gian UTC, kết quả đọc lại SKU, dòng **Hoàn tất**, và **END exit=0**. Nếu giá/tồn đã khớp mà script xác nhận dữ liệu đúng, lượt chạy tự động vẫn hợp lệ. Nếu exit khác 0, sửa lỗi theo log rồi đợi lượt cron kế tiếp. Có thể giữ lịch hai lần/ngày đã chọn hoặc đưa về lịch mặc định và khởi động lại scheduler.
