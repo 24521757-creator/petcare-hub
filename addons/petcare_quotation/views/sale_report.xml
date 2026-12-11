@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_petcare" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="class" add="petcare-sale-report" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <style>
+                .petcare-sale-report { color: #253b31; }
+                .petcare-sale-report #informations strong { color: #306e58; }
+                .petcare-sale-report .o_main_table thead th { background-color: #f9d5e8 !important; color: #225a45 !important; border-bottom: 2px solid #306e58 !important; padding: 9px 6px; }
+                .petcare-sale-report .o_main_table tbody td { border-bottom: 1px solid #e8eee9; padding-top: 7px; padding-bottom: 7px; }
+                .petcare-sale-report #total strong, .petcare-sale-report #total b { color: #225a45; }
+                .petcare-sale-report a { color: #306e58; }
+            </style>
+        </xpath>
+    </template>
+</odoo>

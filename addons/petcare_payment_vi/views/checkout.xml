@@ -1,5 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="payment_status_petcare" inherit_id="payment.payment_status">
+        <xpath expr="//t[@t-call='portal.frontend_layout']" position="attributes">
+            <attribute name="t-call">website.layout</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('wrap')]" position="attributes">
+            <attribute name="id">wrap</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('wrap')]/div[hasclass('container')]" position="before">
+            <t t-call="petcare_foundation.nav"/>
+        </xpath>
+        <xpath expr="//div[@name='o_payment_status']/t[@t-call='payment.state_header']" position="replace">
+            <t t-set="pc_cod" t-value="tx.provider_code == 'custom' and tx.provider_id.custom_mode == 'cash_on_delivery' and tx.state == 'pending'"/>
+            <t t-if="pc_cod">
+                <div class="alert alert-info" role="status">
+                    <p>Nhân viên giao hàng sẽ thu tiền khi giao hàng. Đơn hàng chưa được thanh toán.</p>
+                    <strong>Nội dung: </strong><span t-field="tx.reference"/>
+                </div>
+                <t t-if="len(tx.sale_order_ids) == 1">
+                    <t t-set="order" t-value="tx.sale_order_ids"/>
+                    <t t-set="only_services" t-value="all(product.type == 'service' for product in order.order_line.product_id)"/>
+                    <t t-call="website_sale.address_on_checkout"/>
+                </t>
+            </t>
+            <t t-else="" t-call="payment.state_header">
+                <t t-set="is_processing" t-value="True"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[@name='o_payment_status']/div[hasclass('text-bg-light')]" position="replace"/>
+    </template>
+    <template id="navigation_labels_vi" inherit_id="website_sale.navigation_buttons">
+        <!-- Stripe Payment Request does not accept VN as the merchant country. -->
+        <xpath expr="//t[@t-call='payment.express_checkout']" position="attributes">
+            <attribute name="t-if">(website.account_on_checkout != 'mandatory' or not website.is_public_user()) and show_shorter_cart_summary and website_sale_order._allow_express_checkout() and website.company_id.country_id.code != 'VN'</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='previous_website_checkout_step.back_button_label']" position="replace">
+            <span t-if="previous_website_checkout_step.step_href == '/shop/cart'">Quay lại giỏ hàng</span>
+            <span t-elif="previous_website_checkout_step.step_href == '/shop/checkout'">Quay lại địa chỉ</span>
+            <span t-else="" t-field="previous_website_checkout_step.back_button_label"/>
+        </xpath>
+        <xpath expr="//a[@t-att-href=&quot;'/shop'&quot;]" position="replace">
+            <a href="/shop" class="mt-2 mt-lg-0 text-center"><i class="fa fa-angle-left me-2" aria-hidden="true"/>Tiếp tục mua sắm</a>
+        </xpath>
+    </template>
+    <template id="address_card_labels_vi" inherit_id="website_sale.address_card">
+        <xpath expr="//span[@t-if='is_user_address']" position="replace">
+            <span t-if="is_user_address" t-att-class="badge_classes">Địa chỉ chính</span>
+        </xpath>
+    </template>
+    <template id="add_delivery_label_vi" inherit_id="website_sale.delivery_address_list">
+        <xpath expr="//a[@t-att-href='new_address_url']" position="replace">
+            <a t-if="not order.website_id.is_public_user()" role="button" t-att-href="new_address_url" t-att-data-address-type="address_type"
+               t-attf-class="o_address_card_add_new btn btn-outline-primary btn-sm"
+               aria-label="Thêm địa chỉ giao hàng">
+                <i class="oi oi-plus me-2" aria-hidden="true"/>Thêm địa chỉ
+            </a>
+        </xpath>
+    </template>
+    <template id="add_billing_label_vi" inherit_id="website_sale.billing_address_list">
+        <xpath expr="//a[@t-att-href='new_address_url']" position="replace">
+            <a role="button" t-att-href="new_address_url" t-att-data-address-type="address_type"
+               t-attf-class="o_address_card_add_new o_add_billing_address_btn btn btn-outline-primary btn-sm {{'d-none' if use_delivery_as_billing and has_delivery else ''}}"
+               aria-label="Thêm địa chỉ thanh toán">
+                <i class="oi oi-plus me-2" aria-hidden="true"/>Thêm địa chỉ
+            </a>
+        </xpath>
+    </template>
+    <template id="address_fields_vi" inherit_id="website_sale.address_form_fields">
+        <xpath expr="//label[@for='o_name']" position="replace"><label for="o_name" class="col-form-label">Họ và tên</label></xpath>
+        <xpath expr="//label[@for='o_phone']" position="replace"><label for="o_phone" class="col-form-label">Số điện thoại</label></xpath>
+        <xpath expr="//label[@for='o_street']" position="replace"><label for="o_street" class="col-form-label">Số nhà, tên đường</label></xpath>
+        <xpath expr="//label[@for='o_street2']" position="replace"><label for="o_street2" class="col-form-label label-optional">Căn hộ, tầng, tòa nhà</label></xpath>
+    </template>
+    <template id="checkout_shell" inherit_id="petcare_foundation.checkout_nav">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <t t-set="pc_checkout" t-value="request.httprequest.path.rstrip('/').endswith(('/shop/address', '/shop/checkout', '/shop/payment'))"/>
+            <t t-set="pc_cart" t-value="request.httprequest.path.rstrip('/').endswith('/shop/cart')"/>
+        </xpath>
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="t-attf-class">d-flex flex-column flex-grow-1 #{'pc-checkout' if pc_checkout else ('pc-cart' if pc_cart else '')}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-out='0']" position="after">
+            <section t-if="pc_checkout and website_sale_order and website_sale_order.website_order_line" class="pc-items">
+                <h2 class="h5">Sản phẩm trong đơn</h2>
+                <t t-call="website_sale.cart_summary_content"/>
+                <a href="/shop/cart">Chỉnh sửa giỏ hàng</a>
+            </section>
+        </xpath>
+        <xpath expr="//div[hasclass('o_total_card')]//t[@t-call='website_sale.cart_summary_content']" position="before">
+            <h2 t-if="pc_checkout" class="h5">Tóm tắt đơn hàng</h2>
+        </xpath>
+        <xpath expr="//div[hasclass('o_total_card')]//t[@t-call='website_sale.cart_summary_content']" position="attributes">
+            <attribute name="t-if">not pc_checkout</attribute>
+        </xpath>
+    </template>
+    <template id="cart_heading" inherit_id="website_sale.cart">
+        <xpath expr="//div[@id='shop_cart']//h4" position="replace"><h1 class="h4 mb-0">Giỏ hàng</h1></xpath>
+    </template>
+    <template id="payment_review" inherit_id="website_sale.payment" name="PetCare - Xem lại đơn hàng">
+        <xpath expr="//div[@id='oe_structure_website_sale_payment_1']" position="after">
+            <h1 class="h3 mb-3">Xem lại đơn hàng</h1>
+        </xpath>
+        <xpath expr="//div[@name='website_sale_non_free_cart']" position="before">
+            <xpath expr="//div[@id='address_on_payment']" position="move"/>
+        </xpath>
+        <xpath expr="//div[@id='address_on_payment']" position="attributes">
+            <attribute name="class" add="mb-4" separator=" "/>
+        </xpath>
+        <xpath expr="//div[@id='payment_method']" position="attributes">
+            <attribute name="class" add="border rounded-3 bg-body p-3 p-md-4" separator=" "/>
+        </xpath>
+    </template>
+    <template id="edit_review_address" inherit_id="website_sale.address_edit_button">
+        <xpath expr="//a[@href='/shop/checkout']" position="replace">
+            <a t-if="order.partner_invoice_id.country_id" class="float-end no-decoration" href="/shop/checkout">
+                <i class="fa fa-pencil me-1" aria-hidden="true"/>Thay đổi địa chỉ
+            </a>
+        </xpath>
+    </template>
     <template id="confirmation_vi" inherit_id="website_sale.confirmation">
         <xpath expr="//p[hasclass('alert-info')]/span[hasclass('align-middle')]" position="replace">
             <span class="align-middle">để theo dõi đơn hàng của bạn.</span>

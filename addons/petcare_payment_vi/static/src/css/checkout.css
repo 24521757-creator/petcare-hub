@@ -1,0 +1,57 @@
+body:has(#wrap.pc-checkout) header#top { display: none; }
+#wrap:is(.pc-checkout, .pc-cart) {
+    min-height: 85vh;
+}
+.pc-checkout-bar {
+    background: #2e6c54;
+    color: white;
+    padding: 1.6rem 4%;
+    display: flex;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: center;
+    font-weight: 700;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+}
+.pc-checkout-bar a { color: white; }
+.pc-checkout-bar .pc-brand { font-size: 1.45em; letter-spacing: -.04em; }
+.pc-checkout-bar .pc-shopping { margin-left: auto; font-size: .8em; }
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container {
+    width: min(94%, 1560px);
+    max-width: none;
+    padding-top: 1.4rem !important;
+}
+#wrap.pc-checkout :is(.o_customer_address_fill, #shop_checkout, .pc-items, #payment_method, #delivery_and_billing),
+#wrap.pc-cart #shop_cart {
+    background: var(--bs-body-bg);
+    padding: clamp(1rem, 1.5vw, 1.65rem);
+    border-radius: 9px;
+}
+.pc-checkout .pc-items { margin: 1rem 0; }
+.pc-checkout .o_customer_address_fill :is(input:not([type=checkbox]):not([type=hidden]), select) {
+    min-height: 3.2rem;
+    border-radius: .45rem;
+}
+#wrap:is(.pc-checkout, .pc-cart) .btn-primary {
+    border-radius: .65rem;
+    font-weight: 700;
+}
+@media (min-width: 992px) {
+    .pc-cart #shop_cart .o_cart_product_image {
+        flex: 0 0 clamp(6rem, 8vw, 9rem);
+    }
+    .pc-cart #shop_cart .o_cart_product_image img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+    .pc-checkout .oe_cart.col-lg-7 { width: 65%; }
+    .pc-checkout .oe_cart.col-lg-7 + .col-lg-5 { width: 35%; margin-left: 0; }
+    .pc-cart .oe_cart.col-lg-7 { width: 72%; }
+    .pc-cart .o_wsale_shorter_cart_summary { width: 28%; margin-left: 0; }
+    .pc-checkout .o_total_card > .card-body { display: flex; flex-direction: column; }
+    .pc-checkout .o_total_card .o_cta_navigation_container { order: -1; padding-bottom: 1rem; }
+}
+@media (max-width: 575px) {
+    .pc-checkout-bar { padding: .9rem; gap: .65rem; }
+    .pc-checkout-bar .pc-brand { font-size: 1.1rem; }
+}

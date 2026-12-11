@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="base.main_company" model="res.company">
+        <field name="logo" type="base64" file="petcare_quotation/static/img/logo.png"/>
+        <field name="primary_color">#306e58</field>
+        <field name="secondary_color">#f9d5e8</field>
+    </record>
+</odoo>
