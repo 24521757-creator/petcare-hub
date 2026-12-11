@@ -130,6 +130,16 @@ Các thay đổi sau có trong `main`:
 
 ## Dữ liệu và cấu hình Odoo
 
+### Quy trình đồng bộ khi có thay đổi
+
+Mỗi bạn dùng Odoo `localhost` riêng, nên các thay đổi không tự xuất hiện trên máy khác. Trước khi bắt đầu, đọc README và tài liệu của phần việc; khi hoàn thành, **cập nhật hướng dẫn cùng với phần thay đổi** để các bạn khác có thể làm lại và kiểm tra.
+
+1. **Nếu sửa code / mô-đun:** người thực hiện commit, push và mở pull request theo quy trình nhóm. Trong README hoặc tài liệu liên quan, ghi rõ nội dung thay đổi, phiên bản / nhánh, mô-đun cần cài hoặc nâng cấp, cấu hình cần thiết, các bước kiểm tra và phần còn dở. Sau khi nhập vào `main`, các bạn khác lưu thay đổi đang làm, pull `main`, đồng bộ đúng thư mục `addons` đang được Odoo sử dụng, khởi động lại và cài / nâng cấp mô-đun theo hướng dẫn. Kiểm tra kết quả trên máy mình.
+2. **Nếu sửa trực tiếp trong Odoo:** người thực hiện ghi lại tên màn hình, các bước thao tác, dữ liệu / cấu hình cần thay đổi và cách kiểm tra; gửi cho người phụ trách bản demo chính để cập nhật và xác nhận. Các bạn đọc hướng dẫn rồi làm theo trên máy mình. Không ghi mật khẩu, khóa API hoặc thông tin riêng trong hướng dẫn hay GitHub.
+3. **Nếu cần đồng bộ lại toàn bộ dữ liệu và ảnh demo:** người phụ trách tạo bản sao mới của bản demo chính **kèm filestore**, rà soát thông tin nhạy cảm, cung cấp cho nhóm qua nơi hạn chế truy cập và cập nhật tên bản sao, thời điểm, mã SHA-256 và hướng dẫn khôi phục. Mỗi bạn sao lưu cơ sở dữ liệu kèm filestore hiện có trước; khôi phục bản mới vào môi trường riêng, không ghi đè dữ liệu cần giữ. Sau đó cập nhật code, mô-đun và đối chiếu giao diện / dữ liệu theo [`docs/huong_dan_dong_bo_demo_odoo.md`](docs/huong_dan_dong_bo_demo_odoo.md).
+
+Ảnh, dữ liệu trong cơ sở dữ liệu và cấu hình dịch vụ không tự đồng bộ chỉ bằng `git pull`. Tài khoản, khóa thanh toán / email / AI và lịch tự chạy phải được cấu hình, kiểm tra riêng trên từng máy. Việc thay đổi trên máy cá nhân sau khi khôi phục cũng không tự cập nhật sang các máy khác.
+
 Code và file `.puml` đồng bộ qua GitHub. Thao tác nhập sản phẩm, cấu hình thanh toán và sửa website trực tiếp trong Odoo được lưu trong CSDL. Người làm cấu hình ghi lại các bước trong `docs/` và xuất CSV mẫu vào `data/` khi phù hợp. Lead và Thùy Trâm quản lý bản demo tích hợp, sao lưu CSDL kèm tệp đính kèm lên Drive trước các lần tích hợp lớn.
 
 Mật khẩu, API key, webhook secret và `.env` thật lưu trên từng máy. Dùng dữ liệu giả lập trong repo. Video và bản sao lưu CSDL lưu trên Drive có phân quyền.
