@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="grooming_booking_form" name="Đặt lịch grooming">
+        <t t-call="website.layout">
+            <div id="wrap" class="container my-5">
+                <h1>Đặt lịch grooming</h1>
+                <div t-if="error" class="alert alert-danger" role="alert">
+                    <t t-out="error"/>
+                </div>
+                <p t-if="not pets">Bạn chưa có hồ sơ thú cưng.</p>
+                <p t-if="not slots">Hiện chưa có khung giờ còn chỗ.</p>
+
+                <form t-if="pets and slots"
+                      action="/grooming/book" method="post">
+                    <input type="hidden" name="csrf_token"
+                           t-att-value="request.csrf_token()"/>
+
+                    <label for="pet_id">Thú cưng</label>
+                    <select id="pet_id" name="pet_id"
+                            class="form-select mb-3" required="required">
+                        <option value="">Chọn thú cưng</option>
+                        <option t-foreach="pets" t-as="pet"
+                                t-att-value="pet.id">
+                            <t t-out="pet.name"/>
+                        </option>
+                    </select>
+
+                    <p>Chọn khung giờ</p>
+                    <div t-foreach="slots" t-as="slot" class="form-check">
+                        <input type="radio" name="timeslot_id"
+                               class="form-check-input"
+                               t-att-id="'slot_%s' % slot.id"
+                               t-att-value="slot.id"
+                               required="required"/>
+                        <label class="form-check-label"
+                               t-att-for="'slot_%s' % slot.id">
+                            <t t-out="slot.service_id.name"/> —
+                            <span t-field="slot.start_datetime"/>
+                            (<t t-out="slot.remaining_capacity"/> chỗ)
+                        </label>
+                    </div>
+
+                    <label for="note" class="mt-3">Ghi chú</label>
+                    <textarea id="note" name="note"
+                              class="form-control mb-3"></textarea>
+                    <button type="submit" class="btn btn-primary">
+                        Đặt lịch
+                    </button>
+                </form>
+            </div>
+        </t>
+    </template>
+    <template id="grooming_booking_success" name="Đã gửi yêu cầu đặt lịch">
+        <t t-call="website.layout">
+            <div id="wrap" class="container my-5">
+                <h1>Đã gửi yêu cầu đặt lịch</h1>
+                <p>Mã lịch: <strong t-out="booking.name"/></p>
+                <p>Thú cưng: <span t-out="booking.pet_id.name"/></p>
+                <p>Trạng thái: Chờ nhân viên xác nhận.</p>
+                <p>Lịch sẽ tự hủy nếu không được xác nhận trong 15 phút.</p>
+                <a href="/grooming/book" class="btn btn-secondary">
+                    Đặt lịch khác
+                </a>
+            </div>
+        </t>
+    </template>
+</odoo>

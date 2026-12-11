@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_petcare_service_price_list" model="ir.ui.view">
+        <field name="name">petcare.service.price.list</field>
+        <field name="model">petcare.service.price</field>
+        <field name="arch" type="xml">
+            <list delete="0">
+                <field name="service_id"/>
+                <field name="species"/>
+                <field name="coat_type"/>
+                <field name="min_weight"/>
+                <field name="max_weight"/>
+                <field name="price"/>
+                <field name="currency_id"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_petcare_service_price_form" model="ir.ui.view">
+        <field name="name">petcare.service.price.form</field>
+        <field name="model">petcare.service.price</field>
+        <field name="arch" type="xml">
+            <form delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="service_id"/>
+                            <field name="currency_id"/>
+                            <field name="species"/>
+                            <field name="coat_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="min_weight"/>
+                            <field name="max_weight"/>
+                            <field name="price"/>
+                            <field name="effective_from"/>
+                            <field name="effective_to"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_petcare_service_price" model="ir.actions.act_window">
+        <field name="name">Bảng giá grooming</field>
+        <field name="res_model">petcare.service.price</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_petcare_service_prices"
+              name="Bảng giá"
+              parent="menu_petcare_grooming_root"
+              action="action_petcare_service_price"
+              sequence="30"/>
+</odoo>
