@@ -34,6 +34,10 @@ git pull --ff-only origin main
 
 Nếu Git báo thay đổi chưa lưu hoặc không thể cập nhật nhanh (`--ff-only`), dừng lại và xử lý các thay đổi / commit riêng trước; không ghi đè hoặc xóa chúng. Sau khi lấy mã, thực hiện phần cài module bên dưới và xem hướng dẫn riêng của phần cần dùng. Nếu Odoo chạy từ **thư mục khác** với thư mục Git, phải đồng bộ đúng thư mục `addons` đang được Odoo sử dụng; chỉ pull trong thư mục Git không tự cập nhật thư mục kia. Kiểm tra các thay đổi của thư mục đích trước khi chép và giữ lại cấu hình riêng, `.env` và dữ liệu đang dùng.
 
+**Để các máy có cùng giao diện và dữ liệu demo:** mã `main` phải đi cùng một bản sao cơ sở dữ liệu Odoo **kèm filestore** do nhóm thống nhất, vì logo, trang chỉnh sửa trong Odoo, sản phẩm, cấu hình công ty và trạng thái cài module được lưu trong cơ sở dữ liệu. Ngày 11/12 chưa tìm thấy bản sao cơ sở dữ liệu trong thư mục gốc `04_Odoo Demo` khi rà soát; nhóm cần cung cấp và xác nhận một bản demo mới, có quyền truy cập phù hợp. Trước khi chia sẻ, kiểm tra và loại bỏ hoặc thay thông tin nhạy cảm, tài khoản và khóa thanh toán thật; dùng cấu hình thử nghiệm.
+
+Mỗi máy đang có dữ liệu cần sao lưu cơ sở dữ liệu và filestore của chính mình trước khi chuyển sang bản demo chung. Phục hồi bản demo vào môi trường riêng; không ghi đè dữ liệu đang dùng. Sau đó kiểm tra phiên bản mã, cài / nâng cấp module và đối chiếu giao diện, logo, báo giá, phiếu giao và sản phẩm. Tài khoản, mật khẩu, khóa API, lịch chạy và cấu hình kết nối được thiết lập riêng trên từng máy; pull mã hoặc phục hồi dữ liệu không chứng minh các tích hợp này đã hoạt động.
+
 ## Đặt file vào đâu?
 
 | Thư mục / file | Nội dung |
@@ -86,7 +90,7 @@ docker compose up -d
 
 Đổi hai mật khẩu trước lần chạy đầu: PostgreSQL chỉ nhận mật khẩu lúc tạo CSDL lần đầu.
 
-Sau đó mở `http://localhost:8070/web/database/manager`, chọn **Restore Database**, chọn file sao lưu `petcare_hub_*.zip` mới nhất trong thư mục `04_Odoo Demo` trên Drive, đặt tên CSDL là `petcare_hub` và chọn *This database is a copy*. Cấu hình chỉ cho phép CSDL tên `petcare_hub` (`dbfilter`).
+Khi thiết lập máy mới, lấy bản sao demo **kèm filestore do nhóm xác nhận** trong thư mục Drive dùng chung (nếu đã được cung cấp). Mở `http://localhost:8070/web/database/manager`, chọn **Restore Database**, chọn bản sao đó, đặt tên CSDL là `petcare_hub` và chọn *This database is a copy*. Cấu hình này chỉ cho phép CSDL tên `petcare_hub` (`dbfilter`). Với máy đã có dữ liệu cần giữ, sao lưu trước và dùng môi trường riêng, không phục hồi đè.
 
 Máy đã chạy bản zip cũ: chạy `docker compose down` (không có `-v`) trong thư mục cũ, rồi `docker compose up -d` trong repo. Tên project, container và volume giống nhau nên dữ liệu được giữ nguyên.
 
