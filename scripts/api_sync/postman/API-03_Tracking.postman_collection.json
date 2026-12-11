@@ -1,0 +1,303 @@
+{
+  "info": {
+    "name": "API-03 | Mã vận đơn PetCare Hub",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Đăng nhập",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const stop = (msg) => { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(msg); };",
+              "let row = pm.iterationData.toObject();",
+              "const batch = env.get('tracking_batch');",
+              "if (!Object.keys(row).length && batch) {",
+              "    let rows;",
+              "    try { rows = JSON.parse(batch); } catch (_) { stop('tracking_batch phải là danh sách JSON hợp lệ.'); }",
+              "    if (!Array.isArray(rows) || !rows.length || rows.some(x => !x || typeof x !== 'object' || Array.isArray(x) || !['picking_name','tracking_number'].every(k => typeof x[k] === 'string' && x[k].trim()))) stop('Mỗi dòng tracking_batch cần picking_name và tracking_number.');",
+              "    if (new Set(rows.map(x => x.picking_name.trim())).size !== rows.length) stop('Danh sách có mã phiếu bị lặp.');",
+              "    row = rows[pm.info.iteration];",
+              "    if (!row) stop('Iterations nhiều hơn số dòng trong tracking_batch.');",
+              "}",
+              "if (Object.keys(row).length) {",
+              "    const valid = ['picking_name','tracking_number'].every(k => typeof row[k] === 'string' && row[k].trim());",
+              "    if (!valid) stop('Dòng dữ liệu cần picking_name và tracking_number, cả hai đều phải có giá trị.');",
+              "    env.set('picking_name',row.picking_name.trim());",
+              "    env.set('tracking_number',row.tracking_number.trim());",
+              "    const missing = row.expect_missing === undefined ? 'false' : String(row.expect_missing).toLowerCase();",
+              "    if (!['true','false'].includes(missing)) stop('expect_missing chỉ nhận true hoặc false.');",
+              "    env.set('expect_missing',missing);",
+              "}",
+              "if (!['base_url','db','login','password'].every(k => env.get(k))) stop('Hãy chọn Environment và điền đủ thông tin đăng nhập.');",
+              "const uid = Number(env.get('uid'));",
+              "const name = String(env.get('picking_name') || '').trim();",
+              "const id = Number(env.get('picking_id'));",
+              "const proof = JSON.stringify([env.get('base_url'),env.get('db'),env.get('login'),uid,name,id]);",
+              "const tracking = String(env.get('tracking_number') || '').trim();",
+              "['uid','picking_id','api03_match'].forEach(k=>env.unset(k));",
+              "const body = JSON.parse(pm.request.body.raw);",
+              "const values = {db:env.get('db'),login:env.get('login'),password:env.get('password'),uid,picking_name:name,picking_id:id,tracking_number:tracking};",
+              "function resolve(v) {",
+              "    if (typeof v === 'string' && v.startsWith('{{')) return values[v.slice(2,-2)];",
+              "    if (Array.isArray(v)) return v.map(resolve);",
+              "    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,resolve(x)]));",
+              "    return v;",
+              "}",
+              "pm.request.body.update(JSON.stringify(resolve(body)));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const rpcReply = pm.response.json();",
+              "const ok = pm.response.code === 200 && !rpcReply.error && Object.prototype.hasOwnProperty.call(rpcReply,'result');",
+              "pm.test('HTTP 200, JSON-RPC có result và không có error', () => pm.expect(ok).to.equal(true));",
+              "if (!ok) pm.execution.setNextRequest(null);",
+              "const authenticated = ok && Number.isInteger(rpcReply.result) && rpcReply.result > 0;",
+              "pm.test('Đăng nhập thành công', () => pm.expect(authenticated).to.equal(true));",
+              "if (authenticated) pm.environment.set('uid',rpcReply.result); else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"common\",\n    \"method\": \"authenticate\",\n    \"args\": [\n      \"{{db}}\",\n      \"{{login}}\",\n      \"{{password}}\",\n      {}\n    ]\n  },\n  \"id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/jsonrpc"
+      }
+    },
+    {
+      "name": "02 Tìm đúng mã phiếu giao",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const stop = (msg) => { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(msg); };",
+              "if (!['base_url','db','login','password'].every(k => env.get(k))) stop('Hãy chọn Environment và điền đủ thông tin đăng nhập.');",
+              "const uid = Number(env.get('uid'));",
+              "const name = String(env.get('picking_name') || '').trim();",
+              "const id = Number(env.get('picking_id'));",
+              "const proof = JSON.stringify([env.get('base_url'),env.get('db'),env.get('login'),uid,name,id]);",
+              "const tracking = String(env.get('tracking_number') || '').trim();",
+              "env.unset('picking_id');",
+              "env.unset('api03_match');",
+              "if (!Number.isInteger(uid) || uid <= 0 || !name) stop('Chạy bước 01 và điền picking_name trước.');",
+              "const body = JSON.parse(pm.request.body.raw);",
+              "const values = {db:env.get('db'),login:env.get('login'),password:env.get('password'),uid,picking_name:name,picking_id:id,tracking_number:tracking};",
+              "function resolve(v) {",
+              "    if (typeof v === 'string' && v.startsWith('{{')) return values[v.slice(2,-2)];",
+              "    if (Array.isArray(v)) return v.map(resolve);",
+              "    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,resolve(x)]));",
+              "    return v;",
+              "}",
+              "pm.request.body.update(JSON.stringify(resolve(body)));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const rpcReply = pm.response.json();",
+              "const ok = pm.response.code === 200 && !rpcReply.error && Object.prototype.hasOwnProperty.call(rpcReply,'result');",
+              "pm.test('HTTP 200, JSON-RPC có result và không có error', () => pm.expect(ok).to.equal(true));",
+              "if (!ok) pm.execution.setNextRequest(null);",
+              "const env = pm.environment;",
+              "const name = String(env.get('picking_name')).trim();",
+              "const rows = ok && Array.isArray(rpcReply.result) ? rpcReply.result : null;",
+              "const missing = rows && rows.length === 0;",
+              "const one = rows && rows.length === 1 && rows[0].name === name && Number.isInteger(rows[0].id) && rows[0].id > 0;",
+              "const expectMissing = String(env.get('expect_missing')).toLowerCase() === 'true';",
+              "pm.test(expectMissing ? 'Mã sai trả danh sách rỗng' : 'Tìm đúng duy nhất một phiếu giao', () => pm.expect(Boolean(expectMissing ? missing : one)).to.equal(true));",
+              "if (one && !expectMissing) {",
+              "    env.set('picking_id',rows[0].id);",
+              "    env.set('api03_match',JSON.stringify([env.get('base_url'),env.get('db'),env.get('login'),Number(env.get('uid')),name,rows[0].id]));",
+              "} else {",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{db}}\",\n      \"{{uid}}\",\n      \"{{password}}\",\n      \"stock.picking\",\n      \"search_read\",\n      [\n        [\n          [\n            \"name\",\n            \"=\",\n            \"{{picking_name}}\"\n          ],\n          [\n            \"picking_type_code\",\n            \"=\",\n            \"outgoing\"\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"origin\",\n          \"carrier_tracking_ref\"\n        ],\n        \"limit\": 2\n      }\n    ]\n  },\n  \"id\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/jsonrpc"
+      }
+    },
+    {
+      "name": "03 Ghi mã vận đơn",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const stop = (msg) => { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(msg); };",
+              "if (!['base_url','db','login','password'].every(k => env.get(k))) stop('Hãy chọn Environment và điền đủ thông tin đăng nhập.');",
+              "const uid = Number(env.get('uid'));",
+              "const name = String(env.get('picking_name') || '').trim();",
+              "const id = Number(env.get('picking_id'));",
+              "const proof = JSON.stringify([env.get('base_url'),env.get('db'),env.get('login'),uid,name,id]);",
+              "const tracking = String(env.get('tracking_number') || '').trim();",
+              "if (!Number.isInteger(id) || id <= 0 || proof !== env.get('api03_match')) stop('Chưa có kết quả tra đúng mã trong môi trường này. Chạy lại bước 02.');",
+              "if (!tracking || String(env.get('expect_missing')).toLowerCase() === 'true') stop('Thiếu mã vận đơn hoặc đang chạy ca âm.');",
+              "const body = JSON.parse(pm.request.body.raw);",
+              "const values = {db:env.get('db'),login:env.get('login'),password:env.get('password'),uid,picking_name:name,picking_id:id,tracking_number:tracking};",
+              "function resolve(v) {",
+              "    if (typeof v === 'string' && v.startsWith('{{')) return values[v.slice(2,-2)];",
+              "    if (Array.isArray(v)) return v.map(resolve);",
+              "    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,resolve(x)]));",
+              "    return v;",
+              "}",
+              "pm.request.body.update(JSON.stringify(resolve(body)));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const rpcReply = pm.response.json();",
+              "const ok = pm.response.code === 200 && !rpcReply.error && Object.prototype.hasOwnProperty.call(rpcReply,'result');",
+              "pm.test('HTTP 200, JSON-RPC có result và không có error', () => pm.expect(ok).to.equal(true));",
+              "if (!ok) pm.execution.setNextRequest(null);",
+              "pm.test('Odoo xác nhận ghi mã vận đơn',()=>pm.expect(rpcReply.result).to.equal(true));",
+              "if (rpcReply.result !== true) pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{db}}\",\n      \"{{uid}}\",\n      \"{{password}}\",\n      \"stock.picking\",\n      \"write\",\n      [\n        [\n          \"{{picking_id}}\"\n        ],\n        {\n          \"carrier_tracking_ref\": \"{{tracking_number}}\"\n        }\n      ],\n      {}\n    ]\n  },\n  \"id\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/jsonrpc"
+      }
+    },
+    {
+      "name": "04 Đọc lại phiếu giao",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const stop = (msg) => { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(msg); };",
+              "if (!['base_url','db','login','password'].every(k => env.get(k))) stop('Hãy chọn Environment và điền đủ thông tin đăng nhập.');",
+              "const uid = Number(env.get('uid'));",
+              "const name = String(env.get('picking_name') || '').trim();",
+              "const id = Number(env.get('picking_id'));",
+              "const proof = JSON.stringify([env.get('base_url'),env.get('db'),env.get('login'),uid,name,id]);",
+              "const tracking = String(env.get('tracking_number') || '').trim();",
+              "if (!Number.isInteger(id) || id <= 0 || proof !== env.get('api03_match')) stop('Chưa có kết quả tra đúng mã trong môi trường này. Chạy lại bước 02.');",
+              "const body = JSON.parse(pm.request.body.raw);",
+              "const values = {db:env.get('db'),login:env.get('login'),password:env.get('password'),uid,picking_name:name,picking_id:id,tracking_number:tracking};",
+              "function resolve(v) {",
+              "    if (typeof v === 'string' && v.startsWith('{{')) return values[v.slice(2,-2)];",
+              "    if (Array.isArray(v)) return v.map(resolve);",
+              "    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,resolve(x)]));",
+              "    return v;",
+              "}",
+              "pm.request.body.update(JSON.stringify(resolve(body)));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const rpcReply = pm.response.json();",
+              "const ok = pm.response.code === 200 && !rpcReply.error && Object.prototype.hasOwnProperty.call(rpcReply,'result');",
+              "pm.test('HTTP 200, JSON-RPC có result và không có error', () => pm.expect(ok).to.equal(true));",
+              "if (!ok) pm.execution.setNextRequest(null);",
+              "pm.test('Đúng ID, đúng mã phiếu và đúng mã vận đơn',()=>{",
+              "    pm.expect(rpcReply.result).to.have.lengthOf(1);",
+              "    const p = rpcReply.result[0];",
+              "    pm.expect(p.id).to.equal(Number(pm.environment.get('picking_id')));",
+              "    pm.expect(p.name).to.equal(String(pm.environment.get('picking_name')).trim());",
+              "    pm.expect(p.carrier_tracking_ref).to.equal(String(pm.environment.get('tracking_number')).trim());",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{db}}\",\n      \"{{uid}}\",\n      \"{{password}}\",\n      \"stock.picking\",\n      \"read\",\n      [\n        [\n          \"{{picking_id}}\"\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"origin\",\n          \"carrier_tracking_ref\"\n        ]\n      }\n    ]\n  },\n  \"id\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/jsonrpc"
+      }
+    }
+  ]
+}

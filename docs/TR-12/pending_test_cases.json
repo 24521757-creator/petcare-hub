@@ -1,0 +1,202 @@
+[
+  {
+    "id": "UC01-01",
+    "uc": "UC-01",
+    "owner": "Xuân Dung",
+    "depends": "XD-08",
+    "action": "Tìm sản phẩm theo tên hoặc mã hợp lệ và mở kết quả đầu.",
+    "expected": "Sản phẩm đúng xuất hiện; mở đúng trang chi tiết và giá VND.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC01-02",
+    "uc": "UC-01",
+    "owner": "Xuân Dung",
+    "depends": "XD-08",
+    "action": "Kết hợp ít nhất 4 tiêu chí lọc và đổi thứ tự sắp xếp.",
+    "expected": "Kết quả thỏa các điều kiện đã chọn; số lượng và thứ tự đúng.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC01-03",
+    "uc": "UC-01",
+    "owner": "Xuân Dung",
+    "depends": "XD-08",
+    "action": "Tìm từ khóa hoặc tổ hợp lọc không có kết quả.",
+    "expected": "Thông báo không có sản phẩm; khách bỏ lọc hoặc tìm lại được.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC01-04",
+    "uc": "UC-01",
+    "owner": "Xuân Dung",
+    "depends": "XD-08",
+    "action": "Thêm hàng, đổi số lượng và xóa dòng trong giỏ.",
+    "expected": "Số lượng, thành tiền và tổng cập nhật đúng; xóa hết thì giỏ trống.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC01-05",
+    "uc": "UC-01",
+    "owner": "Xuân Dung",
+    "depends": "XD-08",
+    "action": "Thêm sản phẩm hết hàng hoặc số lượng vượt tồn khi không cho bán quá tồn.",
+    "expected": "Hệ thống chặn hoặc giới hạn theo cấu hình; không xác nhận số lượng trái quy tắc.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC04-01",
+    "uc": "UC-04",
+    "owner": "Nam Hiên",
+    "depends": "NH-08, NH-12",
+    "action": "Khách đăng nhập tạo và sửa hồ sơ chó/mèo hợp lệ.",
+    "expected": "Hồ sơ lưu đúng khách; có loài, cân nặng và các trường đã chốt trong từ điển dữ liệu.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC04-02",
+    "uc": "UC-04",
+    "owner": "Nam Hiên",
+    "depends": "NH-08",
+    "action": "Bỏ trường bắt buộc; nhập cân nặng âm hoặc ngày sinh tương lai.",
+    "expected": "Thông báo rõ lỗi; không lưu dữ liệu không hợp lệ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC04-03",
+    "uc": "UC-04",
+    "owner": "Nam Hiên",
+    "depends": "NH-08",
+    "action": "Khách B truy cập/sửa hồ sơ của khách A.",
+    "expected": "Máy chủ từ chối và không thay đổi hồ sơ A.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC04-04",
+    "uc": "UC-04",
+    "owner": "Nam Hiên",
+    "depends": "NH-08",
+    "action": "Khách chưa đăng nhập mở trang hồ sơ.",
+    "expected": "Yêu cầu đăng nhập; không lộ dữ liệu hồ sơ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC04-05",
+    "uc": "UC-04",
+    "owner": "Nam Hiên",
+    "depends": "NH-08, PT-11",
+    "action": "Lưu trữ hồ sơ đã có lịch hẹn và kiểm tra lựa chọn khi đặt lịch mới.",
+    "expected": "Không xóa mất lịch sử; hồ sơ lưu trữ không được chọn trái quy tắc.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC06-01",
+    "uc": "UC-06",
+    "owner": "Phương Thùy",
+    "depends": "NH-08 → PT-11 → TR-10",
+    "action": "Đặt lịch còn chỗ → Staff xác nhận → Stripe test thành công → thực hiện và hoàn tất.",
+    "expected": "Booking và lịch sử đúng; đơn dịch vụ/giao dịch liên kết; chỉ cho bắt đầu khi đã trả đủ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC06-02",
+    "uc": "UC-06",
+    "owner": "Phương Thùy",
+    "depends": "PT-11",
+    "action": "Hai yêu cầu đồng thời tranh suất cuối hoặc chọn Staff trùng giờ.",
+    "expected": "Chỉ giữ số suất hợp lệ theo capacity; không vượt chỗ hoặc trùng Staff.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC06-03",
+    "uc": "UC-06",
+    "owner": "Phương Thùy",
+    "depends": "NH-08, PT-11",
+    "action": "Đặt lịch khi chưa có hồ sơ hoặc chọn thú cưng của người khác.",
+    "expected": "Hướng dẫn tạo/chọn hồ sơ hợp lệ; kiểm tra quyền tại máy chủ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC06-04",
+    "uc": "UC-06",
+    "owner": "Phương Thùy",
+    "depends": "PT-11",
+    "action": "Để pending hoặc confirmed chưa thanh toán quá thời hạn 15 phút theo thiết kế.",
+    "expected": "Cron hủy đúng trạng thái, ghi lịch sử và trả suất một lần.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC06-05",
+    "uc": "UC-06",
+    "owner": "Phương Thùy",
+    "depends": "PT-11, TR-10",
+    "action": "Stripe báo thành công sau khi lịch đã bị hủy/hết hạn.",
+    "expected": "Không tự khôi phục lịch hay chiếm lại suất; đưa vào đối soát theo thiết kế.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC10-01",
+    "uc": "UC-10",
+    "owner": "Thảo Nhi",
+    "depends": "TN-09 và cấu hình quản trị",
+    "action": "Admin tạo/sửa/bỏ xuất bản sản phẩm.",
+    "expected": "Thông tin lưu đúng; sản phẩm ẩn không hiện trên shop; lịch sử đơn được giữ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC10-02",
+    "uc": "UC-10",
+    "owner": "Thảo Nhi",
+    "depends": "TN-09, NH-10",
+    "action": "Staff thử thêm/sửa/ẩn sản phẩm; kiểm tra quyền xử lý đơn được giao.",
+    "expected": "Chặn thao tác sản phẩm ngoài quyền; vẫn cho thực hiện nhiệm vụ đơn hàng được phép.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC10-03",
+    "uc": "UC-10",
+    "owner": "Thảo Nhi",
+    "depends": "NH-08 → TN-09/PT-12",
+    "action": "Yêu cầu gợi ý với hồ sơ hợp lệ và có sản phẩm/dịch vụ phù hợp.",
+    "expected": "Tối đa 3 kết quả đúng loài/cân nặng/kiểu lông; lời giải thích tiếng Việt có căn cứ.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC10-04",
+    "uc": "UC-10",
+    "owner": "Thảo Nhi",
+    "depends": "TN-09/PT-12",
+    "action": "API AI lỗi hoặc quá thời gian.",
+    "expected": "Trả gợi ý theo quy tắc đã chốt; không khóa luồng mua hàng/đặt lịch.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  },
+  {
+    "id": "UC10-05",
+    "uc": "UC-10",
+    "owner": "Thảo Nhi",
+    "depends": "NH-08, TN-09",
+    "action": "Hồ sơ không thuộc khách, thiếu dữ liệu hoặc không có ứng viên phù hợp.",
+    "expected": "Từ chối truy cập trái quyền; thông báo thiếu dữ liệu/không có kết quả; không bịa sản phẩm.",
+    "status": "Chưa thực thi theo bản tích hợp chính thức",
+    "actual": "Chưa có kết quả và minh chứng đủ để kết luận Đạt."
+  }
+]

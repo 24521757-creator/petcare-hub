@@ -1,0 +1,19 @@
+services:
+  scheduler:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      ODOO_URL: http://petcare_odoo:8069
+      ODOO_DB: petcare_hub
+      ODOO_LOGIN: ${ODOO_LOGIN:?Hay nhap tai khoan Odoo}
+      ODOO_PASSWORD: ${ODOO_PASSWORD:?Hay nhap mat khau Odoo}
+    volumes:
+      - ../:/app:ro
+      - ./logs:/proof
+    command: ["/bin/sh", "-ec", "mkdir -p /tmp/crontabs && tr -d '\\r' < /app/cron/root > /tmp/crontabs/root && chmod 600 /tmp/crontabs/root && exec crond -f -l 8 -L /dev/stderr -c /tmp/crontabs"]
+    networks: [odoo]
+networks:
+  odoo:
+    external: true
+    name: petcare_hub_default

@@ -1,0 +1,39 @@
+{
+  "verified_at": "2026-11-29 Asia/Saigon",
+  "database": "petcare_hub",
+  "url": "http://localhost:8070",
+  "odoo": "19.0-20261102 Community",
+  "postgresql": "16.15 (Debian 16.15-1.pgdg13+2)",
+  "docker_desktop": "4.94.0 (241994)",
+  "docker_engine": "29.8.2",
+  "docker_compose": "v5.5.1",
+  "python": "3.12.3",
+  "architecture": "Windows ARM64 host; Linux ARM64 via WSL2",
+  "installed": [
+    "website_sale",
+    "website_sale_stock",
+    "payment",
+    "payment_custom",
+    "payment_stripe",
+    "petcare_foundation",
+    "petcare_payment_vi"
+  ],
+  "not_seen_in_module_registry": [
+    "petcare_pet_profile",
+    "petcare_grooming"
+  ],
+  "custom_models_seen": [
+    "petcare.demo.pet",
+    "petcare.demo.service",
+    "petcare.demo.slot",
+    "petcare.demo.booking"
+  ],
+  "currency": "VND",
+  "signup_scope": "b2c",
+  "sales_unauthenticated_request": "HTTP 200 redirected to /web/login",
+  "limits": [
+    "One deployment machine verified; other group machines not verified.",
+    "Image tags identify version families, not immutable image digests.",
+    "No new functional pass result inferred from module installation or design documents."
+  ]
+}
