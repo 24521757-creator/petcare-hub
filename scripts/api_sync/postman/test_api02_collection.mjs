@@ -71,6 +71,25 @@ test('an inventory application error stops the rest of the demo', () => {
   assert.equal(result.nextRequest, null);
 });
 
+for (const [prefix, id] of [['09 ', 9], ['15 ', 15]]) {
+  test(`${prefix} accepts the Odoo 19 success response without result`, () => {
+    const result = runResponseScript(prefix, { jsonrpc: '2.0', id });
+    assert.equal(result.nextRequest, 'continue');
+    assert.equal(result.failures.length, 0);
+  });
+
+  test(`${prefix} stops when Odoo returns an inventory conflict wizard`, () => {
+    const result = runResponseScript(prefix, { jsonrpc: '2.0', id, result: { res_model: 'stock.inventory.conflict' } });
+    assert.equal(result.nextRequest, null);
+    assert.notEqual(result.failures.length, 0);
+  });
+
+  test(`${prefix} stops on an unrelated JSON-RPC response`, () => {
+    const result = runResponseScript(prefix, { jsonrpc: '2.0', id: id + 1 });
+    assert.equal(result.nextRequest, null);
+  });
+}
+
 test('a JSON-RPC error during preflight stops before later writes', () => {
   const result = runScript(collection.event[0].script.exec, { error: { message: 'read denied' } });
   assert.equal(result.nextRequest, null);

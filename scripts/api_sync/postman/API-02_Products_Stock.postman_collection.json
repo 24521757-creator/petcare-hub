@@ -516,17 +516,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "const cv = pm.collectionVariables;",
-                  "const rows = Array.isArray(res.result) ? res.result : [];",
-                  "function stopRun() {",
-                  "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
-                  "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
-                  "}",
-                  "pm.test('Áp dụng xong, không bị chặn bởi hộp thoại cảnh báo của Odoo', function () {",
-                  "  pm.expect(res.result && res.result.res_model).to.be.undefined;",
-                  "});",
-                  "pm.test('Odoo không trả lỗi', function () { pm.expect(res.error).to.be.undefined; });",
-                  "if (res.error || !Object.prototype.hasOwnProperty.call(res, 'result') || (res.result && res.result.res_model)) { stopRun(); }"
+                  "const ok = pm.response.code === 200 && res.jsonrpc === '2.0' && res.id === 9 && !res.error;",
+                  "const conflict = Boolean(res.result && typeof res.result === 'object' && res.result.res_model);",
+                  "pm.test('Odoo phản hồi JSON-RPC hợp lệ, không lỗi', () => pm.expect(ok).to.eql(true));",
+                  "pm.test('Không có hộp thoại cảnh báo kiểm kê', () => pm.expect(conflict).to.eql(false));",
+                  "if (!ok || conflict) pm.execution.setNextRequest(null);"
                 ]
               }
             }
@@ -849,17 +843,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "const res = pm.response.json();",
-                  "const cv = pm.collectionVariables;",
-                  "const rows = Array.isArray(res.result) ? res.result : [];",
-                  "function stopRun() {",
-                  "  if (pm.execution && pm.execution.setNextRequest) { pm.execution.setNextRequest(null); }",
-                  "  else if (typeof postman !== 'undefined') { postman.setNextRequest(null); }",
-                  "}",
-                  "pm.test('Áp dụng lại không bị chặn bởi hộp thoại cảnh báo', function () {",
-                  "  pm.expect(res.result && res.result.res_model).to.be.undefined;",
-                  "});",
-                  "pm.test('Odoo không trả lỗi', function () { pm.expect(res.error).to.be.undefined; });",
-                  "if (res.error || !Object.prototype.hasOwnProperty.call(res, 'result') || (res.result && res.result.res_model)) { stopRun(); }"
+                  "const ok = pm.response.code === 200 && res.jsonrpc === '2.0' && res.id === 15 && !res.error;",
+                  "const conflict = Boolean(res.result && typeof res.result === 'object' && res.result.res_model);",
+                  "pm.test('Odoo phản hồi JSON-RPC hợp lệ, không lỗi', () => pm.expect(ok).to.eql(true));",
+                  "pm.test('Không có hộp thoại cảnh báo kiểm kê', () => pm.expect(conflict).to.eql(false));",
+                  "if (!ok || conflict) pm.execution.setNextRequest(null);"
                 ]
               }
             }
@@ -964,22 +952,22 @@
     },
     {
       "key": "sku",
-      "value": "LAB3-PETSMART-5252900",
+      "value": "PCH-TN09-TEST-A",
       "type": "string"
     },
     {
       "key": "new_price",
-      "value": "1999000",
+      "value": "100000",
       "type": "string"
     },
     {
       "key": "counted_qty",
-      "value": "25",
+      "value": "5",
       "type": "string"
     },
     {
       "key": "control_sku",
-      "value": "LAB3-PETSMART-5150137",
+      "value": "PCH-TN09-TEST-B",
       "type": "string"
     },
     {
