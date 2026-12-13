@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pet_portal,petcare.pet.portal,model_petcare_pet,base.group_portal,1,1,1,0
+access_pet_staff,petcare.pet.staff,model_petcare_pet,base.group_user,1,0,0,0
+access_pet_admin,petcare.pet.admin,model_petcare_pet,base.group_system,1,1,1,0
