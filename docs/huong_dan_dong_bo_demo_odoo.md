@@ -1,24 +1,26 @@
-# Đồng bộ mã và giao diện demo Odoo
+# Đồng bộ mã và dữ liệu demo Odoo
 
-Bản `petcare_hub_demo_chia_se_v2.zip` được tạo từ bản sao Odoo của Trâm ngày 11/12/2026, bao gồm `dump.sql`, `manifest.json` và filestore. Nhận trực tiếp từ Trâm qua nơi giới hạn thành viên; không đưa bản sao vào Git hoặc nơi công khai. Tài khoản Odoo dùng chung và mật khẩu nhận riêng từ Trâm, không đăng vào Git. Bản sao còn chứa dữ liệu và ảnh demo nên cần được chia sẻ có kiểm soát.
+Nhận riêng từ Trâm tệp `petcare_demo_nhom_20261218_moi.zip`. Tệp gồm cơ sở dữ liệu và filestore; chỉ chia sẻ trong nhóm, không đưa lên GitHub. Tài khoản và mật khẩu Odoo demo nhận riêng từ Trâm. Không chia sẻ mật khẩu Gmail, khóa Stripe hoặc tệp cấu hình cá nhân.
 
-Bản chia sẻ đã thay thông tin đăng nhập Odoo theo tài khoản nhóm và loại các khóa Stripe, email, AI được xác định. Các tác vụ tự chạy đã tắt; cấu hình thử cần được thiết lập lại riêng. Lịch sử thư và một số tệp đính kèm đã được loại, do đó dữ liệu không hoàn toàn giống bản gốc. Ảnh sản phẩm, giao diện và các module được giữ để demo. Các ảnh đính kèm chưa được kiểm tra nội dung từng ảnh nên cần quản lý quyền truy cập bản sao.
+Bản này đã loại các khóa Stripe, email, AI được xác định, tắt lịch tự chạy và loại một phần dữ liệu riêng. Các tệp đính kèm chưa được kiểm tra nội dung từng tệp, vì vậy không công khai bản sao. Đây là ảnh chụp tại thời điểm tạo: dữ liệu cá nhân và đơn hàng có thể khác máy Trâm, và các máy không tự đồng bộ thay đổi về sau.
 
-Mã SHA-256 của bản chia sẻ: `745b886c0a9b7d0dce46fcd14e0e1126e7bc3c2d84cd39d221389d7784a976de`. Trên Windows, đối chiếu sau khi nhận tệp bằng PowerShell:
+SHA-256: `34cb7108156607cbe4814f46ed4358ff1be20ad9c88605967a05e50001802459`. Kiểm tra tệp ZIP nguyên vẹn trên Windows:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "đường-dẫn-đến-tệp\petcare_hub_demo_chia_se_v2.zip"
+Get-FileHash -Algorithm SHA256 "đường-dẫn-đến-tệp\petcare_demo_nhom_20261218_moi.zip"
 ```
 
-Nếu mã không khớp, không phục hồi; nhận lại đúng tệp. Không đổi tên nội dung hoặc giải nén rồi nén lại trước khi phục hồi.
+Nếu mã không khớp, nhận lại tệp trước khi phục hồi.
 
-## Các bước trên máy của từng thành viên
+## Cài đặt trên từng máy
 
-1. **Giữ dữ liệu hiện tại:** nếu máy đã dùng Odoo, sao lưu cơ sở dữ liệu **kèm filestore** và giữ cấu hình riêng trước. Việc phục hồi bản chung làm dữ liệu trong bản demo thay đổi; không phục hồi đè cơ sở dữ liệu cần giữ. Dùng máy hoặc môi trường Odoo riêng, với volume và cổng riêng nếu cần chạy song song. Cấu hình hiện tại dùng tên container cố định, nên không chạy hai bản compose giống hệt nhau đồng thời trên cùng Docker.
-2. **Cập nhật mã:** lưu công việc đang làm, chuyển sang `main` và `git pull --ff-only origin main` theo README. Chắc chắn container Odoo dùng đúng thư mục `addons` đã cập nhật; nếu Odoo dùng thư mục khác, kiểm tra khác biệt và đồng bộ mã vào thư mục đó, giữ `.env`, cấu hình và dữ liệu riêng.
-3. **Chuẩn bị Odoo 19 / PostgreSQL:** mở Docker Desktop và chạy môi trường theo README. Dự án hiện lọc cơ sở dữ liệu tên `petcare_hub`; môi trường khôi phục riêng cần có tên phù hợp cấu hình `dbfilter`.
-4. **Khôi phục:** trong trình quản lý cơ sở dữ liệu Odoo của môi trường riêng, chọn **Restore Database**, tải lên tệp ZIP nguyên bản, đặt tên cơ sở dữ liệu phù hợp cấu hình và chọn **This database is a copy**. Không dùng tùy chọn khôi phục để ghi đè dữ liệu đang cần giữ. Mật khẩu quản lý cơ sở dữ liệu là cấu hình riêng, không đưa vào Git hoặc gửi kèm bản sao.
-5. **Cập nhật ứng dụng:** đăng nhập tài khoản được nhóm cấp, bật chế độ nhà phát triển, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Kiểm tra / nâng cấp `petcare_foundation`, `petcare_payment_vi`, `petcare_quotation`, `petcare_delivery_report` và, nếu sử dụng AI demo, `petcare_ai_assistant`. Cách cập nhật cụ thể và phụ thuộc có trong README và README của module AI. Nếu không thấy mô-đun, bỏ bộ lọc **Ứng dụng** và kiểm tra thư mục add-on được mount.
-6. **Đối chiếu:** mở website, giỏ hàng, địa chỉ và thanh toán; kiểm tra header xanh, logo, mẫu báo giá Wave, phiếu giao, ảnh sản phẩm và chân trang. Kiểm tra các tài khoản, URL, Postman, nhà cung cấp thanh toán, API key và lịch tự chạy bằng cấu hình thử của từng máy; không giả định chúng hoạt động chỉ vì dữ liệu đã phục hồi.
+1. Sao lưu cơ sở dữ liệu hiện có kèm filestore và cấu hình riêng. Dùng môi trường Odoo riêng để phục hồi; không ghi đè dữ liệu cần giữ. Compose hiện dùng tên container cố định, nên cần đổi tên, cổng và volume nếu chạy song song.
+2. Lưu công việc đang làm, cập nhật nhánh `main` theo README (`git pull --ff-only origin main`). Kiểm tra Odoo đang dùng đúng thư mục add-on đã cập nhật; giữ riêng `.env` và các cấu hình cá nhân.
+3. Khởi động Odoo 19 và PostgreSQL theo README. Cấu hình hiện tại lọc cơ sở dữ liệu `petcare_hub`; tên cơ sở dữ liệu phục hồi phải phù hợp `dbfilter` của môi trường riêng.
+4. Vào trình quản lý cơ sở dữ liệu Odoo, chọn **Restore Database**, tải ZIP nguyên bản, đặt tên phù hợp và chọn **This database is a copy**. Không khôi phục đè cơ sở dữ liệu đang sử dụng. Mật khẩu quản lý cơ sở dữ liệu là cấu hình riêng.
+5. Đăng nhập tài khoản Odoo demo do Trâm cấp. Trong **Ứng dụng**, cập nhật danh sách và kiểm tra các mô-đun `petcare_foundation`, `petcare_pet_profile`, `petcare_grooming`, `petcare_profile_ai_bridge`, `petcare_payment_vi`, `petcare_quotation`, `petcare_delivery_report`. Nếu không thấy mô-đun, bỏ bộ lọc **Ứng dụng** và kiểm tra thư mục add-on được mount. Nâng cấp mô-đun tương ứng khi cập nhật mã.
+6. Mở website để kiểm tra logo, sản phẩm, hồ sơ thú cưng, đặt lịch, thanh toán, báo giá và phiếu giao hàng. Ảnh và dữ liệu demo nằm trong bản sao, còn giao diện cũng phụ thuộc mã mới.
 
-Bản sao phản ánh trạng thái lúc tạo, không tự đồng bộ các thay đổi phát sinh về sau. Grooming chuẩn chưa được cài vì thiếu module `petcare_pet_profile`; việc phục hồi bản sao không bổ sung mã chưa được nộp.
+Các dịch vụ và lịch `[DEMO]` là dữ liệu thử; các khung giờ có sẵn trong bản này thuộc ngày 19–25/12/2026. Khi cần tạo lịch mới, xem hướng dẫn tạo dữ liệu grooming demo trong README. Email, Stripe và AI cần cấu hình thử riêng nếu cần; không mặc định các kết nối hoạt động. Lịch tự chạy đang tắt.
+
+Để chia sẻ thay đổi sau này, mọi người đưa thay đổi mã lên GitHub theo quy trình nhóm; dữ liệu hoặc giao diện chỉnh trực tiếp trong Odoo cần một bản sao dữ liệu đã kiểm tra riêng. Pull mã không tự cập nhật cơ sở dữ liệu của các máy khác.
