@@ -82,16 +82,53 @@
         </xpath>
         <xpath expr="//t[@t-out='0']" position="after">
             <section t-if="pc_checkout and website_sale_order and website_sale_order.website_order_line" class="pc-items">
-                <h2 class="h5">Sản phẩm trong đơn</h2>
+                <div class="pc-items-head">
+                    <h2 class="h5 mb-0">Sản phẩm trong đơn</h2>
+                    <a href="/shop/cart" class="pc-edit-cart-link"><i class="fa fa-pencil me-1" aria-hidden="true"/>Chỉnh sửa giỏ hàng</a>
+                </div>
                 <t t-call="website_sale.cart_summary_content"/>
-                <a href="/shop/cart">Chỉnh sửa giỏ hàng</a>
             </section>
         </xpath>
         <xpath expr="//div[hasclass('o_total_card')]//t[@t-call='website_sale.cart_summary_content']" position="before">
-            <h2 t-if="pc_checkout" class="h5">Tóm tắt đơn hàng</h2>
+            <h2 t-if="pc_checkout" class="pc-summary-heading">Tóm tắt đơn hàng</h2>
         </xpath>
         <xpath expr="//div[hasclass('o_total_card')]//t[@t-call='website_sale.cart_summary_content']" position="attributes">
             <attribute name="t-if">not pc_checkout</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_total_card')]" position="after">
+            <div t-if="pc_checkout" class="pc-checkout-trust">
+                <div class="pc-checkout-trust-photos">
+                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=2" alt="Chó và mèo khỏe mạnh"/>
+                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi đáng yêu"/>
+                </div>
+                <div class="pc-checkout-trust-copy">
+                    <strong>An tâm mua sắm tại PetCare Hub</strong>
+                    <ul>
+                        <li><i class="fa fa-check-circle" aria-hidden="true"/> Sản phẩm chính hãng cho chó &amp; mèo</li>
+                        <li><i class="fa fa-shield" aria-hidden="true"/> Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày</li>
+                    </ul>
+                </div>
+            </div>
+        </xpath>
+    </template>
+    <template id="shorter_cart_summary_petcare" inherit_id="website_sale.shorter_cart_summary">
+        <xpath expr="//div[@name='o_cart_total_card_body']/t[@t-call='website_sale.total']" position="before">
+            <h2 class="pc-summary-heading">Tóm tắt đơn hàng</h2>
+        </xpath>
+        <xpath expr="//div[hasclass('o_total_card')]" position="after">
+            <div t-if="website_sale_order and website_sale_order.website_order_line" class="pc-checkout-trust">
+                <div class="pc-checkout-trust-photos">
+                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=2" alt="Chó và mèo khỏe mạnh"/>
+                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi đáng yêu"/>
+                </div>
+                <div class="pc-checkout-trust-copy">
+                    <strong>An tâm mua sắm tại PetCare Hub</strong>
+                    <ul>
+                        <li><i class="fa fa-check-circle" aria-hidden="true"/> Sản phẩm chính hãng cho chó &amp; mèo</li>
+                        <li><i class="fa fa-shield" aria-hidden="true"/> Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày</li>
+                    </ul>
+                </div>
+            </div>
         </xpath>
     </template>
     <template id="cart_heading" inherit_id="website_sale.cart">

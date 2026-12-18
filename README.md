@@ -118,7 +118,7 @@ Các thay đổi sau có trong `main`:
    docker compose restart odoo
    ```
 
-3. Đăng nhập Odoo bằng tài khoản quản trị, bật **chế độ nhà phát triển**, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Tìm và cài **PetCare Hub - Thanh toán tiếng Việt** (`petcare_payment_vi`) nếu chưa có. Cài **PetCare Hub - Phiếu giao hàng** (`petcare_delivery_report`); Odoo sẽ cài các phụ thuộc cần thiết, trong đó có `petcare_quotation`. Nếu cần chức năng AI demo, cài hoặc nâng cấp `petcare_ai_assistant` theo `addons/petcare_ai_assistant/README.md`. Nếu module đã cài từ bản cũ, chọn **Nâng cấp** module tương ứng. Xóa bộ lọc **Ứng dụng** khi tìm không thấy module kỹ thuật. Chưa thể cài grooming chuẩn cho tới khi có module hồ sơ thú cưng cần thiết.
+3. Đăng nhập Odoo bằng tài khoản quản trị, bật **chế độ nhà phát triển**, vào **Ứng dụng → Cập nhật danh sách ứng dụng**. Tìm và cài **PetCare Hub - Thanh toán tiếng Việt** (`petcare_payment_vi`) nếu chưa có. Cài **PetCare Hub - Phiếu giao hàng** (`petcare_delivery_report`); Odoo sẽ cài các phụ thuộc cần thiết, trong đó có `petcare_quotation`. Nếu cần chức năng AI demo, cài hoặc nâng cấp `petcare_ai_assistant` theo `addons/petcare_ai_assistant/README.md`. Nếu module đã cài từ bản cũ, chọn **Nâng cấp** module tương ứng. Xóa bộ lọc **Ứng dụng** khi tìm không thấy module kỹ thuật.
 
 4. Kiểm tra **Cài đặt → Công ty → Cấu hình bố cục chứng từ**: chọn **Wave**, kiểm tra logo, màu xanh lá / hồng pastel và chân trang PetCare Hub. Cấu hình công ty được lưu trong cơ sở dữ liệu; Git không tự đồng bộ các chỉnh sửa cấu hình đã có trên máy khác. Dữ liệu mặc định của module báo giá không tự ghi đè lại cấu hình đã được thiết lập khi nâng cấp.
 
@@ -158,3 +158,9 @@ Git chỉ tải tệp ảnh về mã nguồn; phải chạy thêm bước dướ
 
    Nếu tên cơ sở dữ liệu khác `petcare_hub`, thay đúng tên sau `-d`. Lệnh chỉ bổ sung ảnh khi sản phẩm có đúng mã và chưa có ảnh; ảnh đã có được giữ nguyên. Nếu không tìm thấy mã, lệnh sẽ thông báo, không tạo sản phẩm. Nếu mã bị trùng hoặc thiếu tệp ảnh, lệnh dừng để kiểm tra.
 3. Đọc kết quả trong PowerShell, sau đó tải lại cửa hàng và tìm các mã sản phẩm trên. Nếu máy đã có ảnh khác thì cần đối chiếu thủ công; lệnh không ghi đè ảnh đó. Ba sản phẩm thử TN09 chưa có ảnh không thuộc đợt này.
+
+### Giao diện mới: hồ sơ, đặt lịch và thanh toán
+
+Bản này cập nhật giao diện hồ sơ thú cưng, trang đặt lịch, giỏ hàng và thanh toán; ảnh minh họa được lưu cùng mã nguồn. Để áp dụng trên từng máy: pull `main`, bảo đảm thư mục `addons` đang được Odoo sử dụng là bản vừa cập nhật, khởi động lại Odoo, bật chế độ nhà phát triển và nâng cấp các mô-đun `petcare_foundation`, `petcare_pet_profile`, `petcare_grooming`, `petcare_payment_vi` và `petcare_profile_ai_bridge` trong Ứng dụng. Nếu chưa cài, cài `petcare_profile_ai_bridge`; các phụ thuộc sẽ được cài theo. Sao lưu cơ sở dữ liệu và filestore trước khi nâng cấp.
+
+Lịch và giá là dữ liệu trong cơ sở dữ liệu, Git không tự chuyển các dữ liệu này. Trang `/petcare/booking` dùng dịch vụ và khung giờ demo riêng; cần tạo khung giờ tương lai còn chỗ trong dữ liệu demo để hiện biểu mẫu. `/grooming/book` dùng hồ sơ, dịch vụ, bảng giá và khung giờ của mô-đun grooming; phải cấu hình riêng. Chưa xem hai luồng là một hoặc khẳng định thanh toán lịch hẹn đã hoàn chỉnh. Khi mở trang demo, hồ sơ chuẩn của tài khoản được sao chép sang hồ sơ demo dựa trên tên; cần rà lại trường hợp trùng tên, thay đổi hồ sơ và các lựa chọn loài trước khi dùng với dữ liệu thật. Không dùng lịch thử làm lịch hẹn thật.

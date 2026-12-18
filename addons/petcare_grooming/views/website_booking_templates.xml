@@ -2,65 +2,156 @@
 <odoo>
     <template id="grooming_booking_form" name="Đặt lịch grooming">
         <t t-call="website.layout">
-            <div id="wrap" class="container my-5">
-                <h1>Đặt lịch grooming</h1>
-                <div t-if="error" class="alert alert-danger" role="alert">
-                    <t t-out="error"/>
-                </div>
-                <p t-if="not pets">Bạn chưa có hồ sơ thú cưng.</p>
-                <p t-if="not slots">Hiện chưa có khung giờ còn chỗ.</p>
+            <div id="wrap" class="petcare-page pc-surface-page">
+                <div class="petcare-content pc-booking-page">
+                    <section class="pc-book-hero">
+                        <div class="pc-book-hero-copy">
+                            <span class="pc-pill-kicker"><i class="fa fa-scissors" aria-hidden="true"/> PetCare Hub Salon · Đặt lịch trực tuyến</span>
+                            <h1>Đặt lịch chăm sóc thú cưng</h1>
+                            <p>Chọn hồ sơ của bé và khung giờ spa còn trống bên dưới. Nhân viên PetCare Hub sẽ xác nhận lịch hẹn trong vòng 15 phút.</p>
+                            <div class="pc-book-perks">
+                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Tính giá chuẩn theo hạng cân</span>
+                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Sữa tắm dịu nhẹ an toàn</span>
+                                <span><i class="fa fa-clock-o" aria-hidden="true"/> Xác nhận nhanh trong 15 phút</span>
+                            </div>
+                        </div>
+                        <div class="pc-book-hero-gallery">
+                            <figure class="pc-book-photo-main">
+                                <img src="/petcare_foundation/static/src/img/pet-head-boop.jpg?v=2" alt="Mèo và cún thân thiết trên thảm cỏ"/>
+                            </figure>
+                            <figure class="pc-book-photo-sub">
+                                <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=2" alt="Chó và mèo nằm cạnh nhau ấm áp"/>
+                            </figure>
+                        </div>
+                    </section>
 
-                <form t-if="pets and slots"
-                      action="/grooming/book" method="post">
-                    <input type="hidden" name="csrf_token"
-                           t-att-value="request.csrf_token()"/>
-
-                    <label for="pet_id">Thú cưng</label>
-                    <select id="pet_id" name="pet_id"
-                            class="form-select mb-3" required="required">
-                        <option value="">Chọn thú cưng</option>
-                        <option t-foreach="pets" t-as="pet"
-                                t-att-value="pet.id">
-                            <t t-out="pet.name"/>
-                        </option>
-                    </select>
-
-                    <p>Chọn khung giờ</p>
-                    <div t-foreach="slots" t-as="slot" class="form-check">
-                        <input type="radio" name="timeslot_id"
-                               class="form-check-input"
-                               t-att-id="'slot_%s' % slot.id"
-                               t-att-value="slot.id"
-                               required="required"/>
-                        <label class="form-check-label"
-                               t-att-for="'slot_%s' % slot.id">
-                            <t t-out="slot.service_id.name"/> —
-                            <span t-field="slot.start_datetime"/>
-                            (<t t-out="slot.remaining_capacity"/> chỗ)
-                        </label>
+                    <div t-if="error" class="pc-inline-alert pc-alert-danger" role="alert">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                        <span t-out="error"/>
                     </div>
 
-                    <label for="note" class="mt-3">Ghi chú</label>
-                    <textarea id="note" name="note"
-                              class="form-control mb-3"></textarea>
-                    <button type="submit" class="btn btn-primary">
-                        Đặt lịch
-                    </button>
-                </form>
+                    <div class="pc-booking-layout">
+                        <div class="pc-booking-panel">
+                            <div class="pc-panel-head">
+                                <div>
+                                    <h2>Thông tin lịch hẹn</h2>
+                                    <p>Chọn bé thú cưng và khung giờ chăm sóc phù hợp nhất.</p>
+                                </div>
+                                <a href="/my/pets" class="pc-text-link">Hồ sơ của tôi →</a>
+                            </div>
+
+                            <div t-if="not pets" class="pc-booking-empty-pet">
+                                <div class="pc-empty-pet-avatars">
+                                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi"/>
+                                    <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" alt="Bé mèo tươi cười"/>
+                                </div>
+                                <div class="pc-empty-pet-body">
+                                    <strong>Bạn chưa có hồ sơ thú cưng nào</strong>
+                                    <p>Hãy thêm hồ sơ thú cưng trước để hệ thống xác định đúng hạng cân và chuẩn bị dịch vụ phù hợp cho bé.</p>
+                                    <div class="pc-empty-pet-actions">
+                                        <a href="/my/pets/new" class="petcare-btn">+ Thêm thú cưng ngay</a>
+                                        <a href="/petcare/services" class="pc-btn-outline">Xem bảng dịch vụ</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div t-if="pets and not slots" class="pc-inline-alert mt-2">
+                                <i class="fa fa-calendar-times-o" aria-hidden="true"/>
+                                <span>Hiện chưa có khung giờ còn chỗ. Bạn có thể xem chi tiết gói dịch vụ hoặc đặt tại <a href="/petcare/booking" class="pc-text-link">trang lịch hẹn Salon</a>.</span>
+                            </div>
+
+                            <form t-if="pets and slots"
+                                  action="/grooming/book" method="post" class="pc-clean-form">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+
+                                <div class="pc-field">
+                                    <label for="pet_id">Thú cưng <span>*</span></label>
+                                    <select id="pet_id" name="pet_id"
+                                            class="form-select" required="required">
+                                        <option value="">Chọn thú cưng</option>
+                                        <option t-foreach="pets" t-as="pet"
+                                                t-att-value="pet.id">
+                                            <t t-out="pet.name"/> (<t t-out="'Chó' if pet.species == 'dog' else 'Mèo'"/> · <t t-out="pet.weight_kg"/> kg)
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="pc-field">
+                                    <label>Chọn khung giờ còn chỗ <span>*</span></label>
+                                    <div class="pc-slot-radio-list">
+                                        <label t-foreach="slots" t-as="slot" class="pc-slot-radio-card" t-att-for="'slot_%s' % slot.id">
+                                            <input type="radio" name="timeslot_id"
+                                                   class="form-check-input"
+                                                   t-att-id="'slot_%s' % slot.id"
+                                                   t-att-value="slot.id"
+                                                   required="required"/>
+                                            <div class="pc-slot-radio-info">
+                                                <strong t-out="slot.service_id.name"/>
+                                                <span><i class="fa fa-clock-o me-1" aria-hidden="true"/><span t-field="slot.start_datetime"/></span>
+                                            </div>
+                                            <span class="pc-slot-cap">Còn <t t-out="slot.remaining_capacity"/> chỗ</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="pc-field">
+                                    <label for="note">Ghi chú cho groomer</label>
+                                    <textarea id="note" name="note" rows="3"
+                                              placeholder="VD: Bé thích tắm nước ấm nhẹ, tỉa gọn lông bàn chân..."
+                                              class="form-control"></textarea>
+                                </div>
+
+                                <div class="pc-form-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        Đặt lịch chăm sóc
+                                    </button>
+                                    <a href="/my/pets" class="pc-btn-outline">Quay lại hồ sơ</a>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="pc-booking-side">
+                            <div class="pc-care-note-card">
+                                <img src="/petcare_foundation/static/src/img/pet-hug-sleep.jpg?v=2" alt="Chó và mèo ôm nhau ngủ ngon lành"/>
+                                <div class="pc-care-note-body">
+                                    <span class="pc-mini-tag">Trải nghiệm spa dịu nhẹ</span>
+                                    <h3>Quy trình chăm sóc 3 bước tại PetCare Hub</h3>
+                                    <ol class="pc-care-steps">
+                                        <li><span>1</span> Kiểm tra tình trạng da, lông và làm quen nhẹ nhàng cùng bé.</li>
+                                        <li><span>2</span> Tắm sạch hữu cơ hoặc cắt tỉa gọn gàng bằng bộ dụng cụ khử khuẩn.</li>
+                                        <li><span>3</span> Sấy khô ấm áp, vệ sinh tai móng miễn phí và trao bé tận tay bạn.</li>
+                                    </ol>
+                                    <a href="/petcare/services" class="pc-text-link">← Xem bảng giá tham khảo theo cân nặng</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </t>
     </template>
     <template id="grooming_booking_success" name="Đã gửi yêu cầu đặt lịch">
         <t t-call="website.layout">
-            <div id="wrap" class="container my-5">
-                <h1>Đã gửi yêu cầu đặt lịch</h1>
-                <p>Mã lịch: <strong t-out="booking.name"/></p>
-                <p>Thú cưng: <span t-out="booking.pet_id.name"/></p>
-                <p>Trạng thái: Chờ nhân viên xác nhận.</p>
-                <p>Lịch sẽ tự hủy nếu không được xác nhận trong 15 phút.</p>
-                <a href="/grooming/book" class="btn btn-secondary">
-                    Đặt lịch khác
-                </a>
+            <div id="wrap" class="petcare-page pc-surface-page">
+                <div class="petcare-content pc-booking-page">
+                    <section class="pc-booking-success-card">
+                        <div class="pc-success-icon"><i class="fa fa-check" aria-hidden="true"/></div>
+                        <span class="pc-mini-tag">Đặt lịch thành công</span>
+                        <h1>Đã gửi yêu cầu đặt lịch</h1>
+                        <p class="pc-success-lead">Cảm ơn bạn! Nhân viên PetCare Hub đã nhận được yêu cầu và sẽ xác nhận lịch hẹn cho bé sớm nhất.</p>
+                        <div class="pc-success-summary">
+                            <div><span>Mã lịch hẹn</span><strong t-out="booking.name"/></div>
+                            <div><span>Thú cưng</span><strong t-out="booking.pet_id.name"/></div>
+                            <div><span>Trạng thái</span><strong class="pc-text-green">Chờ nhân viên xác nhận</strong></div>
+                        </div>
+                        <p class="pc-success-note"><i class="fa fa-clock-o me-1" aria-hidden="true"/>Lịch giữ chỗ sẽ tự động hủy nếu chưa được xác nhận trong vòng 15 phút.</p>
+                        <div class="pc-form-actions justify-content-center">
+                            <a href="/grooming/book" class="petcare-btn">Đặt lịch khác</a>
+                            <a href="/my/pets" class="pc-btn-outline">Về hồ sơ thú cưng</a>
+                        </div>
+                    </section>
+                </div>
             </div>
         </t>
     </template>

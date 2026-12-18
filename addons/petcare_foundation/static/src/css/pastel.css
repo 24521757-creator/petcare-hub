@@ -6,29 +6,184 @@
   font-display: swap;
 }
 
+:root,
+html,
+body,
 body:has(.petcare-nav) {
-  --bs-body-font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --bs-font-sans-serif: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --headings-font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --navbar-font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --buttons-font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif !important;
+  --pc-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pc-green: #2e6c54;
+  --pc-green-dark: #1f4f3c;
+  --pc-green-ink: #163729;
+  --pc-green-soft: #eaf4ee;
+  --pc-surface: #f4f7f5;
+  --pc-border: #dce7e0;
+  --pc-pink-soft: #fdf2f7;
+  --bs-body-font-family: var(--pc-font-sans);
+  --bs-font-sans-serif: var(--pc-font-sans);
+  --headings-font: var(--pc-font-sans);
+  --navbar-font: var(--pc-font-sans);
+  --buttons-font: var(--pc-font-sans);
+  --bs-primary: #2e6c54;
+  --bs-primary-rgb: 46, 108, 84;
+  --bs-link-color: #2e6c54;
+  --bs-link-color-rgb: 46, 108, 84;
+  --bs-link-hover-color: #1d4a38;
+  --bs-link-hover-color-rgb: 29, 74, 56;
+  --bs-info-bg-subtle: #eaf4ee;
+  --bs-info-border-subtle: #cbe0d3;
+  --bs-info-text-emphasis: #1a4735;
+  font-family: var(--pc-font-sans) !important;
+  color: #263930;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-body:has(.petcare-nav) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, button, input, select, textarea, .btn, .form-control, .form-select) {
-  font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif !important;
+#wrapwrap,
+body:has(.petcare-nav) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, p, a:not(.petcare-logo), label, th, td, li, small, strong, b, button, input, select, textarea, .btn, .badge, .alert, .card, .form-control, .form-select, .col-form-label, .breadcrumb, .offcanvas, .modal-content, .dropdown-menu) {
+  font-family: var(--pc-font-sans) !important;
 }
 
-body:has(.petcare-nav) h1,
-body:has(.petcare-nav) h2,
-body:has(.petcare-nav) h3,
+/* Giữ riêng font Sigmar One chuẩn 100% cho logo PETCARE HUB. ở mọi vị trí */
+.petcare-logo,
+a.petcare-logo,
+span.petcare-logo,
+#wrapwrap .petcare-logo,
+#wrapwrap a.petcare-logo,
+body:has(.petcare-nav) .petcare-logo,
+body:has(.petcare-nav) a.petcare-logo,
+body:has(.petcare-nav) .petcare-nav .petcare-logo,
+body:has(.petcare-nav) .pc-footer .petcare-logo,
+body:has(.petcare-nav) .petcare-logo .petcare-logo-dot {
+  font-family: 'Sigmar One', sans-serif !important;
+  font-weight: 400 !important;
+}
+
+/* Đồng bộ cả màn hình Đăng nhập (/web/login) về xanh rêu PetCare Hub */
+.oe_website_login_container .btn-primary,
+.oe_login_form .btn-primary {
+  background-color: #2e6c54 !important;
+  border-color: #2e6c54 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.oe_website_login_container a:not(.btn),
+.oe_login_form a:not(.btn) {
+  color: #2e6c54 !important;
+}
+
+body:has(.petcare-nav) :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4),
 .pc-welcome-title,
 .pc-feature-tiles strong,
 .petcare-mega-promo strong {
-  font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif !important;
-  font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  font-family: var(--pc-font-sans) !important;
+  font-weight: 700;
+  color: #163729;
+  letter-spacing: -0.015em;
+}
+
+/* Giữ nguyên font icon FontAwesome và Odoo UI Icons */
+.fa,
+[class*=" fa-"],
+[class^="fa-"] {
+  font-family: FontAwesome !important;
+}
+
+.oi,
+[class*=" oi-"],
+[class^="oi-"] {
+  font-family: odoo_ui_icons !important;
+}
+
+/* Đồng bộ toàn bộ nút, ô nhập liệu và huy hiệu Bootstrap theo tông xanh rêu PetCare Hub */
+body:has(.petcare-nav) .btn-primary {
+  --bs-btn-bg: #2e6c54;
+  --bs-btn-border-color: #2e6c54;
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-bg: #21533f;
+  --bs-btn-hover-border-color: #21533f;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: #1a4333;
+  --bs-btn-active-border-color: #1a4333;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-bg: #95b5a8;
+  --bs-btn-disabled-border-color: #95b5a8;
+  --bs-btn-disabled-color: #ffffff;
+  background-color: #2e6c54 !important;
+  border-color: #2e6c54 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 11px;
+}
+
+body:has(.petcare-nav) .btn-primary:hover,
+body:has(.petcare-nav) .btn-primary:focus-visible {
+  background-color: #21533f !important;
+  border-color: #21533f !important;
+  color: #ffffff !important;
+}
+
+body:has(.petcare-nav) .btn-outline-primary {
+  --bs-btn-color: #2e6c54;
+  --bs-btn-border-color: #2e6c54;
+  --bs-btn-hover-bg: #eaf4ee;
+  --bs-btn-hover-border-color: #21533f;
+  --bs-btn-hover-color: #163729;
+  color: #2e6c54 !important;
+  border-color: #2e6c54 !important;
+  background-color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+body:has(.petcare-nav) .btn-outline-primary:hover {
+  background-color: #eaf4ee !important;
+  border-color: #21533f !important;
+  color: #163729 !important;
+}
+
+body:has(.petcare-nav) .btn-secondary {
+  background-color: #f1f5f3 !important;
+  border-color: #d3e0d8 !important;
+  color: #264235 !important;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+body:has(.petcare-nav) .btn-secondary:hover {
+  background-color: #e3ece7 !important;
+  border-color: #bdd0c5 !important;
+  color: #163729 !important;
+}
+
+body:has(.petcare-nav) :is(.form-control, .form-select) {
+  border-color: #cfddd5;
+  border-radius: 10px;
+  color: #1e3329;
+  font-size: 15px;
+}
+
+body:has(.petcare-nav) :is(.form-control, .form-select):focus {
+  border-color: #2e6c54 !important;
+  box-shadow: 0 0 0 3px rgba(46, 108, 84, 0.15) !important;
+}
+
+body:has(.petcare-nav) .form-check-input:checked {
+  background-color: #2e6c54 !important;
+  border-color: #2e6c54 !important;
+}
+
+body:has(.petcare-nav) .form-check-input:focus {
+  border-color: #2e6c54 !important;
+  box-shadow: 0 0 0 3px rgba(46, 108, 84, 0.16) !important;
+}
+
+body:has(.petcare-nav) .alert-info {
+  background-color: #eef6f1 !important;
+  border-color: #cde0d5 !important;
+  color: #1b4634 !important;
+  border-radius: 12px;
 }
 
 body:has(.petcare-nav) header#top {
@@ -179,7 +334,7 @@ body:has(.petcare-nav) header#top {
   background: #fbc5df;
   color: #1c4432;
   text-align: center;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 700;
   line-height: 18px;
@@ -970,7 +1125,7 @@ body:has(.petcare-nav) header#top {
    ========================================================================== */
 .pc-eyebrow,
 .pc-section-kicker {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11.5px;
   letter-spacing: 0.09em;
   font-weight: 700;
@@ -1364,7 +1519,7 @@ body:has(.petcare-nav) .oe_product_cart .o_wsale_product_information_text {
 }
 
 body:has(.petcare-nav) .oe_product_cart .o_wsale_products_item_title {
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.45;
@@ -1398,7 +1553,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   border-radius: 9px;
   background: #2e6c54;
   color: #ffffff;
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.25;
@@ -1755,7 +1910,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 
 .pc-salon-kicker {
   display: inline-block;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1910,7 +2065,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 
 .pc-menu-caption span {
   display: block;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1919,7 +2074,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 
 .pc-menu-caption small {
   display: block;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13.5px;
   font-weight: 400;
   color: rgba(252, 247, 238, 0.84);
@@ -1949,7 +2104,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1966,7 +2121,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 }
 
 .pc-menu-sheet-head h2 {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(24px, 2.4vw, 31px);
   font-weight: 700;
   color: #1b2923;
@@ -1988,7 +2143,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   gap: 12px;
   padding: 0 14px 10px;
   border-bottom: 1.5px solid #243c32;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -2034,7 +2189,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   border-radius: 50%;
   border: 1.5px solid #2b473b;
   color: #20392e;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 15px;
   font-weight: 700;
   display: inline-flex;
@@ -2051,7 +2206,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 
 .pc-menu-tier strong {
   display: block;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 15.5px;
   font-weight: 700;
   color: #1b2923;
@@ -2073,7 +2228,7 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 
 .pc-menu-price {
   text-align: right;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 16.5px;
   font-weight: 700;
@@ -2341,66 +2496,1052 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 }
 
 /* ==========================================================================
-   TRANG ĐẶT LỊCH (/petcare/booking)
+   HỆ THỐNG GIAO DIỆN ĐỒNG BỘ: HỒ SƠ THÚ CƯNG (/my/pets*) & ĐẶT LỊCH (/petcare/booking, /grooming/book)
    ========================================================================== */
-.pc-booking-head {
-  margin-bottom: 24px;
+#wrap.pc-surface-page {
+  background: #f3f7f4;
+  min-height: 82vh;
 }
 
-.pc-booking-head h1 {
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 800;
-  color: #1c4e38;
-  margin: 6px 0 8px;
+.pc-pill-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e4f1ea;
+  border: 1px solid #c9dfd3;
+  color: #1d513d;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.pc-booking-head p {
-  color: #4f675a;
-  max-width: 680px;
+.pc-pill-kicker.pc-pill-on-dark {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #fde8f1;
 }
 
-.pc-booking-layout {
+.pc-mini-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2e6c54;
+  background: #eaf4ee;
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pc-text-link {
+  color: #2e6c54 !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.16s ease;
+}
+
+.pc-text-link:hover {
+  color: #183d2e !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pc-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 11px;
+  border: 1.5px solid #2e6c54;
+  background: #ffffff;
+  color: #2e6c54 !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pc-btn-outline:hover {
+  background: #eaf4ee;
+  border-color: #1e4d3a;
+  color: #163729 !important;
+}
+
+.pc-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1px solid #cfe1d7;
+  background: #eef6f1;
+  color: #1d4e3b !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background 0.16s ease;
+}
+
+.pc-btn-soft:hover {
+  background: #dff0e6;
+}
+
+.pc-btn-archive {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #ead3d7;
+  background: #fff8f9;
+  color: #a63648;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.pc-btn-archive:hover {
+  background: #feecef;
+  border-color: #dfaeb7;
+}
+
+.pc-inline-alert {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #eaf4ee;
+  border: 1px solid #cbe0d3;
+  color: #1b4634;
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.pc-inline-alert.pc-alert-warn {
+  background: #fef8e8;
+  border-color: #eed89b;
+  color: #7c4d0f;
+}
+
+.pc-inline-alert.pc-alert-danger {
+  background: #fef1f2;
+  border-color: #f3c4c9;
+  color: #9b2230;
+}
+
+/* ---------- KHUNG RỘNG CÂN ĐỐI CHO TRANG HỒ SƠ & ĐẶT LỊCH ---------- */
+.petcare-content.pc-pet-portal,
+.petcare-content.pc-booking-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.petcare-content.pc-pet-form-page {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* ---------- 1. HERO BANNER CHO HỒ SƠ THÚ CƯNG & ĐẶT LỊCH (KHÔNG TRÀN KHUNG, ẢNH NÉT 2.8x) ---------- */
+.pc-pet-hero,
+.pc-book-hero {
+  background: linear-gradient(125deg, #ffffff 0%, #f5faf7 62%, #fdf3f7 100%);
+  border: 1px solid #dbe7e0;
+  border-radius: 22px;
+  padding: clamp(22px, 2.5vw, 32px);
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(20px, 2.4vw, 32px);
+  align-items: center;
+  margin-bottom: 26px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(22, 58, 43, 0.06);
+}
+
+.pc-pet-hero-copy,
+.pc-book-hero-copy {
+  min-width: 0;
+}
+
+.pc-pet-hero-copy h1,
+.pc-book-hero-copy h1 {
+  font-size: clamp(25px, 2.5vw, 33px);
+  font-weight: 700;
+  color: #163729;
+  margin: 12px 0 10px;
+  line-height: 1.22;
+}
+
+.pc-pet-hero-copy p,
+.pc-book-hero-copy p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #4b6256;
+  margin: 0 0 18px;
+  max-width: 560px;
+}
+
+.pc-pet-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-pet-header-actions .petcare-btn {
+  border-radius: 11px;
+  padding: 12px 22px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Nút "Đặt lịch chăm sóc" do petcare_profile_ai_bridge chèn cạnh "+ Thêm thú cưng" */
+.pc-pet-header-actions a[href="/grooming/book"] {
+  background: #ffffff !important;
+  color: #2e6c54 !important;
+  border: 1.5px solid #2e6c54 !important;
+  box-shadow: none !important;
+}
+
+.pc-pet-header-actions a[href="/grooming/book"]:hover {
+  background: #eaf4ee !important;
+  color: #163729 !important;
+}
+
+.pc-pet-hero-photos,
+.pc-book-hero-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 196px));
+  gap: 12px;
+  align-items: center;
+  justify-content: end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pc-pet-hero-main,
+.pc-pet-hero-sub,
+.pc-book-photo-main,
+.pc-book-photo-sub {
+  margin: 0;
+  width: 100%;
+  max-width: 196px;
+  aspect-ratio: 3 / 2;
+  min-width: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(20, 54, 40, 0.12);
+  background: #e9f1ec;
+}
+
+.pc-pet-hero-photos img,
+.pc-book-hero-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.pc-book-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #265340;
+}
+
+.pc-book-perks i {
+  color: #2e6c54;
+  margin-right: 5px;
+}
+
+/* ---------- 2. TRẠNG THÁI TRỐNG & DANH SÁCH THẺ HỒ SƠ THÚ CƯNG ---------- */
+.pc-pet-empty-card {
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 22px;
+  padding: clamp(24px, 2.8vw, 36px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(22px, 2.8vw, 36px);
+  align-items: center;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(22, 58, 43, 0.05);
+}
+
+.pc-pet-empty-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 168px);
+  gap: 12px;
+  min-width: 0;
+}
+
+.pc-empty-thumb {
+  margin: 0;
+  width: 168px;
+  background: #f7faf8;
+  border: 1px solid #e1ece5;
+  border-radius: 16px;
+  padding: 9px;
+  text-align: center;
+}
+
+.pc-empty-thumb img {
+  width: 148px;
+  height: 148px;
+  object-fit: cover;
+  border-radius: 11px;
+  display: block;
+  margin: 0 auto;
+}
+
+.pc-empty-thumb figcaption {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b5441;
+}
+
+.pc-pet-empty-copy h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 700;
+  color: #163729;
+  margin: 4px 0 10px;
+}
+
+.pc-pet-empty-copy p {
+  color: #4d6358;
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+
+.pc-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.pc-empty-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #f2f7f4;
+  border: 1px solid #dce8e1;
+  font-size: 13px;
+  font-weight: 600;
+  color: #254d3b;
+}
+
+.pc-empty-chips i {
+  color: #2e6c54;
+}
+
+.pc-empty-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-empty-cta-row .petcare-btn {
+  border-radius: 11px;
+  padding: 12px 22px;
+}
+
+.pc-pet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 22px;
+}
+
+.pc-pet-card {
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 22px rgba(22, 58, 43, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pc-pet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(22, 58, 43, 0.09);
+}
+
+.pc-pet-card.is-archived {
+  opacity: 0.72;
+  background: #f9fbfa;
+}
+
+.pc-pet-card-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.pc-pet-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #e3eee7;
+  flex-shrink: 0;
+  background: #eef5f0;
+}
+
+.pc-pet-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pc-pet-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-pet-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pc-pet-title-row h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #163729;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-pet-sub {
+  display: block;
+  font-size: 13.5px;
+  color: #5b7166;
+  margin-top: 3px;
+}
+
+.pc-pet-status {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pc-pet-status.is-active {
+  background: #e3f3ea;
+  color: #1c5c41;
+}
+
+.pc-pet-status.is-muted {
+  background: #ecefed;
+  color: #5e6b64;
+}
+
+.pc-pet-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border-radius: 13px;
+  background: #f6faf7;
+  border: 1px solid #e5efe9;
+}
+
+.pc-pet-spec small {
+  display: block;
+  font-size: 12px;
+  color: #677d71;
+  margin-bottom: 2px;
+}
+
+.pc-pet-spec strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #193b2c;
+}
+
+.pc-pet-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: #4f6459;
+  background: #fcfdfd;
+  border-left: 3px solid #9dc5b2;
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.pc-pet-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.pc-pet-card-actions .pc-btn-outline {
+  padding: 9px 15px;
+  font-size: 13.5px;
+}
+
+/* ---------- 3. TRANG THÊM / CHỈNH SỬA THÚ CƯNG (/my/pets/new) ---------- */
+.pc-back-bar {
+  margin-bottom: 16px;
+}
+
+.pc-pet-form-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 336px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 
-.pc-booking-panel {
-  background: #ffffff;
-  border: 1px solid #e3ece6;
-  border-radius: 18px;
-  padding: 26px;
-  box-shadow: 0 6px 20px rgba(24, 62, 43, 0.05);
+.pc-pet-form-aside {
+  background: linear-gradient(165deg, #235843 0%, #193f30 100%);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(21, 56, 41, 0.16);
 }
 
-.pc-booking-panel h2 {
-  font-size: 20px;
-  font-weight: 800;
-  color: #1c4e38;
+.pc-aside-main-photo {
+  margin: 0 auto;
+  width: 192px;
+  height: 226px;
+  max-width: 100%;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(10, 30, 21, 0.26);
+}
+
+.pc-aside-main-photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.pc-aside-copy {
+  width: 100%;
+  min-width: 0;
+}
+
+.pc-aside-copy h2 {
+  color: #ffffff !important;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.32;
+  margin: 12px 0 8px;
+}
+
+.pc-aside-copy p {
+  color: rgba(240, 249, 244, 0.88);
+  font-size: 13.5px;
+  line-height: 1.6;
   margin: 0 0 16px;
 }
 
-.pc-booking-empty-pet {
-  background: #fdeef4;
-  border: 1px solid #f4d3e0;
-  border-radius: 14px;
-  padding: 20px;
+.pc-aside-mini-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.pc-aside-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-width: 0;
+}
+
+.pc-aside-mini-item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pc-aside-mini-item strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pc-aside-mini-item span {
+  display: block;
+  font-size: 12px;
+  color: rgba(235, 247, 240, 0.82);
+  line-height: 1.3;
+}
+
+.pc-pet-form-card {
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 22px;
+  padding: clamp(24px, 2.8vw, 34px);
+  min-width: 0;
+  box-shadow: 0 10px 28px rgba(22, 58, 43, 0.06);
+}
+
+.pc-form-card-head {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eaf1ec;
+}
+
+.pc-form-card-head h1 {
+  font-size: clamp(24px, 2.3vw, 30px);
+  font-weight: 700;
+  color: #163729;
+  margin: 2px 0 6px;
+}
+
+.pc-form-card-head p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #566d61;
+}
+
+.pc-clean-form {
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.pc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.pc-col-12 { grid-column: span 12; }
+.pc-col-7 { grid-column: span 7; }
+.pc-col-6 { grid-column: span 6; }
+.pc-col-5 { grid-column: span 5; }
+
+.pc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1d3f30;
+  margin: 0;
+}
+
+.pc-field label span {
+  color: #c93b5b;
+}
+
+.pc-clean-form :is(.form-control, .form-select) {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid #d1e0d7;
+  border-radius: 11px;
+  background-color: #fbfdfc;
+  font-size: 14.5px;
+  color: #1a3328;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.pc-clean-form textarea.form-control {
+  min-height: 92px;
+}
+
+.pc-clean-form :is(.form-control, .form-select):focus {
+  background-color: #ffffff;
+  border-color: #2e6c54 !important;
+  box-shadow: 0 0 0 3.5px rgba(46, 108, 84, 0.14) !important;
+}
+
+.pc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.pc-form-actions .petcare-btn {
+  border-radius: 11px;
+  padding: 12px 24px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* ---------- 4. TRANG ĐẶT LỊCH (/petcare/booking & /grooming/book) ---------- */
+.pc-booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.pc-booking-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.pc-booking-panel {
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 20px;
+  padding: 26px;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(22, 58, 43, 0.05);
+}
+
+.pc-panel-head {
+  display: flex;
   align-items: flex-start;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebf2ed;
 }
 
-.pc-booking-empty-pet strong {
-  color: #8f284e;
-  font-size: 16px;
+.pc-panel-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #163729;
+  margin: 0 0 4px;
 }
 
-.pc-booking-empty-pet p {
-  margin: 0 0 6px;
-  color: #543742;
+.pc-panel-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #5b7166;
+}
+
+.pc-booking-empty-pet {
+  background: linear-gradient(135deg, #f6fbf8 0%, #fdf4f8 100%);
+  border: 1px solid #dce8e1;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.pc-empty-pet-avatars {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.pc-empty-pet-avatars img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(22, 58, 43, 0.12);
+}
+
+.pc-empty-pet-avatars img + img {
+  margin-left: -16px;
+}
+
+.pc-empty-pet-body strong {
+  display: block;
+  color: #163729;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.pc-empty-pet-body p {
+  margin: 0 0 14px;
+  color: #4d6358;
   font-size: 14px;
+  line-height: 1.55;
+}
+
+.pc-empty-pet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pc-empty-pet-actions .petcare-btn {
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.pc-empty-pet-actions .pc-btn-outline {
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+
+.pc-booking-empty-history {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f7faf8;
+  border: 1px dashed #cddcd3;
+}
+
+.pc-booking-empty-history i {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e6f1eb;
+  color: #2e6c54;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pc-booking-empty-history strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1a3d2e;
+}
+
+.pc-booking-empty-history span {
+  display: block;
+  font-size: 13px;
+  color: #5d7368;
+  margin-top: 2px;
+}
+
+.pc-care-note-card {
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+  box-shadow: 0 8px 24px rgba(22, 58, 43, 0.05);
+}
+
+.pc-care-note-card > img {
+  width: 142px;
+  height: 168px;
+  min-height: 0;
+  border-radius: 14px;
+  border: 2px solid #ebf3ee;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.pc-care-note-body {
+  padding: 2px 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-care-note-body h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #163729;
+  margin: 0 0 12px;
+}
+
+.pc-care-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pc-care-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  color: #465d52;
+  line-height: 1.45;
+}
+
+.pc-care-steps li span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e5f2eb;
+  color: #1f533e;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pc-slot-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pc-slot-radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 13px;
+  border: 1.5px solid #dbe6df;
+  background: #fbfdfc;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.pc-slot-radio-card:hover,
+.pc-slot-radio-card:has(input:checked) {
+  border-color: #2e6c54;
+  background: #f2f9f5;
+}
+
+.pc-slot-radio-info {
+  flex: 1;
+}
+
+.pc-slot-radio-info strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #163729;
+}
+
+.pc-slot-radio-info span {
+  font-size: 13px;
+  color: #587064;
+}
+
+.pc-slot-cap {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5f2eb;
+  color: #1d513d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pc-booking-success-card {
+  max-width: 620px;
+  margin: 18px auto;
+  background: #ffffff;
+  border: 1px solid #dbe7e0;
+  border-radius: 22px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(22, 58, 43, 0.07);
+}
+
+.pc-success-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #2e6c54;
+  color: #ffffff;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-booking-success-card h1 {
+  font-size: 28px;
+  margin: 4px 0 8px;
+}
+
+.pc-success-lead {
+  color: #4f665a;
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+.pc-success-summary {
+  background: #f5f9f7;
+  border: 1px solid #dfebe4;
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.pc-success-summary > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14.5px;
+}
+
+.pc-success-summary span {
+  color: #5c7367;
+}
+
+.pc-text-green {
+  color: #2e6c54;
+}
+
+.pc-success-note {
+  font-size: 13.5px;
+  color: #6b7d73;
+  margin-bottom: 22px;
 }
 
 .pc-booking-list {
@@ -2454,8 +3595,23 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   .pc-salon-quickbar,
   .pc-menu-board,
   .pc-salon-grid,
-  .pc-booking-layout {
+  .pc-booking-layout,
+  .pc-pet-hero,
+  .pc-book-hero,
+  .pc-pet-empty-card,
+  .pc-pet-form-shell,
+  .pc-care-note-card {
     grid-template-columns: 1fr;
+  }
+
+  .pc-col-7,
+  .pc-col-6,
+  .pc-col-5 {
+    grid-column: span 12;
+  }
+
+  .pc-booking-empty-pet {
+    flex-direction: column;
   }
 
   .pc-menu-cols-head {

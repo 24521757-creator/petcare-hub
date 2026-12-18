@@ -1,57 +1,427 @@
-body:has(#wrap.pc-checkout) header#top { display: none; }
+/* ==========================================================================
+   PETCARE HUB — GIỎ HÀNG & THANH TOÁN (BỐ CỤC 2 CỘT SẠCH ĐẸP, ĐỒNG BỘ XANH RÊU #2E6C54)
+   ========================================================================== */
+body:has(#wrap.pc-checkout) header#top,
+body:has(#wrap.pc-cart) header#top {
+    display: none;
+}
+
 #wrap:is(.pc-checkout, .pc-cart) {
+    --bs-primary: #2e6c54;
+    --bs-primary-rgb: 46, 108, 84;
+    --bs-primary-bg-subtle: #eff8f3;
+    --bs-primary-border-subtle: #2e6c54;
+    --bs-primary-text-emphasis: #173b2c;
+    --bs-link-color: #2e6c54;
+    --bs-link-color-rgb: 46, 108, 84;
+    --bs-link-hover-color: #194231;
+    --bs-link-hover-color-rgb: 25, 66, 49;
+    --bs-info-bg-subtle: #e5f2eb;
+    --bs-info-border-subtle: #c5ded0;
+    --bs-info-text-emphasis: #1a4b38;
     min-height: 85vh;
+    background: #f3f7f4;
+    padding-bottom: 3.5rem;
 }
-.pc-checkout-bar {
-    background: #2e6c54;
-    color: white;
-    padding: 1.6rem 4%;
-    display: flex;
-    gap: clamp(1rem, 3vw, 3rem);
-    align-items: center;
-    font-weight: 700;
-    font-size: clamp(1rem, 2vw, 1.5rem);
-}
-.pc-checkout-bar a { color: white; }
-.pc-checkout-bar .pc-brand { font-size: 1.45em; letter-spacing: -.04em; }
-.pc-checkout-bar .pc-shopping { margin-left: auto; font-size: .8em; }
+
+/* Khung container căn giữa chuẩn, không bị tràn hay cắt chữ cột phải */
 #wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container {
-    width: min(94%, 1560px);
-    max-width: none;
-    padding-top: 1.4rem !important;
+    width: 100%;
+    max-width: 1340px !important;
+    margin: 0 auto;
+    padding: 1.75rem clamp(16px, 3vw, 36px) 2rem !important;
 }
-#wrap.pc-checkout :is(.o_customer_address_fill, #shop_checkout, .pc-items, #payment_method, #delivery_and_billing),
+
+/* Thanh tiến trình Đơn hàng > Địa chỉ > Thanh toán (chỉ áp dụng trong vùng nội dung checkout, không đè chữ trắng trên thanh .petcare-nav) */
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container :is(.o_wizard, .breadcrumb, nav[aria-label*="checkout"], .o_wsale_checkout_steps) a,
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop/cart"],
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop/checkout"],
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop"] {
+    color: #2e6c54 !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop/cart"]:hover,
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop/checkout"]:hover,
+#wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container a[href="/shop"]:hover {
+    color: #173a2b !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Giữ tiêu đề "Chi tiết" trên /shop/address nằm gọn 1 dòng */
+#wrap.pc-checkout .o_customer_address_fill h3,
+#wrap.pc-checkout .o_address_signin {
+    white-space: nowrap;
+}
+
+/* Tiêu đề trang & mục */
+#wrap:is(.pc-checkout, .pc-cart) h1,
+#wrap:is(.pc-checkout, .pc-cart) .h3,
+#wrap:is(.pc-checkout, .pc-cart) .h4 {
+    color: #163729 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.015em;
+}
+
+#wrap:is(.pc-checkout, .pc-cart) :is(h2, h3, h4, h5, .h5) {
+    color: #163729 !important;
+    font-weight: 700 !important;
+}
+
+/* Khối thẻ trắng đồng nhất bên cột trái */
+#wrap.pc-checkout :is(.o_customer_address_fill, #shop_checkout, .pc-items, #payment_method, #address_on_payment),
 #wrap.pc-cart #shop_cart {
-    background: var(--bs-body-bg);
-    padding: clamp(1rem, 1.5vw, 1.65rem);
-    border-radius: 9px;
+    background: #ffffff !important;
+    border: 1px solid #dbe6df !important;
+    border-radius: 18px !important;
+    padding: clamp(1.25rem, 2vw, 1.75rem) !important;
+    box-shadow: 0 8px 24px rgba(22, 58, 43, 0.05);
 }
-.pc-checkout .pc-items { margin: 1rem 0; }
-.pc-checkout .o_customer_address_fill :is(input:not([type=checkbox]):not([type=hidden]), select) {
-    min-height: 3.2rem;
-    border-radius: .45rem;
+
+/* Trên trang /shop/checkout, gói gọn khối phương thức giao hàng & địa chỉ vào thẻ trắng sạch */
+#wrap.pc-checkout #delivery_and_billing,
+#wrap.pc-checkout #o_delivery_methods,
+#wrap.pc-checkout div[name="delivery_method"] {
+    background: #ffffff;
 }
-#wrap:is(.pc-checkout, .pc-cart) .btn-primary {
-    border-radius: .65rem;
+
+#wrap.pc-checkout .oe_cart > div > #delivery_method,
+#wrap.pc-checkout #delivery_method {
+    background: #ffffff;
+    border: 1px solid #dbe6df;
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 6px 18px rgba(22, 58, 43, 0.04);
+}
+
+/* Thẻ địa chỉ (Address Cards) — bỏ hoàn toàn viền hồng neon & huy hiệu xanh cyan */
+#wrap.pc-checkout :is(.o_address_card, [name="address_card"], .card.o_address_card) {
+    background: #ffffff !important;
+    border: 1.5px solid #dce7e0 !important;
+    border-radius: 14px !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#wrap.pc-checkout :is(.o_address_card, [name="address_card"]):hover {
+    border-color: #8ab5a0 !important;
+}
+
+#wrap.pc-checkout :is(.o_address_card.bg-primary-subtle, .o_address_card.border-primary, [name="address_card"].bg-primary-subtle, [name="address_card"].border-primary, .card.border-primary) {
+    background: #f2faf5 !important;
+    border: 2px solid #2e6c54 !important;
+    box-shadow: 0 6px 16px rgba(46, 108, 84, 0.09) !important;
+}
+
+/* Icon bút chì sửa địa chỉ & nút + Thêm địa chỉ */
+#wrap.pc-checkout :is(.o_address_card_edit, .js_edit_address, [name="address_card"] a, [name="address_card"] .btn-link) {
+    color: #2e6c54 !important;
+}
+
+#wrap.pc-checkout .o_address_card_add_new {
+    border: 1.5px solid #2e6c54 !important;
+    color: #2e6c54 !important;
+    background: #ffffff !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    padding: 6px 14px !important;
+}
+
+#wrap.pc-checkout .o_address_card_add_new:hover {
+    background: #eaf4ee !important;
+    color: #163729 !important;
+}
+
+/* Mọi huy hiệu (Giao hàng, Địa chỉ chính, Địa chỉ thanh toán, Địa chỉ lập hóa đơn) về xanh sage dịu */
+#wrap:is(.pc-checkout, .pc-cart) :is(.badge, .text-bg-info, .bg-info-subtle, .text-info-emphasis) {
+    background-color: #e4f2ea !important;
+    color: #194b37 !important;
+    border: 1px solid #c6dfd1 !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+}
+
+/* Khối Phương thức thanh toán (Thẻ / COD) */
+#wrap.pc-checkout #payment_method .list-group-item,
+#wrap.pc-checkout [name="o_payment_option"] {
+    border-color: #e1ebe5 !important;
+    padding: 14px 16px;
+    transition: background-color 0.15s ease;
+}
+
+#wrap.pc-checkout #payment_method .list-group-item:has(input:checked),
+#wrap.pc-checkout [name="o_payment_option"]:has(input:checked) {
+    background-color: #f3faf6 !important;
+}
+
+/* Làm dịu biểu tượng debug màu hồng của admin nếu bật */
+#wrap.pc-checkout .fa-bug,
+#wrap.pc-checkout a:has(> .fa-bug) {
+    color: #93a79c !important;
+    opacity: 0.45;
+    font-size: 0.78em;
+}
+
+/* Nút radio & switch (Dùng địa chỉ giao hàng / Chọn phương thức) */
+#wrap:is(.pc-checkout, .pc-cart) .form-check-input:checked {
+    background-color: #2e6c54 !important;
+    border-color: #2e6c54 !important;
+}
+
+#wrap:is(.pc-checkout, .pc-cart) .form-check-input:focus {
+    border-color: #2e6c54 !important;
+    box-shadow: 0 0 0 3px rgba(46, 108, 84, 0.16) !important;
+}
+
+/* Danh sách Sản phẩm trong đơn ở bước Địa chỉ & Thanh toán */
+.pc-checkout .pc-items {
+    margin: 1.25rem 0 0;
+}
+
+.pc-items-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e9f0ec;
+}
+
+.pc-edit-cart-link {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #2e6c54 !important;
+    text-decoration: none;
+}
+
+/* Trang Giỏ hàng (/shop/cart) — Sản phẩm, hộp số lượng +/- và nút Xoá */
+#wrap.pc-cart #cart_products > div,
+#wrap.pc-cart .o_cart_product {
+    padding: 16px 0;
+    border-bottom: 1px solid #ebf1ed;
+}
+
+#wrap.pc-cart .o_cart_product_image img,
+#wrap.pc-cart #shop_cart img.rounded {
+    background: #f8fbf9;
+    border: 1px solid #e2ece6;
+    border-radius: 12px !important;
+    padding: 6px;
+}
+
+#wrap.pc-cart .css_quantity {
+    border: 1.5px solid #cddcd3 !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+#wrap.pc-cart .css_quantity .btn {
+    color: #1c4c38 !important;
+    background: #f5faf7 !important;
+    border: 0 !important;
     font-weight: 700;
 }
+
+#wrap.pc-cart .css_quantity .btn:hover {
+    background: #e3f0e8 !important;
+}
+
+#wrap.pc-cart .css_quantity .js_quantity {
+    border: 0 !important;
+    font-weight: 700;
+    color: #163729;
+    background: #ffffff;
+}
+
+#wrap.pc-cart :is(.js_delete_product, .o_save_for_later, #cart_products small a, #shop_cart .small a) {
+    color: #546d60 !important;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+#wrap.pc-cart .js_delete_product:hover {
+    color: #b42318 !important;
+    text-decoration: underline;
+}
+
+#wrap.pc-cart #quick_reorder_button {
+    color: #2e6c54 !important;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+/* Cột phải: Thẻ Tóm tắt đơn hàng (.o_total_card) & nút CTA chính */
+#wrap:is(.pc-checkout, .pc-cart) .o_total_card {
+    position: static !important;
+    background: #ffffff !important;
+    border: 1px solid #dbe6df !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 26px rgba(22, 58, 43, 0.06);
+}
+
+#wrap:is(.pc-checkout, .pc-cart) .o_total_card .card-body {
+    padding: 1.4rem 1.5rem !important;
+}
+
+.pc-summary-heading {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #163729 !important;
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eaf1ed;
+}
+
+/* Mọi nút chính (Thanh toán >, Xác nhận >, Thanh toán ngay) về xanh rêu đậm sắc nét */
+#wrap:is(.pc-checkout, .pc-cart) :is(.btn-primary, button[name="o_payment_submit_button"], a[name="website_sale_main_button"]) {
+    background-color: #2e6c54 !important;
+    border-color: #2e6c54 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 15.5px !important;
+    min-height: 48px;
+    border-radius: 12px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(46, 108, 84, 0.2);
+    transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+#wrap:is(.pc-checkout, .pc-cart) :is(.btn-primary, button[name="o_payment_submit_button"], a[name="website_sale_main_button"]):hover:not(:disabled):not(.disabled) {
+    background-color: #1f503d !important;
+    border-color: #1f503d !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(31, 80, 61, 0.24);
+}
+
+#wrap:is(.pc-checkout, .pc-cart) :is(.btn-primary, button[name="o_payment_submit_button"]):disabled,
+#wrap:is(.pc-checkout, .pc-cart) .btn-primary.disabled {
+    background-color: #9ab7aa !important;
+    border-color: #9ab7aa !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Ô nhập Mã giảm giá & nút Áp dụng */
+#wrap:is(.pc-checkout, .pc-cart) .coupon_form .form-control,
+#wrap:is(.pc-checkout, .pc-cart) input[name="promo"] {
+    border-color: #cfded5 !important;
+    border-radius: 10px 0 0 10px !important;
+    font-size: 14px;
+}
+
+#wrap:is(.pc-checkout, .pc-cart) .coupon_form .btn,
+#wrap:is(.pc-checkout, .pc-cart) a.a-submit.btn-secondary {
+    background: #eef5f1 !important;
+    border: 1px solid #cfded5 !important;
+    color: #1d4c39 !important;
+    font-weight: 600 !important;
+    border-radius: 0 10px 10px 0 !important;
+}
+
+.pc-checkout .o_customer_address_fill :is(input:not([type=checkbox]):not([type=hidden]), select) {
+    min-height: 3rem;
+    border-radius: 10px;
+}
+
+/* Thẻ cam kết PetCare Hub kèm ảnh thú cưng dưới Tóm tắt đơn hàng */
+.pc-checkout-trust {
+    margin-top: 14px;
+    background: #ffffff;
+    border: 1px solid #dbe6df;
+    border-radius: 16px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 6px 18px rgba(22, 58, 43, 0.04);
+}
+
+.pc-checkout-trust-photos {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.pc-checkout-trust-photos img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(22, 58, 43, 0.12);
+}
+
+.pc-checkout-trust-photos img + img {
+    margin-left: -14px;
+}
+
+.pc-checkout-trust-copy strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #163729;
+    margin-bottom: 4px;
+}
+
+.pc-checkout-trust-copy ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pc-checkout-trust-copy li {
+    font-size: 12.5px;
+    color: #4f665b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pc-checkout-trust-copy i {
+    color: #2e6c54;
+}
+
+/* Chia tỷ lệ 2 cột chuẩn xác trên máy tính (tránh tràn lề phải của offset-xl-1) */
 @media (min-width: 992px) {
     .pc-cart #shop_cart .o_cart_product_image {
-        flex: 0 0 clamp(6rem, 8vw, 9rem);
+        flex: 0 0 clamp(5.5rem, 7.5vw, 7.5rem);
     }
     .pc-cart #shop_cart .o_cart_product_image img {
         width: 100%;
         height: auto;
         object-fit: contain;
     }
-    .pc-checkout .oe_cart.col-lg-7 { width: 65%; }
-    .pc-checkout .oe_cart.col-lg-7 + .col-lg-5 { width: 35%; margin-left: 0; }
-    .pc-cart .oe_cart.col-lg-7 { width: 72%; }
-    .pc-cart .o_wsale_shorter_cart_summary { width: 28%; margin-left: 0; }
-    .pc-checkout .o_total_card > .card-body { display: flex; flex-direction: column; }
-    .pc-checkout .o_total_card .o_cta_navigation_container { order: -1; padding-bottom: 1rem; }
-}
-@media (max-width: 575px) {
-    .pc-checkout-bar { padding: .9rem; gap: .65rem; }
-    .pc-checkout-bar .pc-brand { font-size: 1.1rem; }
+    #wrap:is(.pc-checkout, .pc-cart) .oe_cart.col-lg-7 {
+        flex: 0 0 64% !important;
+        width: 64% !important;
+        max-width: 64% !important;
+    }
+    #wrap:is(.pc-checkout, .pc-cart) .oe_cart.col-lg-7 + div,
+    #wrap:is(.pc-checkout, .pc-cart) .o_wsale_shorter_cart_summary {
+        flex: 0 0 36% !important;
+        width: 36% !important;
+        max-width: 36% !important;
+        margin-left: 0 !important;
+    }
+    .pc-checkout .o_total_card > .card-body {
+        display: flex;
+        flex-direction: column;
+    }
+    .pc-checkout .o_total_card .o_cta_navigation_container {
+        order: -1;
+        padding-bottom: 1rem;
+    }
 }

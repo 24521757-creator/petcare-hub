@@ -46,6 +46,25 @@ class PetcareWebsite(http.Controller):
     @http.route('/petcare/booking', type='http', auth='user', website=True)
     def booking(self, **kw):
         partner = request.env.user.partner_id
+        if 'petcare.pet' in request.env:
+            real_pets = request.env['petcare.pet'].sudo().search([
+                ('customer_id', '=', partner.id),
+                ('active', '=', True),
+            ])
+            DemoPet = request.env['petcare.demo.pet'].sudo()
+            existing_names = set(DemoPet.search([('owner_id', '=', partner.id)]).mapped('name'))
+            for rp in real_pets:
+                if rp.name and rp.name not in existing_names:
+                    DemoPet.create({
+                        'name': rp.name[:100],
+                        'owner_id': partner.id,
+                        'species': rp.species if rp.species in ('dog', 'cat') else 'dog',
+                        'breed': (rp.breed or '')[:100],
+                        'birth_date': rp.birth_date or False,
+                        'weight': max(0.0, min(200.0, float(rp.weight_kg or 0.0))),
+                        'notes': (rp.note or '')[:2000],
+                    })
+                    existing_names.add(rp.name)
         try:
             selected_service_id = int(kw.get('service_id') or 0)
         except (ValueError, TypeError):

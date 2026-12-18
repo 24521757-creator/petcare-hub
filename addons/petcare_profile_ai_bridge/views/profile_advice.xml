@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="profile_grooming_link" inherit_id="petcare_pet_profile.portal_pet_list">
+        <xpath expr="//a[@href='/my/pets/new']" position="after">
+            <a href="/grooming/book" class="btn petcare-btn">Đặt lịch chăm sóc</a>
+        </xpath>
+    </template>
+    <template id="grooming_navigation" inherit_id="petcare_grooming.grooming_booking_form">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <t t-call="petcare_foundation.nav"/>
+        </xpath>
+        <xpath expr="//button[@type='submit']" position="attributes">
+            <attribute name="class">btn petcare-btn</attribute>
+        </xpath>
+    </template>
+    <template id="grooming_success_navigation" inherit_id="petcare_grooming.grooming_booking_success">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <t t-call="petcare_foundation.nav"/>
+        </xpath>
+    </template>
+    <record id="profile_form_ai" model="ir.ui.view">
+        <field name="name">petcare.pet.profile.ai.form</field>
+        <field name="model">petcare.pet</field>
+        <field name="inherit_id" ref="petcare_pet_profile.view_pet_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Trợ lý gợi ý">
+                    <button name="action_pc_profile_advice" type="object"
+                            string="Lấy gợi ý sản phẩm" class="btn-primary"
+                            groups="base.group_system,petcare_ai_assistant.group_uc10_staff"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="profile_advice_form" model="ir.ui.view">
+        <field name="name">petcare.profile.ai.advice.form</field>
+        <field name="model">petcare.profile.ai.advice</field>
+        <field name="arch" type="xml">
+            <form string="Trợ lý gợi ý">
+                <div class="alert alert-info" role="status">Gợi ý dựa trên thông tin đã duyệt và tồn khả dụng tại thời điểm kiểm tra; chưa giữ hàng hoặc kiểm tra lịch dịch vụ.</div>
+                <group>
+                    <field name="company_id" invisible="1"/><field name="pet_id"/>
+                    <field name="warehouse_id"/><field name="status"/><field name="detail"/>
+                </group>
+                <field name="product_ids"><list create="0" edit="0" delete="0">
+                    <field name="name"/><field name="list_price"/><field name="pc_ai_species"/>
+                    <field name="pc_ai_coat"/><field name="pc_ai_source_url" widget="url"/>
+                    <field name="pc_ai_checked_on"/>
+                </list></field>
+                <field name="advice" nolabel="1"/>
+                <footer><button string="Đóng" special="cancel" class="btn-primary"/></footer>
+            </form>
+        </field>
+    </record>
+</odoo>

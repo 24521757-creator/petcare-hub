@@ -1,0 +1,8 @@
+{
+    'name': 'PetCare Hub - Hồ sơ chuẩn và trợ lý gợi ý',
+    'version': '19.0.1.0.0',
+    'license': 'LGPL-3',
+    'depends': ['petcare_pet_profile', 'petcare_grooming', 'petcare_ai_assistant'],
+    'data': ['security/ir.model.access.csv', 'views/profile_advice.xml'],
+    'installable': True,
+}
