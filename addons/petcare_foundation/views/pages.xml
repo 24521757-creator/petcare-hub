@@ -448,27 +448,24 @@
   </template>
   <template id="booking" name="Đặt lịch chăm sóc">
     <t t-call="website.layout">
-      <div id="wrap" class="petcare-page pc-surface-page">
+      <div id="wrap" class="petcare-page pc-editorial-canvas">
         <t t-call="petcare_foundation.nav"/>
         <div class="petcare-content pc-booking-page">
-          <section class="pc-book-hero">
-            <div class="pc-book-hero-copy">
-              <span class="pc-pill-kicker"><i class="fa fa-scissors" aria-hidden="true"/> PetCare Hub Salon · Đặt lịch trực tuyến</span>
-              <h1>Đặt lịch chăm sóc thú cưng</h1>
-              <p>Chọn hồ sơ thú cưng, gói tắm hoặc cắt tỉa lông và khung giờ thuận tiện. Đội ngũ groomer PetCare Hub sẽ kiểm tra và xác nhận lịch hẹn cho bé.</p>
-              <div class="pc-book-perks">
-                <span><i class="fa fa-check-circle" aria-hidden="true"/> Sữa tắm hữu cơ dịu nhẹ</span>
-                <span><i class="fa fa-check-circle" aria-hidden="true"/> Kèm vệ sinh tai &amp; cắt dũa móng</span>
-                <span><i class="fa fa-clock-o" aria-hidden="true"/> Giữ chỗ tự động 15 phút</span>
+          <!-- Banner Salon 3 cột ảnh tràn sát viền 100%, tâm điểm xanh rừng đậm kiểu boutique -->
+          <section class="pc-triptych-banner pc-triptych-forest">
+            <div class="pc-triptych-photo">
+              <img src="/petcare_foundation/static/src/img/pet-head-boop.jpg?v=3" alt="Mèo và cún thân thiết trên thảm cỏ xanh"/>
+            </div>
+            <div class="pc-triptych-center">
+              <div class="pc-triptych-frame">
+                <span class="pc-editorial-overline"><span>PETCARE HUB SALON</span></span>
+                <h1>Đặt lịch chăm sóc thú cưng</h1>
+                <p>Chọn hồ sơ của bé, gói tắm hoặc cắt tỉa lông và khung giờ thuận tiện để đội ngũ Salon chuẩn bị đón bé chu đáo nhất.</p>
+                <a href="/petcare/services" class="pc-triptych-link">Xem bảng giá theo hạng cân →</a>
               </div>
             </div>
-            <div class="pc-book-hero-gallery">
-              <figure class="pc-book-photo-main">
-                <img src="/petcare_foundation/static/src/img/pet-head-boop.jpg?v=2" alt="Mèo và cún thân thiết trên thảm cỏ xanh"/>
-              </figure>
-              <figure class="pc-book-photo-sub">
-                <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=2" alt="Chó và mèo nằm cạnh nhau ấm áp bên khung cửa"/>
-              </figure>
+            <div class="pc-triptych-photo">
+              <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=3" alt="Chó và mèo nằm cạnh nhau ấm áp bên khung cửa"/>
             </div>
           </section>
 
@@ -478,26 +475,25 @@
           </div>
 
           <div class="pc-booking-layout">
-            <div class="pc-booking-panel">
-              <div class="pc-panel-head">
+            <div class="pc-appointment-sheet">
+              <div class="pc-sheet-header">
                 <div>
+                  <span class="pc-editorial-rule">PHIẾU HẸN TRỰC TUYẾN</span>
                   <h2>Thông tin lịch hẹn</h2>
-                  <p>Điền thông tin dịch vụ và khung giờ bạn muốn đặt cho bé.</p>
                 </div>
-                <a href="/my/pets" class="pc-text-link">Quản lý hồ sơ bé →</a>
+                <a href="/my/pets" class="pc-text-link">Sổ hồ sơ bé →</a>
               </div>
 
-              <div t-if="not pets" class="pc-booking-empty-pet">
-                <div class="pc-empty-pet-avatars">
-                  <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Cún Corgi đáng yêu"/>
-                  <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" alt="Mèo con tươi cười"/>
+              <div t-if="not pets" class="pc-no-pet-bleed">
+                <div class="pc-no-pet-photo">
+                  <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" alt="Cún Corgi đáng yêu"/>
                 </div>
-                <div class="pc-empty-pet-body">
+                <div class="pc-no-pet-copy">
                   <strong>Bạn chưa có hồ sơ thú cưng nào</strong>
-                  <p>Hãy tạo hồ sơ cho bé chó hoặc bé mèo (tên, cân nặng, loại lông) trước để groomer chuẩn bị đúng sữa tắm và thời lượng chăm sóc phù hợp nhất.</p>
+                  <p>Tạo hồ sơ tên, cân nặng và chất lông của bé trước để Salon sắp xếp đúng dòng sữa tắm và thời lượng chăm sóc.</p>
                   <div class="pc-empty-pet-actions">
-                    <a class="petcare-btn" href="/my/pets/new">+ Tạo hồ sơ thú cưng ngay</a>
-                    <a class="pc-btn-outline" href="/petcare/services">Xem bảng giá dịch vụ</a>
+                    <a class="petcare-btn" href="/my/pets/new">+ Tạo hồ sơ thú cưng</a>
+                    <a class="pc-btn-outline" href="/petcare/services">Xem dịch vụ</a>
                   </div>
                 </div>
               </div>
@@ -505,13 +501,13 @@
               <form t-if="pets and services and slots" action="/petcare/booking/add" method="post" class="pc-clean-form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <div class="pc-field">
-                  <label for="pc_book_pet">Chọn thú cưng của bạn</label>
+                  <label for="pc_book_pet">Thú cưng đặt lịch</label>
                   <select id="pc_book_pet" name="pet_id" class="form-select">
                     <option t-foreach="pets" t-as="p" t-att-value="p.id" t-esc="'%s (%s%s)' % (p.name, 'Chó' if p.species == 'dog' else 'Mèo', (' · %g kg' % p.weight) if p.weight else '')"/>
                   </select>
                 </div>
                 <div class="pc-field">
-                  <label for="pc_book_service">Gói dịch vụ chăm sóc</label>
+                  <label for="pc_book_service">Gói chăm sóc tại Salon</label>
                   <select id="pc_book_service" name="service_id" class="form-select">
                     <option t-foreach="services" t-as="s" t-att-value="s.id" t-att-selected="s.id == selected_service_id" t-esc="s.name"/>
                   </select>
@@ -523,8 +519,8 @@
                   </select>
                 </div>
                 <div class="pc-form-actions">
-                  <button class="petcare-btn" type="submit"><i class="fa fa-calendar-check-o me-2" aria-hidden="true"/>Gửi yêu cầu đặt lịch</button>
-                  <a href="/petcare/services" class="pc-btn-outline">Xem chi tiết gói spa</a>
+                  <button class="petcare-btn" type="submit">Xác nhận gửi lịch hẹn</button>
+                  <a href="/petcare/services" class="pc-btn-outline">Xem chi tiết dịch vụ</a>
                 </div>
               </form>
               <div t-if="pets and (not services or not slots)" class="pc-inline-alert mt-3">
@@ -534,43 +530,45 @@
             </div>
 
             <div class="pc-booking-side">
-              <div class="pc-booking-panel">
-                <div class="pc-panel-head">
+              <div class="pc-appointment-board">
+                <div class="pc-sheet-header">
                   <div>
+                    <span class="pc-editorial-rule">THEO DÕI TRẠNG THÁI</span>
                     <h2>Lịch hẹn đã gửi</h2>
-                    <p>Theo dõi trạng thái xác nhận từ nhân viên Salon.</p>
                   </div>
                 </div>
                 <div t-if="bookings" class="pc-booking-list">
                   <div t-foreach="bookings" t-as="b" class="pc-booking-item">
                     <div>
                       <strong t-esc="b.pet_id.name"/> · <span t-esc="b.service_id.name"/>
-                      <div class="pc-booking-slot"><i class="fa fa-clock-o me-1" aria-hidden="true"/><t t-esc="b.slot_id.name"/></div>
+                      <div class="pc-booking-slot"><t t-esc="b.slot_id.name"/></div>
                     </div>
                     <span t-attf-class="pc-state-pill pc-state-#{b.state}" t-esc="dict(b._fields['state'].selection).get(b.state)"/>
                   </div>
                 </div>
-                <div t-if="not bookings" class="pc-booking-empty-history">
-                  <i class="fa fa-calendar-o" aria-hidden="true"/>
-                  <div>
-                    <strong>Chưa có lịch hẹn nào đang chờ</strong>
-                    <span>Các yêu cầu đặt lịch của bạn sẽ hiển thị trạng thái trực tiếp tại đây.</span>
-                  </div>
-                </div>
+                <p t-if="not bookings" class="pc-quiet-empty">Hiện bạn chưa có lịch hẹn nào đang chờ xác nhận. Khi gửi phiếu hẹn, mã giờ và trạng thái xác nhận của Salon sẽ hiển thị tại đây.</p>
               </div>
 
-              <div class="pc-care-note-card">
-                <img src="/petcare_foundation/static/src/img/pet-hug-sleep.jpg?v=2" alt="Chó và mèo ôm nhau ngủ ngon lành"/>
-                <div class="pc-care-note-body">
-                  <span class="pc-mini-tag">Chăm sóc tận tâm</span>
-                  <h3>Quy trình 3 bước nhẹ nhàng cho bé</h3>
-                  <ol class="pc-care-steps">
-                    <li><span>1</span> Kiểm tra da, lông và làm quen để bé không căng thẳng.</li>
-                    <li><span>2</span> Tắm dưỡng hoặc cắt tỉa bằng dụng cụ khử khuẩn riêng.</li>
-                    <li><span>3</span> Sấy bông ấm áp, vệ sinh tai móng và bàn giao cho chủ.</li>
-                  </ol>
-                  <a href="/petcare/services" class="pc-text-link">← Quay lại xem bảng giá dịch vụ</a>
-                </div>
+              <!-- 2 thẻ ảnh lớn tràn sát viền giới thiệu gói Salon (không lồng ảnh nhỏ, không đánh số 1-2-3 kiểu AI) -->
+              <div class="pc-salon-duo-showcase">
+                <a href="/petcare/services#tam-co-ban" class="pc-duo-tile">
+                  <div class="pc-duo-bleed">
+                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" alt="Chăm sóc tắm cơ bản cho chó mèo"/>
+                  </div>
+                  <div class="pc-duo-caption">
+                    <strong>Tắm &amp; Vệ sinh cơ bản</strong>
+                    <span>Từ 180.000 ₫ · Sữa tắm dịu nhẹ</span>
+                  </div>
+                </a>
+                <a href="/petcare/services#cat-tia-long" class="pc-duo-tile">
+                  <div class="pc-duo-bleed">
+                    <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=3" alt="Cắt tỉa tạo kiểu gọn gàng cho chó mèo"/>
+                  </div>
+                  <div class="pc-duo-caption">
+                    <strong>Cắt tỉa &amp; Tạo kiểu</strong>
+                    <span>Từ 280.000 ₫ · Gỡ rối &amp; tạo form</span>
+                  </div>
+                </a>
               </div>
             </div>
           </div>

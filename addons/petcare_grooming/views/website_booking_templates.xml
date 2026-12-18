@@ -2,26 +2,22 @@
 <odoo>
     <template id="grooming_booking_form" name="Đặt lịch grooming">
         <t t-call="website.layout">
-            <div id="wrap" class="petcare-page pc-surface-page">
+            <div id="wrap" class="petcare-page pc-editorial-canvas">
                 <div class="petcare-content pc-booking-page">
-                    <section class="pc-book-hero">
-                        <div class="pc-book-hero-copy">
-                            <span class="pc-pill-kicker"><i class="fa fa-scissors" aria-hidden="true"/> PetCare Hub Salon · Đặt lịch trực tuyến</span>
-                            <h1>Đặt lịch chăm sóc thú cưng</h1>
-                            <p>Chọn hồ sơ của bé và khung giờ spa còn trống bên dưới. Nhân viên PetCare Hub sẽ xác nhận lịch hẹn trong vòng 15 phút.</p>
-                            <div class="pc-book-perks">
-                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Tính giá chuẩn theo hạng cân</span>
-                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Sữa tắm dịu nhẹ an toàn</span>
-                                <span><i class="fa fa-clock-o" aria-hidden="true"/> Xác nhận nhanh trong 15 phút</span>
+                    <section class="pc-triptych-banner pc-triptych-forest">
+                        <div class="pc-triptych-photo">
+                            <img src="/petcare_foundation/static/src/img/pet-head-boop.jpg?v=3" alt="Mèo và cún thân thiết trên thảm cỏ"/>
+                        </div>
+                        <div class="pc-triptych-center">
+                            <div class="pc-triptych-frame">
+                                <span class="pc-editorial-overline"><span>PETCARE HUB SALON</span></span>
+                                <h1>Đặt lịch chăm sóc thú cưng</h1>
+                                <p>Chọn hồ sơ của bé và khung giờ spa còn trống. Nhân viên Salon sẽ kiểm tra và xác nhận lịch hẹn trong vòng 15 phút.</p>
+                                <a href="/petcare/services" class="pc-triptych-link">Xem bảng giá theo hạng cân →</a>
                             </div>
                         </div>
-                        <div class="pc-book-hero-gallery">
-                            <figure class="pc-book-photo-main">
-                                <img src="/petcare_foundation/static/src/img/pet-head-boop.jpg?v=2" alt="Mèo và cún thân thiết trên thảm cỏ"/>
-                            </figure>
-                            <figure class="pc-book-photo-sub">
-                                <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=2" alt="Chó và mèo nằm cạnh nhau ấm áp"/>
-                            </figure>
+                        <div class="pc-triptych-photo">
+                            <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=3" alt="Chó và mèo nằm cạnh nhau ấm áp"/>
                         </div>
                     </section>
 
@@ -31,33 +27,32 @@
                     </div>
 
                     <div class="pc-booking-layout">
-                        <div class="pc-booking-panel">
-                            <div class="pc-panel-head">
+                        <div class="pc-appointment-sheet">
+                            <div class="pc-sheet-header">
                                 <div>
+                                    <span class="pc-editorial-rule">PHIẾU HẸN TRỰC TUYẾN</span>
                                     <h2>Thông tin lịch hẹn</h2>
-                                    <p>Chọn bé thú cưng và khung giờ chăm sóc phù hợp nhất.</p>
                                 </div>
-                                <a href="/my/pets" class="pc-text-link">Hồ sơ của tôi →</a>
+                                <a href="/my/pets" class="pc-text-link">Sổ hồ sơ bé →</a>
                             </div>
 
-                            <div t-if="not pets" class="pc-booking-empty-pet">
-                                <div class="pc-empty-pet-avatars">
-                                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi"/>
-                                    <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" alt="Bé mèo tươi cười"/>
+                            <div t-if="not pets" class="pc-no-pet-bleed">
+                                <div class="pc-no-pet-photo">
+                                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" alt="Bé cún Corgi"/>
                                 </div>
-                                <div class="pc-empty-pet-body">
+                                <div class="pc-no-pet-copy">
                                     <strong>Bạn chưa có hồ sơ thú cưng nào</strong>
                                     <p>Hãy thêm hồ sơ thú cưng trước để hệ thống xác định đúng hạng cân và chuẩn bị dịch vụ phù hợp cho bé.</p>
                                     <div class="pc-empty-pet-actions">
                                         <a href="/my/pets/new" class="petcare-btn">+ Thêm thú cưng ngay</a>
-                                        <a href="/petcare/services" class="pc-btn-outline">Xem bảng dịch vụ</a>
+                                        <a href="/petcare/services" class="pc-btn-outline">Xem dịch vụ</a>
                                     </div>
                                 </div>
                             </div>
 
                             <div t-if="pets and not slots" class="pc-inline-alert mt-2">
                                 <i class="fa fa-calendar-times-o" aria-hidden="true"/>
-                                <span>Hiện chưa có khung giờ còn chỗ. Bạn có thể xem chi tiết gói dịch vụ hoặc đặt tại <a href="/petcare/booking" class="pc-text-link">trang lịch hẹn Salon</a>.</span>
+                                <span>Hiện chưa có khung giờ grooming trực tiếp. Bạn có thể gửi phiếu hẹn nhanh tại <a href="/petcare/booking" class="pc-text-link">quầy đặt lịch Salon</a>.</span>
                             </div>
 
                             <form t-if="pets and slots"
@@ -88,7 +83,7 @@
                                                    required="required"/>
                                             <div class="pc-slot-radio-info">
                                                 <strong t-out="slot.service_id.name"/>
-                                                <span><i class="fa fa-clock-o me-1" aria-hidden="true"/><span t-field="slot.start_datetime"/></span>
+                                                <span><span t-field="slot.start_datetime"/></span>
                                             </div>
                                             <span class="pc-slot-cap">Còn <t t-out="slot.remaining_capacity"/> chỗ</span>
                                         </label>
@@ -112,18 +107,25 @@
                         </div>
 
                         <div class="pc-booking-side">
-                            <div class="pc-care-note-card">
-                                <img src="/petcare_foundation/static/src/img/pet-hug-sleep.jpg?v=2" alt="Chó và mèo ôm nhau ngủ ngon lành"/>
-                                <div class="pc-care-note-body">
-                                    <span class="pc-mini-tag">Trải nghiệm spa dịu nhẹ</span>
-                                    <h3>Quy trình chăm sóc 3 bước tại PetCare Hub</h3>
-                                    <ol class="pc-care-steps">
-                                        <li><span>1</span> Kiểm tra tình trạng da, lông và làm quen nhẹ nhàng cùng bé.</li>
-                                        <li><span>2</span> Tắm sạch hữu cơ hoặc cắt tỉa gọn gàng bằng bộ dụng cụ khử khuẩn.</li>
-                                        <li><span>3</span> Sấy khô ấm áp, vệ sinh tai móng miễn phí và trao bé tận tay bạn.</li>
-                                    </ol>
-                                    <a href="/petcare/services" class="pc-text-link">← Xem bảng giá tham khảo theo cân nặng</a>
-                                </div>
+                            <div class="pc-salon-duo-showcase">
+                                <a href="/petcare/services#tam-co-ban" class="pc-duo-tile">
+                                    <div class="pc-duo-bleed">
+                                        <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" alt="Tắm và vệ sinh cơ bản"/>
+                                    </div>
+                                    <div class="pc-duo-caption">
+                                        <strong>Tắm &amp; Vệ sinh cơ bản</strong>
+                                        <span>Từ 180.000 ₫ · Sữa tắm dịu nhẹ</span>
+                                    </div>
+                                </a>
+                                <a href="/petcare/services#cat-tia-long" class="pc-duo-tile">
+                                    <div class="pc-duo-bleed">
+                                        <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=3" alt="Cắt tỉa và tạo kiểu"/>
+                                    </div>
+                                    <div class="pc-duo-caption">
+                                        <strong>Cắt tỉa &amp; Tạo kiểu</strong>
+                                        <span>Từ 280.000 ₫ · Gỡ rối &amp; tạo form</span>
+                                    </div>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -133,19 +135,18 @@
     </template>
     <template id="grooming_booking_success" name="Đã gửi yêu cầu đặt lịch">
         <t t-call="website.layout">
-            <div id="wrap" class="petcare-page pc-surface-page">
+            <div id="wrap" class="petcare-page pc-editorial-canvas">
                 <div class="petcare-content pc-booking-page">
                     <section class="pc-booking-success-card">
-                        <div class="pc-success-icon"><i class="fa fa-check" aria-hidden="true"/></div>
-                        <span class="pc-mini-tag">Đặt lịch thành công</span>
-                        <h1>Đã gửi yêu cầu đặt lịch</h1>
-                        <p class="pc-success-lead">Cảm ơn bạn! Nhân viên PetCare Hub đã nhận được yêu cầu và sẽ xác nhận lịch hẹn cho bé sớm nhất.</p>
+                        <span class="pc-editorial-rule">ĐÃ GỬI PHIẾU HẸN</span>
+                        <h1>Yêu cầu đặt lịch đã được ghi nhận</h1>
+                        <p class="pc-success-lead">Nhân viên PetCare Hub Salon sẽ kiểm tra và xác nhận khung giờ cho bé sớm nhất.</p>
                         <div class="pc-success-summary">
                             <div><span>Mã lịch hẹn</span><strong t-out="booking.name"/></div>
                             <div><span>Thú cưng</span><strong t-out="booking.pet_id.name"/></div>
                             <div><span>Trạng thái</span><strong class="pc-text-green">Chờ nhân viên xác nhận</strong></div>
                         </div>
-                        <p class="pc-success-note"><i class="fa fa-clock-o me-1" aria-hidden="true"/>Lịch giữ chỗ sẽ tự động hủy nếu chưa được xác nhận trong vòng 15 phút.</p>
+                        <p class="pc-success-note">Lịch giữ chỗ sẽ tự động hủy nếu chưa được xác nhận trong vòng 15 phút.</p>
                         <div class="pc-form-actions justify-content-center">
                             <a href="/grooming/book" class="petcare-btn">Đặt lịch khác</a>
                             <a href="/my/pets" class="pc-btn-outline">Về hồ sơ thú cưng</a>

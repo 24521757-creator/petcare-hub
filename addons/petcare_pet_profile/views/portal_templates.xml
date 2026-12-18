@@ -2,120 +2,112 @@
 <odoo>
     <template id="portal_pet_list" name="My Pets">
         <t t-call="website.layout">
-            <div id="wrap" class="petcare-page pc-surface-page">
+            <div id="wrap" class="petcare-page pc-editorial-canvas">
                 <t t-call="petcare_foundation.nav"/>
                 <div class="petcare-content pc-pet-portal">
-                    <section class="pc-pet-hero">
-                        <div class="pc-pet-hero-copy">
-                            <span class="pc-pill-kicker"><i class="fa fa-paw" aria-hidden="true"/> Sổ tay thú cưng PetCare Hub</span>
-                            <h1>Hồ sơ thú cưng của tôi</h1>
-                            <p>Lưu thông tin giống loài, cân nặng và đặc điểm bộ lông để mỗi lần mua sắm hay đặt lịch spa cho bé đều nhanh chóng, chuẩn xác.</p>
-                            <div class="pc-pet-header-actions">
-                                <a href="/my/pets/new" class="btn petcare-btn">
-                                    + Thêm thú cưng
-                                </a>
+                    <!-- Banner 3 cột ảnh tràn sát viền 100%, không lồng khung nhỏ -->
+                    <section class="pc-triptych-banner pc-triptych-ivory">
+                        <div class="pc-triptych-photo">
+                            <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=3" alt="Cún trắng và mèo cam ngồi bên nhau trên thảm cỏ xanh"/>
+                        </div>
+                        <div class="pc-triptych-center">
+                            <div class="pc-triptych-frame">
+                                <span class="pc-editorial-overline"><span>SỔ HỒ SƠ PETCARE HUB</span></span>
+                                <h1>Hồ sơ thú cưng của tôi</h1>
+                                <p>Lưu giống loài, cân nặng và đặc điểm bộ lông để mỗi lần mua sắm hay đặt lịch spa cho bé đều chuẩn xác.</p>
+                                <div class="pc-pet-header-actions">
+                                    <a href="/my/pets/new" class="btn petcare-btn">
+                                        + Thêm thú cưng
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        <div class="pc-pet-hero-photos">
-                            <figure class="pc-pet-hero-main">
-                                <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=2" alt="Cún trắng và mèo cam ngồi bên nhau trên thảm cỏ"/>
-                            </figure>
-                            <figure class="pc-pet-hero-sub">
-                                <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=2" alt="Mèo và chó quấn quýt bên khung cửa"/>
-                            </figure>
+                        <div class="pc-triptych-photo">
+                            <img src="/petcare_foundation/static/src/img/pet-window-cuddle.jpg?v=3" alt="Mèo và chó nằm cạnh nhau bên khung cửa"/>
                         </div>
                     </section>
 
-                    <section t-if="not pets" class="pc-pet-empty-card">
-                        <div class="pc-pet-empty-gallery">
-                            <figure class="pc-empty-thumb">
-                                <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi chơi bóng hồng"/>
-                                <figcaption>Hồ sơ cho bé cún</figcaption>
-                            </figure>
-                            <figure class="pc-empty-thumb">
-                                <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" alt="Bé mèo đeo khăn xanh tươi cười"/>
-                                <figcaption>Hồ sơ cho bé mèo</figcaption>
-                            </figure>
-                        </div>
-                        <div class="pc-pet-empty-copy">
-                            <span class="pc-mini-tag">Bắt đầu cùng bé yêu</span>
-                            <h2>Bạn chưa có hồ sơ thú cưng nào</h2>
-                            <p>Tạo hồ sơ chỉ mất chưa đầy một phút. PetCare Hub sẽ dựa vào cân nặng và loại lông của bé để gợi ý gói tắm, cắt tỉa lông và khẩu phần dinh dưỡng phù hợp nhất.</p>
-                            <div class="pc-empty-chips">
-                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Ghi nhớ hạng cân spa</span>
-                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Chọn sữa tắm đúng chất lông</span>
-                                <span><i class="fa fa-check-circle" aria-hidden="true"/> Đặt lịch chăm sóc nhanh</span>
+                    <!-- Trạng thái chưa có thú cưng: khung đôi ảnh tràn sát viền -->
+                    <section t-if="not pets" class="pc-empty-split">
+                        <div class="pc-empty-split-media">
+                            <div class="pc-empty-bleed">
+                                <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" alt="Bé cún Corgi chơi bóng hồng"/>
                             </div>
+                            <div class="pc-empty-bleed">
+                                <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=3" alt="Bé mèo đeo khăn xanh tươi cười"/>
+                            </div>
+                        </div>
+                        <div class="pc-empty-split-body">
+                            <span class="pc-editorial-rule">BẮT ĐẦU CÙNG BÉ YÊU</span>
+                            <h2>Chưa có hồ sơ thú cưng nào được lưu</h2>
+                            <p>Tạo hồ sơ riêng cho từng bé chó hoặc mèo trong gia đình bạn. PetCare Hub dựa trên hạng cân và chất lông để chuẩn bị đúng dòng sữa tắm và thời lượng chăm sóc tại Salon.</p>
                             <div class="pc-empty-cta-row">
                                 <a href="/my/pets/new?src=empty" class="btn petcare-btn">+ Tạo hồ sơ đầu tiên cho bé</a>
-                                <a href="/petcare/services" class="pc-btn-outline">Xem dịch vụ chăm sóc</a>
+                                <a href="/petcare/services" class="pc-btn-outline">Xem bảng giá Salon</a>
                             </div>
                         </div>
                     </section>
 
-                    <div t-if="pets" class="pc-pet-grid">
+                    <!-- Danh sách thẻ thú cưng kiểu Pet Passport có ảnh bìa tràn viền -->
+                    <div t-if="pets" class="pc-passport-grid">
                         <t t-foreach="pets" t-as="pet">
-                            <article t-attf-class="pc-pet-card #{'' if pet.active else 'is-archived'}">
-                                <div class="pc-pet-card-top">
-                                    <div class="pc-pet-avatar">
-                                        <img t-if="pet.image_1920" t-att-src="image_data_uri(pet.image_1920)" t-att-alt="pet.name"/>
-                                        <img t-elif="pet.species == 'cat'" src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" t-att-alt="pet.name"/>
-                                        <img t-else="" src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" t-att-alt="pet.name"/>
-                                    </div>
-                                    <div class="pc-pet-title-wrap">
-                                        <div class="pc-pet-title-row">
+                            <article t-attf-class="pc-passport-card #{'' if pet.active else 'is-archived'}">
+                                <div class="pc-passport-cover">
+                                    <img t-if="pet.image_1920" t-att-src="image_data_uri(pet.image_1920)" t-att-alt="pet.name"/>
+                                    <img t-elif="pet.species == 'cat'" src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=3" t-att-alt="pet.name"/>
+                                    <img t-else="" src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=3" t-att-alt="pet.name"/>
+                                    <span t-if="pet.active" class="pc-passport-stamp is-active">Đang hoạt động</span>
+                                    <span t-else="" class="pc-passport-stamp is-muted">Đã lưu trữ</span>
+                                </div>
+
+                                <div class="pc-passport-body">
+                                    <div class="pc-passport-heading">
+                                        <div>
+                                            <span class="pc-passport-label">HỒ SƠ BÉ YÊU</span>
                                             <h3 t-out="pet.name"/>
-                                            <span t-if="pet.active" class="pc-pet-status is-active">Đang hoạt động</span>
-                                            <span t-else="" class="pc-pet-status is-muted">Đã lưu trữ</span>
                                         </div>
-                                        <span class="pc-pet-sub">
-                                            <span t-field="pet.species"/> · <t t-out="pet.breed or 'Chưa cập nhật giống'"/>
-                                        </span>
+                                        <span class="pc-passport-weight"><t t-out="pet.weight_kg"/> kg</span>
                                     </div>
-                                </div>
 
-                                <div class="pc-pet-specs">
-                                    <div class="pc-pet-spec">
-                                        <small>Loài</small>
-                                        <strong t-field="pet.species"/>
+                                    <div class="pc-passport-meta">
+                                        <div>
+                                            <small>Loài</small>
+                                            <strong t-field="pet.species"/>
+                                        </div>
+                                        <div>
+                                            <small>Giống</small>
+                                            <strong t-out="pet.breed or 'Chưa rõ'"/>
+                                        </div>
+                                        <div>
+                                            <small>Loại lông</small>
+                                            <strong>
+                                                <span t-if="pet.coat_type" t-field="pet.coat_type"/>
+                                                <span t-else="">Chưa rõ</span>
+                                            </strong>
+                                        </div>
                                     </div>
-                                    <div class="pc-pet-spec">
-                                        <small>Cân nặng</small>
-                                        <strong><t t-out="pet.weight_kg"/> kg</strong>
-                                    </div>
-                                    <div class="pc-pet-spec">
-                                        <small>Loại lông</small>
-                                        <strong>
-                                            <span t-if="pet.coat_type" t-field="pet.coat_type"/>
-                                            <span t-else="">Chưa rõ</span>
-                                        </strong>
-                                    </div>
-                                    <div class="pc-pet-spec">
-                                        <small>Giống</small>
-                                        <strong t-out="pet.breed or '-'"/>
-                                    </div>
-                                </div>
 
-                                <p t-if="pet.note" class="pc-pet-note" t-out="pet.note"/>
+                                    <p t-if="pet.note" class="pc-passport-note" t-out="pet.note"/>
 
-                                <div class="pc-pet-card-actions">
-                                    <a t-att-href="'/my/pets/%s/edit' % pet.id"
-                                       class="pc-btn-outline">
-                                        <i class="fa fa-pencil me-1" aria-hidden="true"/>Chỉnh sửa
-                                    </a>
-                                    <a t-if="pet.active" href="/petcare/booking" class="pc-btn-soft">
-                                        <i class="fa fa-calendar-check-o me-1" aria-hidden="true"/>Đặt lịch
-                                    </a>
-                                    <form t-if="pet.active"
-                                          t-att-action="'/my/pets/%s/archive' % pet.id"
-                                          method="post"
-                                          class="ms-auto">
-                                        <input type="hidden" name="csrf_token"
-                                               t-att-value="request.csrf_token()"/>
-                                        <button type="submit" class="pc-btn-archive">
-                                            Lưu trữ
-                                        </button>
-                                    </form>
+                                    <div class="pc-passport-actions">
+                                        <a t-att-href="'/my/pets/%s/edit' % pet.id"
+                                           class="pc-btn-outline">
+                                            Chỉnh sửa
+                                        </a>
+                                        <a t-if="pet.active" href="/petcare/booking" class="btn petcare-btn pc-btn-compact">
+                                            Đặt lịch spa →
+                                        </a>
+                                        <form t-if="pet.active"
+                                              t-att-action="'/my/pets/%s/archive' % pet.id"
+                                              method="post"
+                                              class="ms-auto">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="pc-btn-archive">
+                                                Lưu trữ
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </article>
                         </t>
@@ -127,47 +119,30 @@
 
     <template id="portal_pet_form" name="Pet Profile Form">
         <t t-call="website.layout">
-            <div id="wrap" class="petcare-page pc-surface-page">
+            <div id="wrap" class="petcare-page pc-editorial-canvas">
                 <t t-call="petcare_foundation.nav"/>
                 <div class="petcare-content pc-pet-form-page">
                     <div class="pc-back-bar">
-                        <a href="/my/pets" class="pc-text-link"><i class="fa fa-angle-left me-1" aria-hidden="true"/>Quay lại danh sách thú cưng</a>
+                        <a href="/my/pets" class="pc-text-link"><i class="fa fa-angle-left me-1" aria-hidden="true"/>Quay lại hồ sơ thú cưng</a>
                     </div>
 
-                    <div class="pc-pet-form-shell">
-                        <aside class="pc-pet-form-aside">
-                            <figure class="pc-aside-main-photo">
-                                <img src="/petcare_foundation/static/src/img/pet-hug-sleep.jpg?v=2" alt="Chó và mèo ôm nhau ngủ bình yên"/>
-                            </figure>
-                            <div class="pc-aside-copy">
-                                <span class="pc-pill-kicker pc-pill-on-dark"><i class="fa fa-heart" aria-hidden="true"/> Chăm chút từng bé</span>
-                                <h2>Hồ sơ riêng giúp chăm sóc bé chu đáo hơn</h2>
-                                <p>Mỗi giống chó, mèo có đặc điểm da, độ dày lông và hạng cân khác nhau. Lưu hồ sơ một lần để thuận tiện cho mọi buổi hẹn spa.</p>
-                                <div class="pc-aside-mini-duo">
-                                    <div class="pc-aside-mini-item">
-                                        <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi"/>
-                                        <div>
-                                            <strong>Dành cho chó</strong>
-                                            <span>Theo dõi cân nặng &amp; kiểu lông</span>
-                                        </div>
-                                    </div>
-                                    <div class="pc-aside-mini-item">
-                                        <img src="/petcare_foundation/static/src/img/pet-happy-cat.jpg?v=2" alt="Bé mèo đáng yêu"/>
-                                        <div>
-                                            <strong>Dành cho mèo</strong>
-                                            <span>Ghi chú tính cách &amp; thói quen</span>
-                                        </div>
-                                    </div>
-                                </div>
+                    <!-- Khối đôi liền mạch: Bên trái 1 ảnh lớn tràn sát 4 cạnh (không lồng ảnh con), bên phải tờ thông tin -->
+                    <div class="pc-studio-split">
+                        <aside class="pc-studio-bleed">
+                            <img src="/petcare_foundation/static/src/img/pet-hug-sleep.jpg?v=3" alt="Chó và mèo ôm nhau ngủ bình yên"/>
+                            <div class="pc-studio-caption">
+                                <span>PETCARE HUB · HỒ SƠ RIÊNG</span>
+                                <h2>Ghi nhớ từng thói quen nhỏ của bé</h2>
+                                <p>Lưu cân nặng, giống loài và chất lông một lần để đội ngũ Salon luôn chuẩn bị sẵn sàng cho bé.</p>
                             </div>
                         </aside>
 
-                        <div class="pc-pet-form-card">
-                            <div class="pc-form-card-head">
-                                <span class="pc-mini-tag" t-out="'Cập nhật thông tin' if pet else 'Tạo hồ sơ mới'"/>
+                        <div class="pc-studio-sheet">
+                            <div class="pc-studio-head">
+                                <span class="pc-editorial-rule" t-out="'CẬP NHẬT HỒ SƠ' if pet else 'SỔ HỒ SƠ THÚ CƯNG'"/>
                                 <h1 t-if="pet">Chỉnh sửa hồ sơ thú cưng</h1>
                                 <h1 t-else="">Thêm thú cưng</h1>
-                                <p>Điền thông tin cơ bản của bé bên dưới. Các trường đánh dấu <strong>*</strong> là bắt buộc.</p>
+                                <p>Điền thông tin cơ bản của bé bên dưới. Các mục có dấu <strong>*</strong> là bắt buộc.</p>
                             </div>
 
                             <div t-if="error" class="pc-inline-alert pc-alert-danger" role="alert">
@@ -247,7 +222,7 @@
                                 </div>
 
                                 <div class="pc-form-actions">
-                                    <button type="submit" class="btn petcare-btn"><i class="fa fa-check me-2" aria-hidden="true"/>Lưu hồ sơ</button>
+                                    <button type="submit" class="btn petcare-btn">Lưu hồ sơ thú cưng</button>
                                     <a href="/my/pets" class="pc-btn-outline">Quay lại</a>
                                 </div>
                             </form>
