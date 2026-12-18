@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_pet_list" name="My Pets">
+        <t t-call="website.layout">
+            <div id="wrap" class="petcare-page"><t t-call="petcare_foundation.nav"/>
+                <div class="container py-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1>Hồ sơ thú cưng của tôi</h1>
+                        <a href="/my/pets/new" class="btn petcare-btn">
+                            + Thêm thú cưng
+                        </a>
+                    </div>
+
+                    <div t-if="not pets" class="alert alert-info">
+                        Bạn chưa có hồ sơ thú cưng.
+                    </div>
+
+                    <div class="row g-3">
+                        <t t-foreach="pets" t-as="pet">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body">
+                                        <h3 t-out="pet.name"/>
+                                        <p>Loài: <span t-field="pet.species"/></p>
+                                        <p>Giống: <span t-out="pet.breed or '-'"/></p>
+                                        <p>Cân nặng: <span t-out="pet.weight_kg"/> kg</p>
+                                        <p>Loại lông: <span t-field="pet.coat_type"/></p>
+
+                                        <span t-if="pet.active" class="badge text-bg-success">
+                                            Đang hoạt động
+                                        </span>
+                                        <span t-else="" class="badge text-bg-secondary">
+                                            Đã lưu trữ
+                                        </span>
+
+                                        <div class="d-flex gap-2 mt-3">
+                                            <a t-att-href="'/my/pets/%s/edit' % pet.id"
+                                               class="btn btn-outline-primary">
+                                                Chỉnh sửa
+                                            </a>
+                                            <form t-if="pet.active"
+                                                  t-att-action="'/my/pets/%s/archive' % pet.id"
+                                                  method="post">
+                                                <input type="hidden" name="csrf_token"
+                                                       t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-outline-danger">
+                                                    Lưu trữ
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_pet_form" name="Pet Profile Form">
+        <t t-call="website.layout">
+            <div id="wrap" class="petcare-page"><t t-call="petcare_foundation.nav"/>
+                <div class="container py-5" style="max-width: 760px;">
+                    <h1 t-if="pet">Chỉnh sửa hồ sơ thú cưng</h1>
+                    <h1 t-else="">Thêm thú cưng</h1>
+
+                    <div t-if="error" class="alert alert-danger" t-out="error"/>
+
+                    <form action="/my/pets/save" method="post" class="card p-4 shadow-sm">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <input t-if="pet" type="hidden" name="pet_id"
+                               t-att-value="pet.id"/>
+
+                        <div class="mb-3">
+                            <label>Tên thú cưng *</label>
+                            <input name="name" class="form-control" required="required"
+                                   t-att-value="values.get('name', '')"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Loài *</label>
+                            <select name="species" class="form-select" required="required">
+                                <option value="">Chọn loài</option>
+                                <option value="dog" t-att-selected="values.get('species') == 'dog'">Chó</option>
+                                <option value="cat" t-att-selected="values.get('species') == 'cat'">Mèo</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Giống</label>
+                            <input name="breed" class="form-control"
+                                   t-att-value="values.get('breed', '')"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Giới tính</label>
+                            <select name="gender" class="form-select">
+                                <option value="">Chưa xác định</option>
+                                <option value="male" t-att-selected="values.get('gender') == 'male'">Đực</option>
+                                <option value="female" t-att-selected="values.get('gender') == 'female'">Cái</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Ngày sinh</label>
+                            <input type="date" name="birth_date" class="form-control"
+                                   t-att-value="values.get('birth_date', '')"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Cân nặng (kg) *</label>
+                            <input type="number" name="weight_kg" class="form-control"
+                                   min="0.01" step="0.01" required="required"
+                                   t-att-value="values.get('weight_kg', '')"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Loại lông</label>
+                            <select name="coat_type" class="form-select">
+                                <option value="">Chưa xác định</option>
+                                <option value="short" t-att-selected="values.get('coat_type') == 'short'">Lông ngắn</option>
+                                <option value="long" t-att-selected="values.get('coat_type') == 'long'">Lông dài</option>
+                                <option value="curly" t-att-selected="values.get('coat_type') == 'curly'">Lông xoăn</option>
+                                <option value="hairless" t-att-selected="values.get('coat_type') == 'hairless'">Không lông</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Ghi chú</label>
+                            <textarea name="note" class="form-control" rows="3"><t t-out="values.get('note', '')"/></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn petcare-btn">Lưu hồ sơ</button>
+                            <a href="/my/pets" class="btn btn-secondary">Quay lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
