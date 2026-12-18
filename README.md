@@ -143,3 +143,18 @@ Mỗi bạn dùng Odoo `localhost` riêng, nên các thay đổi không tự xu�
 Code và file `.puml` đồng bộ qua GitHub. Thao tác nhập sản phẩm, cấu hình thanh toán và sửa website trực tiếp trong Odoo được lưu trong CSDL. Người làm cấu hình ghi lại các bước trong `docs/` và xuất CSV mẫu vào `data/` khi phù hợp. Lead và Thùy Trâm quản lý bản demo tích hợp, sao lưu CSDL kèm tệp đính kèm lên Drive trước các lần tích hợp lớn.
 
 Mật khẩu, API key, webhook secret và `.env` thật lưu trên từng máy. Dùng dữ liệu giả lập trong repo. Video và bản sao lưu CSDL lưu trên Drive có phân quyền.
+
+### Bổ sung 5 ảnh sản phẩm Chewy còn thiếu
+
+Git chỉ tải tệp ảnh về mã nguồn; phải chạy thêm bước dưới đây để đưa ảnh vào **cơ sở dữ liệu Odoo trên từng máy**. Năm ảnh theo mã `LAB3-CHEWY-32041`, `1759510`, `181320`, `280317` và `153458`, lấy từ URL ảnh của chính sản phẩm được lưu trong `addons/seed_data/products.json`. Ảnh gốc hiện có độ phân giải 100 × 100 px.
+
+1. Lưu công việc đang làm và cập nhật `main` theo hướng dẫn đầu README. Nếu Odoo dùng thư mục khác, chép `addons/seed_data/restore_missing_chewy_images.py` và 5 tệp `addons/seed_data/images/restore-chewy-*.jpg` vào đúng thư mục `addons` Odoo đang chạy. Không xóa các ảnh hoặc dữ liệu hiện có.
+2. Mở PowerShell tại thư mục chứa `compose.yaml` **mà Odoo đang dùng**, khởi động Docker và chạy:
+
+   ```powershell
+   docker compose up -d
+   Get-Content -Raw -Encoding UTF8 .\addons\seed_data\restore_missing_chewy_images.py | docker compose exec -T odoo sh -c 'odoo shell -c /etc/odoo/odoo.conf -d petcare_hub --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD" --no-http --log-level=error'
+   ```
+
+   Nếu tên cơ sở dữ liệu khác `petcare_hub`, thay đúng tên sau `-d`. Lệnh chỉ bổ sung ảnh khi sản phẩm có đúng mã và chưa có ảnh; ảnh đã có được giữ nguyên. Nếu không tìm thấy mã, lệnh sẽ thông báo, không tạo sản phẩm. Nếu mã bị trùng hoặc thiếu tệp ảnh, lệnh dừng để kiểm tra.
+3. Đọc kết quả trong PowerShell, sau đó tải lại cửa hàng và tìm các mã sản phẩm trên. Nếu máy đã có ảnh khác thì cần đối chiếu thủ công; lệnh không ghi đè ảnh đó. Ba sản phẩm thử TN09 chưa có ảnh không thuộc đợt này.
