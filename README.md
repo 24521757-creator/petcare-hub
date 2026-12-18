@@ -164,3 +164,15 @@ Git chỉ tải tệp ảnh về mã nguồn; phải chạy thêm bước dướ
 Bản này cập nhật giao diện hồ sơ thú cưng, trang đặt lịch, giỏ hàng và thanh toán; ảnh minh họa được lưu cùng mã nguồn. Để áp dụng trên từng máy: pull `main`, bảo đảm thư mục `addons` đang được Odoo sử dụng là bản vừa cập nhật, khởi động lại Odoo, bật chế độ nhà phát triển và nâng cấp các mô-đun `petcare_foundation`, `petcare_pet_profile`, `petcare_grooming`, `petcare_payment_vi` và `petcare_profile_ai_bridge` trong Ứng dụng. Nếu chưa cài, cài `petcare_profile_ai_bridge`; các phụ thuộc sẽ được cài theo. Sao lưu cơ sở dữ liệu và filestore trước khi nâng cấp.
 
 Lịch và giá là dữ liệu trong cơ sở dữ liệu, Git không tự chuyển các dữ liệu này. Trang `/petcare/booking` dùng dịch vụ và khung giờ demo riêng; cần tạo khung giờ tương lai còn chỗ trong dữ liệu demo để hiện biểu mẫu. `/grooming/book` dùng hồ sơ, dịch vụ, bảng giá và khung giờ của mô-đun grooming; phải cấu hình riêng. Chưa xem hai luồng là một hoặc khẳng định thanh toán lịch hẹn đã hoàn chỉnh. Khi mở trang demo, hồ sơ chuẩn của tài khoản được sao chép sang hồ sơ demo dựa trên tên; cần rà lại trường hợp trùng tên, thay đổi hồ sơ và các lựa chọn loài trước khi dùng với dữ liệu thật. Không dùng lịch thử làm lịch hẹn thật.
+
+### Tạo khung giờ grooming demo
+
+Lịch demo chỉ là dữ liệu thử, không nhận khách hay thanh toán thật. Khi lịch cũ hết hạn, từ PowerShell tại thư mục chứa `compose.yaml` có các module PetCare đã cài, chạy:
+
+```powershell
+Get-Content -Raw -Encoding UTF8 .\scripts\demo\du_lieu_grooming_demo.py | docker compose exec -T odoo sh -c 'odoo shell -c /etc/odoo/odoo.conf -d petcare_hub --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD" --no-http --log-level=error'
+```
+
+Script thêm hồ sơ `[DEMO] Milo`, hai dịch vụ, bảng giá thử và lịch trong bảy ngày tiếp theo; dữ liệu thử mang nhãn `[DEMO]`. Chạy lại không tạo bản sao cho cùng mã và cùng thời gian. Script chỉ chạy trên cơ sở dữ liệu có tên được chỉ định trong file và không xóa hồ sơ, đơn hàng hoặc lịch sẵn có. Các trang đặt lịch demo cũ và grooming mới vẫn dùng các bản ghi riêng; đây không phải bằng chứng hai luồng đã tích hợp thanh toán hoàn chỉnh.
+
+Trên `/grooming/book`, chọn dịch vụ → ngày → giờ, sau đó gửi lịch. Nếu bộ chọn không tải, danh sách khung giờ gốc vẫn được giữ; cần kiểm tra đã nâng cấp `petcare_grooming`, khởi động lại Odoo và tải lại trang.

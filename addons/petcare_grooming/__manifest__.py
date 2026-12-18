@@ -12,6 +12,7 @@
     "views/service_price_views.xml",
     "views/website_booking_templates.xml",
     ],
+    "assets": {"web.assets_frontend": ["petcare_grooming/static/src/js/slot_picker.js"]},
     "installable": True,
     "license": "LGPL-3",
 }

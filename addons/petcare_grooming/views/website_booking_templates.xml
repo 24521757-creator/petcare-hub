@@ -74,8 +74,16 @@
 
                                 <div class="pc-field">
                                     <label>Chọn khung giờ còn chỗ <span>*</span></label>
-                                    <div class="pc-slot-radio-list">
-                                        <label t-foreach="slots" t-as="slot" class="pc-slot-radio-card" t-att-for="'slot_%s' % slot.id">
+                                    <div class="pc-slot-picker" data-pc-slot-picker="1">
+                                        <div class="pc-slot-filters" hidden="hidden">
+                                            <div class="pc-slot-filter-group"><span class="pc-slot-filter-title">Dịch vụ</span><div class="pc-slot-services" aria-label="Chọn dịch vụ"></div></div>
+                                            <div class="pc-slot-filter-group"><span class="pc-slot-filter-title">Ngày hẹn</span><div class="pc-slot-days" aria-label="Chọn ngày"></div></div>
+                                            <div class="pc-slot-filter-title">Giờ còn trống</div>
+                                        </div>
+                                        <div class="pc-slot-radio-list">
+                                        <label t-foreach="slots" t-as="slot" class="pc-slot-radio-card" t-att-for="'slot_%s' % slot.id"
+                                               t-att-data-service-id="slot.service_id.id" t-att-data-service-name="slot.service_id.name"
+                                               t-att-data-start="slot.start_datetime">
                                             <input type="radio" name="timeslot_id"
                                                    class="form-check-input"
                                                    t-att-id="'slot_%s' % slot.id"
@@ -87,6 +95,7 @@
                                             </div>
                                             <span class="pc-slot-cap">Còn <t t-out="slot.remaining_capacity"/> chỗ</span>
                                         </label>
+                                        </div>
                                     </div>
                                 </div>
 
