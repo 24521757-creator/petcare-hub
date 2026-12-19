@@ -11,4 +11,16 @@
   <menuitem id="menu_service" name="Dịch vụ" parent="menu_petcare" action="action_service"/>
   <menuitem id="menu_slot" name="Khung giờ" parent="menu_petcare" action="action_slot"/>
   <menuitem id="menu_booking" name="Lịch hẹn" parent="menu_petcare" action="action_booking"/>
+    <record id="menu_pet" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_service" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_slot" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="menu_booking" model="ir.ui.menu">
+    <field name="active" eval="False"/>
+  </record>
 </odoo>
