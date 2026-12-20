@@ -287,7 +287,7 @@
           </section>
 
           <!-- 2. Thanh đặt lịch nhanh (như ảnh 1) -->
-          <form id="quick-book" action="/petcare/booking" method="get" class="pc-salon-quickbar">
+          <form id="quick-book" action="/grooming/book" method="get" class="pc-salon-quickbar">
             <div class="pc-quick-field">
               <label for="pc-q-species">Loài thú cưng</label>
               <select id="pc-q-species" name="species">
@@ -298,8 +298,8 @@
             <div class="pc-quick-field">
               <label for="pc-q-service">Chọn dịch vụ</label>
               <select id="pc-q-service" name="service_id">
-                <t t-foreach="services" t-as="s">
-                  <option t-att-value="s.id" t-esc="s.name"/>
+                <t t-foreach="grooming_service_options" t-as="option">
+                  <option t-att-value="option[0]" t-out="option[1]"/>
                 </t>
               </select>
             </div>
@@ -337,53 +337,33 @@
                 <p>Giá dịch vụ được tính theo cân nặng thực tế của bé để nhân viên chuẩn bị đúng thời lượng và lượng sữa tắm phù hợp.</p>
               </div>
 
-              <div class="pc-menu-cols-head">
-                <span>Hạng cân của bé</span>
-                <span>Tắm cơ bản</span>
-                <span>Cắt tỉa lông</span>
-              </div>
-
-              <div class="pc-menu-rows">
-                <div class="pc-menu-row">
-                  <div class="pc-menu-tier">
-                    <span class="pc-size-stamp">S</span>
-                    <div>
-                      <strong>Dưới 5 kg</strong>
-                      <small>Chó giống nhỏ &amp; mèo con</small>
-                    </div>
+              <t t-if="grooming_price_sections">
+                <t t-foreach="grooming_price_sections" t-as="section">
+                  <h3 class="pc-menu-species">Dịch vụ cho <t t-out="section['title']"/></h3>
+                  <div class="pc-menu-cols-head">
+                    <span>Hạng cân của bé</span>
+                    <span>Tắm cơ bản</span>
+                    <span>Cắt tỉa lông</span>
                   </div>
-                  <span class="pc-menu-dots" aria-hidden="true"/>
-                  <span class="pc-menu-price">180.000 ₫</span>
-                  <span class="pc-menu-price pc-price-trim">280.000 ₫</span>
-                </div>
-
-                <div class="pc-menu-row is-featured">
-                  <div class="pc-menu-tier">
-                    <span class="pc-size-stamp">M</span>
-                    <div>
-                      <strong>Từ 5 – 12 kg</strong>
-                      <small>Chó cỡ vừa &amp; mèo trưởng thành</small>
-                    </div>
+                  <div class="pc-menu-rows">
+                    <t t-foreach="section['rows']" t-as="row">
+                      <div class="pc-menu-row">
+                        <div class="pc-menu-tier">
+                          <span class="pc-size-stamp" t-out="row['size']"/>
+                          <div>
+                            <strong t-out="row['weight_label']"/>
+                            <small t-out="row['coat_label']"/>
+                          </div>
+                        </div>
+                        <span class="pc-menu-dots" aria-hidden="true"/>
+                        <span class="pc-menu-price" t-out="row['prices'].get('PCH-DEMO-BATH') or '—'"/>
+                        <span class="pc-menu-price pc-price-trim" t-out="row['prices'].get('PCH-DEMO-TRIM') or '—'"/>
+                      </div>
+                    </t>
                   </div>
-                  <span class="pc-menu-dots" aria-hidden="true"/>
-                  <span class="pc-menu-price">250.000 ₫</span>
-                  <span class="pc-menu-price pc-price-trim">380.000 ₫</span>
-                </div>
-
-                <div class="pc-menu-row">
-                  <div class="pc-menu-tier">
-                    <span class="pc-size-stamp">L</span>
-                    <div>
-                      <strong>Trên 12 kg</strong>
-                      <small>Chó cỡ trung &amp; giống lớn</small>
-                    </div>
-                  </div>
-                  <span class="pc-menu-dots" aria-hidden="true"/>
-                  <span class="pc-menu-price">340.000 ₫</span>
-                  <span class="pc-menu-price pc-price-trim">490.000 ₫</span>
-                </div>
-              </div>
-
+                </t>
+              </t>
+              <p t-if="not grooming_price_sections" class="pc-menu-empty">Bảng giá grooming đang được cập nhật.</p>
               <div class="pc-menu-sheet-foot">
                 <span><i class="fa fa-check-circle" aria-hidden="true"/> Đã bao gồm vệ sinh tai &amp; cắt dũa móng.</span>
                 <a class="petcare-btn pc-menu-cta" href="/grooming/book">Đặt lịch ngay →</a>
@@ -408,6 +388,8 @@
             <div class="pc-salon-grid" t-if="services">
               <t t-foreach="services" t-as="s">
                 <t t-set="is_trim" t-value="'tỉa' in (s.name or '').lower() or 'cắt' in (s.name or '').lower()"/>
+                <t t-set="grooming_code" t-value="'PCH-DEMO-TRIM' if is_trim else 'PCH-DEMO-BATH'"/>
+                <t t-set="grooming_service_id" t-value="grooming_service_ids.get(grooming_code)"/>
                 <article t-att-id="'cat-tia-long' if is_trim else 'tam-co-ban'" t-attf-class="pc-salon-card #{'pc-card-trim' if is_trim else 'pc-card-bath'}" t-att-data-svc-type="'trim' if is_trim else 'bath'">
                   <div class="pc-salon-card-media">
                     <span t-attf-class="pc-salon-badge #{'pc-badge-coral' if is_trim else 'pc-badge-teal'}" t-esc="'✦ Tạo kiểu &amp; Gỡ rối' if is_trim else '★ Phổ biến nhất'"/>
@@ -416,7 +398,7 @@
                   <div class="pc-salon-card-body">
                     <div class="pc-salon-card-meta">
                       <span class="pc-salon-duration"><i class="fa fa-clock-o" aria-hidden="true"/> <t t-esc="'60 – 90 phút' if is_trim else '45 – 60 phút'"/></span>
-                      <span class="pc-salon-price" t-esc="'Từ 280.000 ₫' if is_trim else 'Từ 180.000 ₫'"/>
+                      <span class="pc-salon-price" t-out="'Từ ' + grooming_min_prices[grooming_code] if grooming_code in grooming_min_prices else 'Giá đang cập nhật'"/>
                     </div>
                     <h3 t-esc="s.name"/>
                     <p class="pc-salon-desc" t-esc="s.description or ('Chăm sóc gỡ rối, cắt tỉa tạo kiểu gọn gàng phù hợp với từng giống chó mèo.' if is_trim else 'Tắm sạch bằng sữa tắm dịu nhẹ chuyên dụng, sấy khô mượt và vệ sinh cơ bản cho chó mèo.')"/>
@@ -433,7 +415,7 @@
                       <li><i class="fa fa-check-circle" aria-hidden="true"/> Sấy chải hoàn thiện và dưỡng lông mềm mượt bóng khỏe</li>
                     </ul>
                     <div class="pc-salon-card-foot">
-                      <a t-attf-class="petcare-btn #{'pc-pink-btn' if is_trim else ''}" t-att-href="'/petcare/booking?service_id=%s' % s.id">Đặt lịch ngay →</a>
+                      <a t-attf-class="petcare-btn #{'pc-pink-btn' if is_trim else ''}" t-att-href="'/grooming/book?service_id=%s' % grooming_service_id if grooming_service_id else '/grooming/book'">Đặt lịch ngay →</a>
                       <a class="pc-quick-pet-link" href="/petcare/pets">Tạo hồ sơ bé</a>
                     </div>
                   </div>

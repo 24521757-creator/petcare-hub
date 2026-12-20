@@ -15,10 +15,13 @@ class GroomingBookingController(http.Controller):
     )
     def grooming_book(self, **kwargs):
         partner = request.env.user.partner_id
-        pets = request.env["petcare.pet"].sudo().search([
+        pet_domain = [
             ("customer_id", "=", partner.id),
             ("active", "=", True),
-        ])
+        ]
+        if kwargs.get("species") in ("dog", "cat"):
+            pet_domain.append(("species", "=", kwargs["species"]))
+        pets = request.env["petcare.pet"].sudo().search(pet_domain)
         slots = request.env["petcare.timeslot"].sudo().search([
             ("active", "=", True),
             ("start_datetime", ">", fields.Datetime.now()),

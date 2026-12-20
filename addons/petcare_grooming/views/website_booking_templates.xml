@@ -88,9 +88,13 @@
                                             <div class="pc-slot-filter-group">
                                                 <span class="pc-slot-filter-title">Ngày hẹn</span>
                                                 <div class="pc-slot-day-nav">
-                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-prev="" aria-label="Xem các ngày trước">&#8249;</button>
+                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-prev="" aria-label="Xem các ngày trước">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+                                                    </button>
                                                     <div class="pc-slot-days" role="group" aria-label="Chọn ngày"></div>
-                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-next="" aria-label="Xem các ngày tiếp theo">&#8250;</button>
+                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-next="" aria-label="Xem các ngày tiếp theo">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+                                                    </button>
                                                 </div>
                                             </div>
                                             <div class="pc-slot-filter-title">Giờ còn trống</div>

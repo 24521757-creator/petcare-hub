@@ -1,6 +1,6 @@
 {
     "name": "PetCare Hub - Grooming",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.2",
     "depends": ["website_sale", "payment", "petcare_pet_profile"],
     "data": [
     "security/ir.model.access.csv",
@@ -12,7 +12,10 @@
     "views/service_price_views.xml",
     "views/website_booking_templates.xml",
     ],
-    "assets": {"web.assets_frontend": ["petcare_grooming/static/src/js/slot_picker.js"]},
+    "assets": {"web.assets_frontend": [
+        "petcare_grooming/static/src/css/booking_picker.css",
+        "petcare_grooming/static/src/js/slot_picker.js",
+    ]},
     "installable": True,
     "license": "LGPL-3",
 }

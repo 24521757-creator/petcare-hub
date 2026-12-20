@@ -2161,6 +2161,18 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   flex-direction: column;
 }
 
+.pc-menu-species {
+  margin: 22px 14px 10px;
+  color: #1b2923;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pc-menu-empty {
+  margin: 24px 14px;
+  color: #5c665f;
+}
+
 .pc-menu-row {
   display: grid;
   grid-template-columns: auto 1fr 118px 118px;
@@ -2169,13 +2181,6 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   padding: 15px 14px;
   border-bottom: 1px dashed #d9ceba;
   transition: background 0.15s ease;
-}
-
-.pc-menu-row.is-featured {
-  background: #f4eee3;
-  border: 1px solid #e6dbc6;
-  border-radius: 10px;
-  margin: 5px 0;
 }
 
 .pc-menu-tier {
@@ -2197,12 +2202,6 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.pc-menu-row.is-featured .pc-size-stamp {
-  background: #9a7240;
-  border-color: #9a7240;
-  color: #ffffff;
 }
 
 .pc-menu-tier strong {
