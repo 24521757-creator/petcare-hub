@@ -32,6 +32,18 @@ class WebsiteAssistant(http.Controller):
                     and (not p.website_id or p.website_id == request.website))
                 values['result'] = {'status': wizard.status, 'advice': wizard.advice,
                                     'detail': wizard.detail, 'products': products}
+                if not products:
+                    # These are category browsing suggestions, not verified matches.
+                    category_name = {'cat': 'Mèo', 'dog': 'Chó'}.get(pet.species)
+                    category = request.env['product.public.category'].search(
+                        [('name', '=', category_name), ('parent_id', '=', False)], limit=1)
+                    if category:
+                        domain = request.website.sale_product_domain() + [
+                            ('public_categ_ids', 'child_of', category.id)]
+                        browse_products = request.env['product.template'].search(domain, limit=3)
+                        if browse_products:
+                            values['result'] = {'status': 'browse', 'products': browse_products,
+                                                'advice': '', 'detail': ''}
             except (ValueError, AccessError, UserError, ValidationError):
                 values['error'] = _('Không thể lấy gợi ý. Hãy kiểm tra hồ sơ thú cưng và thử lại.')
         response = request.render('petcare_profile_ai_bridge.website_assistant_panel', values)
