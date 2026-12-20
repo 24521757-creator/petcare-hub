@@ -72,12 +72,27 @@
                                     </select>
                                 </div>
 
+                                <div class="pc-field" data-pc-estimate="">
+                                    <label>Giá ước tính cho lịch hẹn</label>
+                                    <p data-pc-estimate-value="" role="status" aria-live="polite">
+                                        Chọn thú cưng và dịch vụ để xem giá ước tính.
+                                    </p>
+                                    <small>Giá cuối được xác nhận tại tiệm sau khi kiểm tra thú cưng.</small>
+                                </div>
+
                                 <div class="pc-field">
                                     <label>Chọn khung giờ còn chỗ <span>*</span></label>
                                     <div class="pc-slot-picker" data-pc-slot-picker="1">
                                         <div class="pc-slot-filters" hidden="hidden">
                                             <div class="pc-slot-filter-group"><span class="pc-slot-filter-title">Dịch vụ</span><div class="pc-slot-services" aria-label="Chọn dịch vụ"></div></div>
-                                            <div class="pc-slot-filter-group"><span class="pc-slot-filter-title">Ngày hẹn</span><div class="pc-slot-days" aria-label="Chọn ngày"></div></div>
+                                            <div class="pc-slot-filter-group">
+                                                <span class="pc-slot-filter-title">Ngày hẹn</span>
+                                                <div class="pc-slot-day-nav">
+                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-prev="" aria-label="Xem các ngày trước">&#8249;</button>
+                                                    <div class="pc-slot-days" role="group" aria-label="Chọn ngày"></div>
+                                                    <button type="button" class="pc-slot-day-arrow" data-pc-day-next="" aria-label="Xem các ngày tiếp theo">&#8250;</button>
+                                                </div>
+                                            </div>
                                             <div class="pc-slot-filter-title">Giờ còn trống</div>
                                         </div>
                                         <div class="pc-slot-radio-list">

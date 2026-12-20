@@ -30,7 +30,54 @@ class GroomingBookingController(http.Controller):
             "pets": pets,
             "slots": slots,
         })
-        
+
+    @http.route(
+        "/grooming/estimate",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET"],
+    )
+    def grooming_estimate(self, pet_id=None, service_id=None, **kwargs):
+        try:
+            pet_id = int(pet_id)
+            service_id = int(service_id)
+        except (TypeError, ValueError):
+            return request.make_json_response(
+                {"error": "Chưa chọn thú cưng và dịch vụ."}, status=400
+            )
+
+        partner = request.env.user.partner_id
+        pet = request.env["petcare.pet"].sudo().browse(pet_id).exists()
+        if not pet or not pet.active or pet.customer_id.id != partner.id:
+            return request.make_json_response(
+                {"error": "Hồ sơ thú cưng không hợp lệ."}, status=403
+            )
+
+        service = request.env["product.template"].sudo().browse(service_id).exists()
+        if (
+            not service
+            or not service.active
+            or service.type != "service"
+            or service.petcare_duration_minutes <= 0
+        ):
+            return request.make_json_response(
+                {"error": "Dịch vụ Grooming không hợp lệ."}, status=400
+            )
+
+        currency = request.env.company.currency_id
+        try:
+            rule = request.env["petcare.service.price"].sudo()._get_applicable_rule(
+                service, pet, currency, fields.Date.context_today(pet)
+            )
+        except (UserError, ValidationError) as exc:
+            return request.make_json_response({"error": str(exc)}, status=400)
+
+        return request.make_json_response({
+            "price": rule.price,
+            "currency_symbol": currency.symbol or currency.name,
+        })
+
     @http.route(
         "/grooming/book",
         type="http",
