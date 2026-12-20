@@ -12,6 +12,11 @@ def run():
     assert module.WebsiteAssistant._question_intent('Gợi ý thức ăn cho mèo') == ('cat', 'food')
     assert module.WebsiteAssistant._question_intent('Mèo cần ăn gì?') == ('cat', None)
     assert module.WebsiteAssistant._question_intent('Chó và mèo chơi gì?')[0] is None
+    assert module.WebsiteAssistant._question_scope('Thời tiết hôm nay thế nào?') == 'unclear'
+    assert module.WebsiteAssistant._question_scope('Tìm đồ chơi cho mèo') == 'relevant'
+    assert module.WebsiteAssistant._question_scope('Thùi ăn gì?', 'Thùi') == 'relevant'
+    assert module.WebsiteAssistant._question_scope('Mèo của tôi, email test@example.invalid') == 'sensitive'
+    assert module.WebsiteAssistant._question_scope('Gọi số 0901234567') == 'sensitive'
     product = SimpleNamespace(id=123, name='fixture product', pc_ai_source_url='https://example.invalid')
     wizard = SimpleNamespace(
         pet_id=SimpleNamespace(species='cat', weight=4, pc_ai_coat='long'),
@@ -30,7 +35,7 @@ def run():
             yield json.dumps({'candidates': [{'finishReason': 'STOP', 'content': {
                 'parts': [{'text': 'fixture answer'}]}}]}).encode()
 
-    results = ['question_species_and_category_intent']
+    results = ['question_species_and_category_intent', 'scope_and_sensitive_screening']
     with patch.object(module, '_', lambda value: value), patch.object(
             module, 'request', SimpleNamespace(session={})), patch.object(
             module.requests, 'post', return_value=Response()) as post:

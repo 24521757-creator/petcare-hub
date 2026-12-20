@@ -1,6 +1,7 @@
 import json
 import re
 import time
+import unicodedata
 import requests
 from odoo import http, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -8,6 +9,30 @@ from odoo.http import request
 
 
 class WebsiteAssistant(http.Controller):
+    @staticmethod
+    def _question_scope(question, pet_name=None):
+        """Conservative local screening; ambiguous questions are not retained."""
+        text = unicodedata.normalize('NFKC', question).casefold()
+        plain = ''.join(c for c in unicodedata.normalize('NFD', text) if unicodedata.category(c) != 'Mn').replace('đ', 'd')
+        sensitive = (
+            r'[\w.+-]+@[\w.-]+\.[a-z]{2,}',
+            r'(?<!\d)(?:\+?\d[\s.()-]*){9,}(?!\d)',
+            r'\b(mat khau|password|passcode|api key|ma otp|so cccd|can cuoc|so tai khoan|the tin dung|dia chi nha|dia chi giao hang)\b',
+            r'\b(?:sk|ghp|AIza)[-_][A-Za-z0-9_-]{12,}',
+        )
+        if any(re.search(pattern, plain, re.I) for pattern in sensitive):
+            return 'sensitive'
+        terms = (r'\b(thu cung|cun|meo|pet|dog|cat|kitten|puppy|'
+                 r'do choi|thuc an|pate|grooming|spa|cham soc thu cung|'
+                 r'thu y|san pham|cua hang|'
+                 r'don hang|giao hang|ton kho|choi voi|giong cho|giong meo)\b')
+        clean_name = ''.join(c for c in unicodedata.normalize('NFD', (pet_name or '').casefold())
+                             if unicodedata.category(c) != 'Mn').replace('đ', 'd').strip()
+        if re.search(terms, plain) or re.search(r'\b(chó|bé cưng)\b', text) or (len(clean_name) >= 2 and
+                re.search(r'(?<!\w)' + re.escape(clean_name) + r'(?!\w)', plain)):
+            return 'relevant'
+        return 'unclear'
+
     @staticmethod
     def _question_intent(question):
         text = question.casefold()
@@ -101,6 +126,17 @@ class WebsiteAssistant(http.Controller):
                 question = (question or '').strip()
                 if len(question) > 500:
                     raise ValueError('Question too long')
+                if action == 'ask' and question:
+                    scope = self._question_scope(question, pet.name if pet else None)
+                    if scope != 'relevant':
+                        values['error'] = (
+                            _('Bạn đừng gửi mật khẩu, thông tin liên hệ hoặc thông tin cá nhân nhé. Hãy thử hỏi lại mà không kèm thông tin đó.')
+                            if scope == 'sensitive' else
+                            _('Mình hỗ trợ tìm sản phẩm và chăm sóc thú cưng 🐾 Bạn nói rõ câu hỏi về bé hoặc sản phẩm nhé.'))
+                        # Do not display, send, or persist the rejected text.
+                        response = request.render('petcare_profile_ai_bridge.website_assistant_panel', values)
+                        response.headers['Cache-Control'] = 'no-store'
+                        return response
                 # Ownership is checked without sudo before using the internal engine.
                 company = request.website.company_id
                 wizard_model = request.env['petcare.profile.ai.advice'].sudo().with_company(company).with_context(
