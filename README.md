@@ -18,6 +18,67 @@ Nhánh **`main`** tập hợp lịch sử các nhánh GitHub đã có tại th�
 
 Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection và `petcare_local.postman_environment.example.json`, rồi tự điền `base_url`, `db`, tài khoản và mật khẩu trên máy mình; không đưa mật khẩu lên GitHub. API-02 và API-03 có thao tác ghi: dùng sản phẩm / phiếu giao thử, đối chiếu kết quả trên Odoo. Lịch tự chạy và cách cấu hình API-03 xem `scripts/api_sync/API-03-huong-dan.md`; lịch chỉ chạy khi dịch vụ lịch được cấu hình và hoạt động.
 
+## Cài và demo ba API trên Postman
+
+### 1. Những gì cần chuẩn bị
+
+- Pull nhánh `main` mới nhất và mở Docker Desktop, khởi động Odoo theo hướng dẫn bên dưới. Kiểm tra `http://localhost:8070` mở được và đăng nhập được vào CSDL `petcare_hub`; nếu máy dùng cổng hoặc tên CSDL khác thì dùng thông số của máy đó.
+- Cần Postman Desktop và tài khoản Odoo có quyền phù hợp: đọc đơn cho API-01; đọc/ghi sản phẩm, tồn kho cho API-02; đọc/ghi phiếu giao cho API-03. Dùng **sản phẩm và phiếu thử** vì API-02 và API-03 có thao tác ghi.
+- GitHub đã có ba collection, môi trường mẫu, script, file đầu vào mẫu và cấu hình lịch. **Không cần xin thêm các file này** sau khi pull. Những thứ không nằm trên GitHub là CSDL/filestore của máy Trâm, tài khoản và mật khẩu thật, cùng log phát sinh trên từng máy.
+- Nếu cần cùng dữ liệu và ảnh demo ban đầu, nhận riêng `petcare_demo_nhom_20261218_moi.zip` từ Trâm, sau đó sao lưu dữ liệu đang dùng và khôi phục theo [hướng dẫn đồng bộ demo](docs/huong_dan_dong_bo_demo_odoo.md). Không đưa bản dữ liệu hoặc mật khẩu lên GitHub; dữ liệu demo đã lược bớt một phần dữ liệu cá nhân và không tự đồng bộ về sau. Mật khẩu Odoo demo nhận riêng từ Trâm, không dùng mật khẩu Gmail hay khóa Stripe.
+
+### 2. Import và thiết lập Postman
+
+1. Trong Postman chọn **Import → Files**, mở thư mục `scripts/api_sync/postman/` và import bốn file:
+   - `API-01_Orders.postman_collection.json`
+   - `API-02_Products_Stock.postman_collection.json`
+   - `API-03_Tracking.postman_collection.json`
+   - `petcare_local.postman_environment.example.json`
+2. Trong **Environments**, mở và chọn môi trường `petcare_local`. Điền `base_url`, `db`, `login` và `password` theo Odoo của mình; giữ mật khẩu ở giá trị cục bộ/Secret, không chia sẻ hoặc commit. Để `uid` trống; bước đăng nhập sẽ điền. Mẫu môi trường chung chỉ khai báo thêm biến đơn hàng, vì vậy với API-03 cần tự thêm `picking_name`, `picking_id`, `tracking_number`, `expect_missing` vào môi trường. Đặt `expect_missing` là `false` cho ca thông thường. Có thể để `picking_id` trống để bước tìm phiếu điền.
+3. Với API-02, trong **Variables** của collection kiểm tra `sku`, `control_sku`, `new_price`, `counted_qty`. Giá trị mẫu lần lượt là `PCH-TN09-TEST-A`, `PCH-TN09-TEST-B`, `100000`, `5`; xác nhận hai SKU thử tồn tại trên Odoo và không dùng hàng thật. Nếu môi trường của mình có biến trùng tên, kiểm tra giá trị thực tế được Postman sử dụng trước khi gửi.
+4. Các request dùng `POST {{base_url}}/jsonrpc`. Sau mỗi request kiểm tra **Body** và **Test Results**: phản hồi HTTP 200 vẫn có thể chứa lỗi JSON-RPC. Nếu có lỗi hoặc bộ chạy dừng, kiểm tra quyền, biến và thông báo; không bỏ qua bước lỗi.
+
+### 3. Chạy từng collection và đối chiếu Odoo
+
+**API-01 — Đơn hàng (Phương Thùy):** trong Odoo vào **Bán hàng → Đơn hàng**, mở một đơn đã xác nhận. Trên Postman gửi lần lượt `01 Đăng nhập` → `02 Đọc đơn đã xác nhận` → `03 Đọc dòng sản phẩm của đơn`. Đối chiếu mã đơn, khách, tổng tiền và dòng hàng. Xem thêm [hướng dẫn API-01](scripts/api_sync/README.md).
+
+**API-02 — Giá và tồn (Xuân Dung):** trong Odoo vào **Tồn kho → Sản phẩm**, mở SKU thử và ghi nhận giá, tồn trước khi chạy. Trong collection chọn **luồng chính A** và chạy các request theo thứ tự bằng **Run → Run manually**, hoặc gửi tuần tự: đăng nhập → tìm kho → tìm SKU và kiểm tra biến thể → đọc giá/tồn trước → ghi giá và số lượng kiểm kê → áp dụng tồn → đọc lại giá/tồn và sản phẩm đối chứng. Tải lại Odoo để đối chiếu. Ca SKU sai và ca gửi lại cùng số lượng cần chạy đúng hướng dẫn trong collection. Demo collection giới hạn một kho và sản phẩm có đúng một biến thể; không giả định mọi cấu hình kho đều tương thích.
+
+**API-03 — Vận đơn (Thùy Trâm):** trong Odoo vào **Tồn kho → Hoạt động → Giao hàng**, mở một phiếu **thử** và ghi lại mã vận đơn cũ. Trong Environment đặt `picking_name` là tên phiếu thử, `tracking_number` là mã thử như `PCH-API03-DEMO-001`, `expect_missing=false` và để `tracking_batch` trống nếu đang chạy một phiếu. Gửi `01 Đăng nhập` → `02 Tìm đúng mã phiếu giao` → `03 Ghi mã vận đơn` → `04 Đọc lại phiếu giao`; tải lại phiếu Odoo và đối chiếu. Trường ghi là `carrier_tracking_ref`; mã demo không chứng minh đã kết nối hãng vận chuyển. Ca phiếu sai phải dừng trước bước ghi. Xem [hướng dẫn API-03](scripts/api_sync/API-03-huong-dan.md).
+
+### 4. Bật lịch tự đồng bộ giá và tồn kho
+
+Lịch này thuộc phần triển khai của Trâm, nhưng **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Tác vụ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
+
+1. Mở `scripts/api_sync/cron/products_demo.json`. Mẫu chứa SKU thử `PCH-TN09-TEST-A`, giá `100000`, tồn đếm `5`. Đây là **số tuyệt đối**, không phải dữ liệu tự lấy từ nhà cung cấp: mỗi lần chạy có thể đưa giá/tồn về các giá trị này. Chỉ dùng cho demo và kiểm tra đúng dữ liệu trước khi bật.
+2. Từ thư mục gốc dự án trong PowerShell, xác nhận Odoo đã chạy và mạng Docker `petcare_hub_default` tồn tại. Mạng, tên container Odoo hoặc cơ sở dữ liệu khác phải được chỉnh cho đúng trong `scripts/api_sync/cron/compose.yaml` trước khi tiếp tục.
+3. Nhập tài khoản Odoo có quyền phù hợp khi được hỏi và **xem trước**, chưa ghi dữ liệu:
+
+```powershell
+$cred = Get-Credential -Message 'Nhập tài khoản Odoo cho đồng bộ kho'
+$env:ODOO_LOGIN = $cred.UserName
+$env:ODOO_PASSWORD = $cred.GetNetworkCredential().Password
+$cfg = 'scripts/api_sync/cron/compose.yaml'
+docker compose -p petcare-api03 -f $cfg run --rm --no-deps scheduler python /app/sync_products_stock.py --input /app/cron/products_demo.json --dry-run --log-file /proof/preflight.log
+```
+
+4. Chỉ khi kế hoạch đúng SKU, kho, giá và số lượng mới bật lịch. Kiểm tra container và lịch mà cron thực sự đã nạp:
+
+```powershell
+docker compose -p petcare-api03 -f $cfg up -d scheduler
+docker compose -p petcare-api03 -f $cfg ps
+docker compose -p petcare-api03 -f $cfg exec scheduler cat /tmp/crontabs/root
+```
+
+5. Sau một mốc giờ, kiểm tra `scripts/api_sync/cron/logs/cron.log` và `sync.log` trên máy chạy scheduler. Tìm `START`, kết quả đọc lại SKU và `END exit=0`. Nếu giá/tồn đã đúng, log có thể ghi giữ nguyên; trường hợp đó không chứng minh có thay đổi dữ liệu. Chạy tay hoặc `--dry-run` không chứng minh cron đã tự chạy theo giờ. Nếu sửa file `cron/root`, khởi động lại scheduler để nạp lịch mới.
+
+```powershell
+Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
+Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
+```
+
+Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
+
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 
 1. **Nam Hiên:** đưa module hồ sơ thú cưng chuẩn lên GitHub và ghi hướng dẫn cài, cấu hình, kiểm thử; hiện chưa thấy mã module này trong các nhánh đã rà.
