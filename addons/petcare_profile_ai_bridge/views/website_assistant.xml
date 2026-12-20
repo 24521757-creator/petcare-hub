@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="website_assistant_button" inherit_id="website.layout" name="PetCare assistant">
+    <xpath expr="//body" position="inside">
+      <details style="position:fixed;right:20px;bottom:20px;z-index:1050;font-family:Arial,sans-serif">
+        <summary style="cursor:pointer;background:#27644c;color:white;border-radius:30px;padding:14px 20px;box-shadow:0 3px 12px #0004;list-style:none">🐾 Trợ lý gợi ý</summary>
+        <iframe src="/petcare/assistant" title="Trợ lý gợi ý PetCare" style="position:absolute;right:0;bottom:60px;width:min(370px,90vw);height:min(520px,70vh);border:1px solid #ddd;border-radius:14px;background:white;box-shadow:0 4px 20px #0003"/>
+      </details>
+    </xpath>
+  </template>
+  <template id="website_assistant_panel" name="Trợ lý gợi ý">
+    <html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+      <style>body{font:15px Arial,sans-serif;margin:20px;color:#264b3a}select,button{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #b7cbbf}button{background:#27644c;color:white;border:0;cursor:pointer}a{color:#27644c}pre{white-space:pre-wrap;font:inherit;line-height:1.5}li{margin:8px 0}</style>
+    </head><body><h3>🐾 Trợ lý gợi ý</h3>
+      <p>Chọn hồ sơ thú cưng để xem tối đa 3 gợi ý phù hợp.</p>
+      <t t-if="is_guest"><p><a href="/web/login?redirect=/my/pets" target="_top">Đăng nhập</a> để sử dụng trợ lý.</p></t>
+      <t t-elif="not pets"><p>Bạn chưa có hồ sơ thú cưng. <a href="/my/pets/new" target="_top">Tạo hồ sơ</a></p></t>
+      <t t-else=""><form action="/petcare/assistant" method="post">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+        <label for="assistant_pet">Thú cưng của bạn</label>
+        <select id="assistant_pet" name="pet_id" required="required"><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id"><t t-esc="pet.name"/></option></t></select>
+        <button type="submit">Lấy gợi ý</button>
+      </form></t>
+      <p t-if="error" role="alert"><t t-esc="error"/></p>
+      <t t-if="result"><p><strong><t t-esc="result['detail']"/></strong></p>
+        <ul><li t-foreach="result['products']" t-as="product"><a t-att-href="product.website_url" target="_top"><t t-esc="product.name"/></a></li></ul>
+        <pre><t t-esc="result['advice']"/></pre>
+      </t>
+      <p><small>Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</small></p>
+    </body></html>
+  </template>
+</odoo>
