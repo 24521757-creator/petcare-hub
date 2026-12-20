@@ -41,7 +41,77 @@ class PetcareWebsite(http.Controller):
     @http.route('/petcare/services', type='http', auth='public', website=True)
     def services(self, **kw):
         services = request.env['petcare.demo.service'].sudo().search([])
-        return request.render('petcare_foundation.services', {'services':services})
+        price_sections = []
+        grooming_service_ids = {}
+        grooming_min_prices = {}
+        if 'petcare.service.price' in request.env:
+            currency = request.env.company.currency_id
+            today = fields.Date.context_today(request.env.user)
+            service_codes = ('PCH-DEMO-BATH', 'PCH-DEMO-TRIM')
+            rules = request.env['petcare.service.price'].sudo().search([
+                ('active', '=', True),
+                ('service_id.active', '=', True),
+                ('service_id.default_code', 'in', service_codes),
+                ('currency_id', '=', currency.id),
+                ('effective_from', '<=', today),
+                '|', ('effective_to', '=', False), ('effective_to', '>', today),
+            ])
+            for rule in rules:
+                code = rule.service_id.default_code
+                grooming_service_ids[code] = rule.service_id.id
+                current_minimum = grooming_min_prices.get(code)
+                if current_minimum is None or rule.price < current_minimum:
+                    grooming_min_prices[code] = rule.price
+            grooming_min_prices = {
+                code: f"{amount:,.0f}".replace(',', '.') + f" {currency.symbol or currency.name}"
+                for code, amount in grooming_min_prices.items()
+            }
+            coat_labels = {
+                False: 'Mọi loại lông',
+                'short': 'Lông ngắn',
+                'long': 'Lông dài',
+                'curly': 'Lông xoăn',
+            }
+            for species, title in (('dog', 'Chó'), ('cat', 'Mèo')):
+                grouped = {}
+                for rule in rules.filtered(lambda item: item.species == species):
+                    key = (rule.min_weight, rule.max_weight, rule.coat_type or False)
+                    if key not in grouped:
+                        if rule.min_weight == 0:
+                            weight_label = f'Dưới {rule.max_weight:g} kg'
+                        else:
+                            weight_label = (
+                                f'Từ {rule.min_weight:g} đến dưới {rule.max_weight:g} kg'
+                            )
+                        grouped[key] = {
+                            'weight_label': weight_label,
+                            'coat_label': coat_labels.get(rule.coat_type or False, ''),
+                            'prices': {},
+                        }
+                    amount = f'{rule.price:,.0f}'.replace(',', '.')
+                    grouped[key]['prices'][rule.service_id.default_code] = (
+                        f'{amount} {currency.symbol or currency.name}'
+                    )
+                if grouped:
+                    ordered_keys = sorted(grouped, key=lambda key: (key[0], key[1], key[2] or ''))
+                    rows = [grouped[key] for key in ordered_keys]
+                    for index, row in enumerate(rows):
+                        row['size'] = ('S', 'M', 'L')[index] if index < 3 else ''
+                    price_sections.append({'title': title, 'rows': rows})
+        return request.render('petcare_foundation.services', {
+            'services': services,
+            'grooming_price_sections': price_sections,
+            'grooming_service_ids': grooming_service_ids,
+            'grooming_min_prices': grooming_min_prices,
+            'grooming_service_options': [
+                (grooming_service_ids[code], label)
+                for code, label in (
+                    ('PCH-DEMO-BATH', 'Tắm và vệ sinh cơ bản'),
+                    ('PCH-DEMO-TRIM', 'Cắt tỉa lông'),
+                )
+                if code in grooming_service_ids
+            ],
+        })
 
     @http.route('/petcare/booking', type='http', auth='user', website=True)
     def booking(self, **kw):

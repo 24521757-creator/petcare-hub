@@ -21,8 +21,10 @@ function initGroomingSlotPicker(root) {
     });
     if (entries.some(entry => !entry)) return; // Giữ danh sách gốc nếu thời gian không hợp lệ.
     root.dataset.ready = '1';
-    let service = entries[0].service;
-    let day = entries[0].day;
+    const requestedService = new URLSearchParams(window.location.search).get('service_id');
+    let service = entries.some(entry => entry.service === requestedService)
+        ? requestedService : entries[0].service;
+    let day = entries.find(entry => entry.service === service).day;
     const form = root.closest('form');
     const petSelect = form?.querySelector('#pet_id');
     const estimateValue = form?.querySelector('[data-pc-estimate-value]');
@@ -46,7 +48,7 @@ function initGroomingSlotPicker(root) {
         dayPrev.disabled = daysNode.scrollLeft <= 2;
         dayNext.disabled = daysNode.scrollLeft + daysNode.clientWidth >= daysNode.scrollWidth - 2;
     }
-    function dateButton(key, date, count) {
+    function dateButton(key, date) {
         const el = button('', day === key, () => {
             if (day === key) return;
             day = key;
@@ -59,11 +61,8 @@ function initGroomingSlotPicker(root) {
         const dateText = document.createElement('strong');
         dateText.className = 'pc-slot-day-date';
         dateText.textContent = dateLabel.format(date);
-        const countText = document.createElement('span');
-        countText.className = 'pc-slot-day-count';
-        countText.textContent = `${count} khung giờ`;
-        el.replaceChildren(weekday, dateText, countText);
-        el.setAttribute('aria-label', `${weekday.textContent}, ${dateText.textContent}, ${count} khung giờ còn trống`);
+        el.replaceChildren(weekday, dateText);
+        el.setAttribute('aria-label', `${weekday.textContent}, ${dateText.textContent}`);
         return el;
     }
     async function updateEstimate() {
@@ -108,9 +107,7 @@ function initGroomingSlotPicker(root) {
         const serviceEntries = entries.filter(entry => entry.service === service);
         const days = [...new Map(serviceEntries.map(entry => [entry.day, entry.date])).entries()];
         const dayScroll = daysNode.scrollLeft;
-        daysNode.replaceChildren(...days.map(([key, date]) =>
-            dateButton(key, date, serviceEntries.filter(entry => entry.day === key).length)
-        ));
+        daysNode.replaceChildren(...days.map(([key, date]) => dateButton(key, date)));
         daysNode.scrollLeft = dayScroll;
         requestAnimationFrame(updateDayNav);
         for (const entry of entries) {

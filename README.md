@@ -238,6 +238,14 @@ Lịch demo chỉ là dữ liệu thử, không nhận khách hay thanh toán th
 Get-Content -Raw -Encoding UTF8 .\scripts\demo\du_lieu_grooming_demo.py | docker compose exec -T odoo sh -c 'odoo shell -c /etc/odoo/odoo.conf -d petcare_hub --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD" --no-http --log-level=error'
 ```
 
+Nếu cơ sở dữ liệu đã có bốn quy tắc giá demo 0–200 kg, chạy từ thư mục repo để chia thành ba hạng cân cho từng loài và dịch vụ:
+
+```powershell
+Get-Content -Raw -Encoding UTF8 .\scripts\demo\upgrade_grooming_prices.py | docker exec -i petcare_odoo sh -c 'odoo shell -c /etc/odoo/odoo.conf -d petcare_hub --db_host="$HOST" --db_user="$USER" --db_password="$PASSWORD" --no-http --max-cron-threads=0 --log-level=error'
+```
+
+Bảng giá công khai tại `/petcare/services` đọc các quy tắc giá đang có hiệu lực trong Odoo. Git chỉ chuyển mã nguồn và script; mỗi máy cần chạy script trên cơ sở dữ liệu demo của mình để có cùng mức giá.
+
 Script thêm hồ sơ `[DEMO] Milo`, hai dịch vụ, bảng giá thử và lịch trong bảy ngày tiếp theo; dữ liệu thử mang nhãn `[DEMO]`. Chạy lại không tạo bản sao cho cùng mã và cùng thời gian. Script chỉ chạy trên cơ sở dữ liệu có tên được chỉ định trong file và không xóa hồ sơ, đơn hàng hoặc lịch sẵn có. Các trang đặt lịch demo cũ và grooming mới vẫn dùng các bản ghi riêng; đây không phải bằng chứng hai luồng đã tích hợp thanh toán hoàn chỉnh.
 
 Trên `/grooming/book`, chọn dịch vụ → ngày → giờ, sau đó gửi lịch. Nếu bộ chọn không tải, danh sách khung giờ gốc vẫn được giữ; cần kiểm tra đã nâng cấp `petcare_grooming`, khởi động lại Odoo và tải lại trang.

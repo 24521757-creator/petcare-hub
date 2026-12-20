@@ -16,6 +16,10 @@ legacy = env['petcare.demo.pet'].sudo().search([('name', '=', pet_name), ('owner
 if not legacy:
     env['petcare.demo.pet'].sudo().create({'name': pet_name, 'owner_id': user.partner_id.id, 'species': 'dog', 'weight': 8, 'notes': 'Hồ sơ giả để kiểm thử.'})
 today = datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date()
+price_tiers = {
+    'PCH-DEMO-BATH': ((0, 5, 180000), (5, 12, 250000), (12, 200, 340000)),
+    'PCH-DEMO-TRIM': ((0, 5, 280000), (5, 12, 380000), (12, 200, 490000)),
+}
 for code, title, price in [('PCH-DEMO-BATH', '[DEMO] Tắm và vệ sinh cơ bản', 180000), ('PCH-DEMO-TRIM', '[DEMO] Cắt tỉa lông', 280000)]:
     products = env['product.template'].sudo().search([('default_code', '=', code)])
     if len(products) > 1:
@@ -26,7 +30,8 @@ for code, title, price in [('PCH-DEMO-BATH', '[DEMO] Tắm và vệ sinh cơ b�
     for species in ('dog', 'cat'):
         domain = [('service_id', '=', service.id), ('currency_id', '=', company.currency_id.id), ('species', '=', species), ('active', '=', True)]
         if not env['petcare.service.price'].sudo().search_count(domain):
-            env['petcare.service.price'].sudo().create({'service_id': service.id, 'currency_id': company.currency_id.id, 'species': species, 'min_weight': 0, 'max_weight': 200, 'price': price, 'effective_from': today})
+            for min_weight, max_weight, tier_price in price_tiers[code]:
+                env['petcare.service.price'].sudo().create({'service_id': service.id, 'currency_id': company.currency_id.id, 'species': species, 'min_weight': min_weight, 'max_weight': max_weight, 'price': tier_price, 'effective_from': today})
     for days in range(1, 8):
         day = today + timedelta(days=days)
         for hour in (9, 14):
