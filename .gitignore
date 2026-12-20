@@ -237,3 +237,8 @@ postgres-data/
 .DS_Store
 Thumbs.db
 ~$*
+docs/data_mapping/odoo_existing_ids_LOCAL.csv
+docs/data_mapping/odoo_pilot_import_TEST_COPY_ONLY.csv
+docs/data_mapping/odoo_public_category_ids_LOCAL.csv
+docs/data_mapping/odoo_attribute_value_ids_LOCAL.csv
+docs/data_mapping/odoo_new_product_import_TEST_COPY_ONLY.csv

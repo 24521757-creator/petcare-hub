@@ -1,0 +1,204 @@
+"""Map a genuinely new crawled product to an Odoo CSV for a test database.
+
+The committed preview is portable. The import CSV contains database-specific
+numeric category/attribute IDs and is deliberately ignored by Git.
+"""
+
+import argparse
+import csv
+import json
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "docs" / "data_mapping"
+PIPELINE_DIR = ROOT / "scripts" / "product_pipeline"
+TEMPLATE = DATA_DIR / "odoo_product_import_template.csv"
+RULES = PIPELINE_DIR / "live_category_map.json"
+SEED = ROOT / "addons" / "seed_data"
+
+IMPORT_FIELDS = (
+    "id", "name", "default_code", "list_price", "public_categ_ids/.id",
+    "petcare_source_price", "petcare_source_url", "petcare_source_currency",
+    "petcare_exchange_rate", "attribute_line_ids/attribute_id",
+    "attribute_line_ids/value_ids/.id",
+)
+
+
+def read_csv(path):
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        return reader.fieldnames, list(reader)
+
+
+def read_local_ids(path, key_field):
+    headers, rows = read_csv(path)
+    if headers != [key_field, "id"]:
+        raise ValueError(f"Sai cấu trúc file ID: {path}")
+    result = {}
+    for row in rows:
+        key, value = row[key_field].strip(), row["id"].strip()
+        if not key or not value.isdigit() or key in result:
+            raise ValueError(f"ID trống, sai hoặc trùng trong {path}: {row}")
+        result[key] = value
+    return result
+
+
+def map_category(raw):
+    matches = [
+        rule for rule in json.loads(RULES.read_text(encoding="utf-8"))
+        if rule["source_site"] == raw["source_site"]
+        and raw["breadcrumbs"][:len(rule["breadcrumb_prefix"])]
+        == rule["breadcrumb_prefix"]
+    ]
+    if len(matches) != 1:
+        raise ValueError(
+            f"Cần xác nhận mapping danh mục cho {raw['source_site']}: "
+            f"{raw['breadcrumbs']}"
+        )
+    return matches[0]
+
+
+def validate_raw(raw):
+    source = raw.get("source_site")
+    source_id = str(raw.get("source_product_id") or "")
+    if source not in ("PetSmart", "Chewy") or not source_id.isdigit():
+        raise ValueError("Nguồn hoặc mã nguồn chưa hợp lệ")
+    if not raw.get("name_en") or not raw.get("breadcrumbs"):
+        raise ValueError("Thiếu tên hoặc breadcrumb để mapping")
+    if raw.get("source_currency") != "USD":
+        raise ValueError("Converter này chỉ hỗ trợ giá nguồn USD")
+    host = (urlsplit(raw.get("source_url") or "").hostname or "").lower()
+    expected_host = "petsmart.com" if source == "PetSmart" else "chewy.com"
+    if host not in (expected_host, "www." + expected_host):
+        raise ValueError("URL nguồn không khớp website đã chọn")
+    if source == "PetSmart" and source_id not in urlsplit(raw["source_url"]).path:
+        raise ValueError("SKU PetSmart không khớp URL")
+    if source == "Chewy" and not urlsplit(raw["source_url"]).path.endswith(
+        "/dp/" + source_id
+    ):
+        raise ValueError("ID Chewy không khớp URL")
+    try:
+        price = Decimal(str(raw["source_price"]))
+    except (KeyError, InvalidOperation) as error:
+        raise ValueError("Giá nguồn không hợp lệ") from error
+    if not price.is_finite() or price <= 0:
+        raise ValueError("Giá nguồn phải lớn hơn 0")
+    return source, source_id, price
+
+
+def check_existing_skus(sku, source, source_id, source_url):
+    for filename in ("products.json", "toys.json", "cat_catalog_extra.json"):
+        for product in json.loads((SEED / filename).read_text(encoding="utf-8")):
+            if product.get("sku") == sku:
+                raise ValueError(f"SKU đã có trong {filename}: {sku}")
+            old_url = product.get("source_url") or ""
+            if old_url.rstrip("/") == source_url.rstrip("/"):
+                raise ValueError(f"URL nguồn đã có trong {filename}: {old_url}")
+            old_host = (urlsplit(old_url).hostname or "").lower()
+            if source == "PetSmart" and old_host.endswith("petsmart.com"):
+                old_id = urlsplit(old_url).path.rsplit("-", 1)[-1].removesuffix(".html")
+            elif source == "Chewy" and old_host.endswith("chewy.com"):
+                old_id = urlsplit(old_url).path.rstrip("/").rsplit("/dp/", 1)[-1]
+            else:
+                old_id = ""
+            if old_id == source_id:
+                raise ValueError(f"Mã nguồn đã có trong {filename}: {source_id}")
+    local_ids = DATA_DIR / "odoo_existing_ids_LOCAL.csv"
+    if local_ids.exists():
+        headers, rows = read_csv(local_ids)
+        if headers != ["default_code", "id"]:
+            raise ValueError("File SKU đã có tại chỗ sai cấu trúc")
+        if any(row["default_code"] == sku for row in rows):
+            raise ValueError(f"SKU đã có trong file ID Odoo tại chỗ: {sku}")
+
+
+def write_rows(path, fields, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--raw", type=Path, required=True)
+    parser.add_argument("--rate", type=Decimal, required=True,
+                        help="Tỷ lệ USD/VND giả định cho bản thử; không phải tỷ giá hiện hành")
+    parser.add_argument("--preview", type=Path, required=True)
+    parser.add_argument("--import-csv", type=Path, required=True)
+    parser.add_argument("--category-ids", type=Path,
+                        default=DATA_DIR / "odoo_public_category_ids_LOCAL.csv")
+    parser.add_argument("--attribute-ids", type=Path,
+                        default=DATA_DIR / "odoo_attribute_value_ids_LOCAL.csv")
+    args = parser.parse_args()
+
+    if not args.rate.is_finite() or args.rate <= 0:
+        raise ValueError("Tỷ lệ quy đổi phải lớn hơn 0")
+    raw = json.loads(args.raw.read_text(encoding="utf-8-sig"))
+    source, source_id, source_price = validate_raw(raw)
+    category = map_category(raw)
+    sku = f"CRAWL-{source.upper()}-{source_id}"
+    check_existing_skus(sku, source, source_id, raw["source_url"])
+    external_id = f"petcare_crawl.{source.lower()}_{source_id}"
+    vnd = (source_price * args.rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+    category_ids = read_local_ids(args.category_ids, "category_path")
+    attribute_ids = read_local_ids(args.attribute_ids, "value_display")
+    category_id = category_ids.get(category["public_category"])
+    if not category_id:
+        raise ValueError("Chưa có ID danh mục trong Odoo bản sao")
+    attributes = [("Loài thú cưng", category["species"])]
+    if raw.get("brand"):
+        attributes.append(("Thương hiệu", raw["brand"].strip()))
+    for name, value in attributes:
+        if f"{name}: {value}" not in attribute_ids:
+            raise ValueError(f"Chưa có ID giá trị thuộc tính: {name}: {value}")
+
+    with TEMPLATE.open(encoding="utf-8-sig", newline="") as file:
+        preview_fields = next(csv.reader(file))
+    preview = {field: "" for field in preview_fields}
+    preview.update({
+        "id": external_id,
+        "name": raw["name_en"].strip(),
+        "default_code": sku,
+        "list_price": str(vnd),
+        "public_categ_ids": category["public_category"],
+        "petcare_source_price": str(source_price),
+        "petcare_source_url": raw["source_url"],
+        "petcare_source_currency": "USD",
+        "petcare_exchange_rate": str(args.rate),
+    })
+    preview_rows = []
+    import_rows = []
+    for index, (name, value) in enumerate(attributes):
+        preview_row = preview.copy() if index == 0 else dict.fromkeys(preview_fields, "")
+        preview_row["attribute_line_ids/attribute_id"] = name
+        preview_row["attribute_line_ids/value_ids"] = f"{name}: {value}"
+        preview_rows.append(preview_row)
+
+        import_row = dict.fromkeys(IMPORT_FIELDS, "")
+        if index == 0:
+            for field in ("id", "name", "default_code", "list_price",
+                          "petcare_source_price", "petcare_source_url",
+                          "petcare_source_currency", "petcare_exchange_rate"):
+                import_row[field] = preview[field]
+            import_row["public_categ_ids/.id"] = category_id
+        import_row["attribute_line_ids/attribute_id"] = name
+        import_row["attribute_line_ids/value_ids/.id"] = attribute_ids[f"{name}: {value}"]
+        import_rows.append(import_row)
+
+    write_rows(args.preview, preview_fields, preview_rows)
+    write_rows(args.import_csv, IMPORT_FIELDS, import_rows)
+    print(f"Nguồn: {source} {source_id}; SKU mới: {sku}")
+    print(f"Danh mục: {category['public_category']} (ID cục bộ {category_id})")
+    print(f"Giá: {source_price} USD × {args.rate} = {vnd} VND (tỷ lệ mẫu)")
+    print("Chưa có bằng chứng quy cách hoặc ảnh tải về: để trống các trường đó.")
+    print(f"Xem trước: {args.preview}")
+    print(f"CSV chỉ nhập vào bản sao: {args.import_csv}")
+    print("Trước khi nhập, tìm SKU trong Odoo bản sao để kiểm tra trùng.")
+
+
+if __name__ == "__main__":
+    main()

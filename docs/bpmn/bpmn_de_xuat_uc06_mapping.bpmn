@@ -1,0 +1,952 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_PetCareHub_ToBe" name="PETCARE HUB - Quy trình đề xuất" targetNamespace="https://github.com/24521757-creator/petcare-hub/bpmn" exporter="Camunda Modeler" exporterVersion="5.35.0">
+  <bpmn:process id="Process_Customer" name="Khách hàng" isExecutable="false">
+    <bpmn:startEvent id="C_P_Start" name="Nhu cầu mua sản phẩm">
+      <bpmn:outgoing>Flow_001</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="C_P_Merge" name="Chờ kết quả" />
+    <bpmn:endEvent id="C_P_End" name="Kết thúc mua hàng" />
+    <bpmn:userTask id="C_P_Browse" name="Tìm và chọn sản phẩm">
+      <bpmn:incoming>Flow_001</bpmn:incoming>
+      <bpmn:outgoing>Flow_002</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_P_Cart" name="Thêm vào giỏ">
+      <bpmn:incoming>Flow_002</bpmn:incoming>
+      <bpmn:outgoing>Flow_003</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_P_Checkout" name="Nhập địa chỉ, chọn giao hàng">
+      <bpmn:incoming>Flow_003</bpmn:incoming>
+      <bpmn:outgoing>Flow_004</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_P_Result" name="Xem kết quả đặt hàng">
+      <bpmn:incoming>Flow_007</bpmn:incoming>
+      <bpmn:outgoing>Flow_008</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_001" sourceRef="C_P_Start" targetRef="C_P_Browse" />
+    <bpmn:sequenceFlow id="Flow_006" sourceRef="C_P_COD" targetRef="C_P_Merge" />
+    <bpmn:sequenceFlow id="Flow_054" sourceRef="C_P_Stripe" targetRef="C_P_Merge" />
+    <bpmn:sequenceFlow id="Flow_007" sourceRef="C_P_Merge" targetRef="C_P_Result" />
+    <bpmn:sequenceFlow id="Flow_008" sourceRef="C_P_Result" targetRef="C_P_End" />
+    <bpmn:sequenceFlow id="Flow_005" sourceRef="C_P_Method" targetRef="C_P_Gateway" />
+    <bpmn:sequenceFlow id="Flow_052" name="COD" sourceRef="C_P_Gateway" targetRef="C_P_COD" />
+    <bpmn:sequenceFlow id="Flow_053" name="Stripe" sourceRef="C_P_Gateway" targetRef="C_P_Stripe" />
+    <bpmn:sequenceFlow id="Flow_003" sourceRef="C_P_Cart" targetRef="C_P_Checkout" />
+    <bpmn:sequenceFlow id="Flow_004" sourceRef="C_P_Checkout" targetRef="C_P_Method" />
+    <bpmn:sequenceFlow id="Flow_002" sourceRef="C_P_Browse" targetRef="C_P_Cart" />
+    <bpmn:userTask id="C_P_Method" name="Chọn cách thanh toán">
+      <bpmn:incoming>Flow_004</bpmn:incoming>
+      <bpmn:outgoing>Flow_005</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="C_P_Gateway" name="Cách thanh toán?" />
+    <bpmn:userTask id="C_P_COD" name="Xác nhận COD">
+      <bpmn:incoming>Flow_052</bpmn:incoming>
+      <bpmn:outgoing>Flow_006</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_P_Stripe" name="Nhập thẻ thử trên Stripe">
+      <bpmn:incoming>Flow_053</bpmn:incoming>
+      <bpmn:outgoing>Flow_054</bpmn:outgoing>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmn:process id="Process_Odoo" name="Hệ thống PETCARE HUB (Odoo 19)" isExecutable="false">
+    <bpmn:endEvent id="O_P_OutEnd" name="Chưa đặt hàng" />
+    <bpmn:endEvent id="O_P_FailEnd" name="Chưa thanh toán" />
+    <bpmn:sequenceFlow id="Flow_017" sourceRef="O_P_Start" targetRef="O_P_Catalog" />
+    <bpmn:sequenceFlow id="Flow_018" sourceRef="O_P_Catalog" targetRef="O_P_Cart" />
+    <bpmn:sequenceFlow id="Flow_060" name="Stripe" sourceRef="O_P_MethodGate" targetRef="O_P_InitStripe" />
+    <bpmn:sequenceFlow id="Flow_024" sourceRef="O_P_InitStripe" targetRef="O_P_WaitStripe" />
+    <bpmn:sequenceFlow id="Flow_025" sourceRef="O_P_WaitStripe" targetRef="O_P_PaidGate" />
+    <bpmn:sequenceFlow id="Flow_062" name="Thành công" sourceRef="O_P_PaidGate" targetRef="O_P_Confirm" />
+    <bpmn:sequenceFlow id="Flow_063" name="Lỗi / hủy" sourceRef="O_P_PaidGate" targetRef="O_P_Failed" />
+    <bpmn:sequenceFlow id="Flow_019" sourceRef="O_P_Cart" targetRef="O_P_Checkout" />
+    <bpmn:sequenceFlow id="Flow_020" sourceRef="O_P_Checkout" targetRef="O_P_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_021" sourceRef="O_P_CheckStock" targetRef="O_P_StockGate" />
+    <bpmn:sequenceFlow id="Flow_057" name="Đủ hàng" sourceRef="O_P_StockGate" targetRef="O_P_MethodGate" />
+    <bpmn:sequenceFlow id="Flow_058" name="Hết hàng" sourceRef="O_P_StockGate" targetRef="O_P_OutStock" />
+    <bpmn:sequenceFlow id="Flow_026" sourceRef="O_P_OutStock" targetRef="O_P_OutEnd" />
+    <bpmn:sequenceFlow id="Flow_059" name="COD" sourceRef="O_P_MethodGate" targetRef="O_P_COD" />
+    <bpmn:sequenceFlow id="Flow_061" sourceRef="O_P_COD" targetRef="O_P_Confirm" />
+    <bpmn:sequenceFlow id="Flow_022" sourceRef="O_P_Confirm" targetRef="O_P_Notify" />
+    <bpmn:sequenceFlow id="Flow_027" sourceRef="O_P_Failed" targetRef="O_P_FailEnd" />
+    <bpmn:sequenceFlow id="Flow_023" sourceRef="O_P_Notify" targetRef="O_P_End" />
+    <bpmn:serviceTask id="O_P_Cart" name="Cập nhật đơn nháp / giỏ">
+      <bpmn:incoming>Flow_018</bpmn:incoming>
+      <bpmn:outgoing>Flow_019</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_Checkout" name="Tính giao hàng và tổng tiền">
+      <bpmn:incoming>Flow_019</bpmn:incoming>
+      <bpmn:outgoing>Flow_020</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_CheckStock" name="Kiểm tra lại tồn kho">
+      <bpmn:incoming>Flow_020</bpmn:incoming>
+      <bpmn:outgoing>Flow_021</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_OutStock" name="Báo khách cập nhật giỏ">
+      <bpmn:incoming>Flow_058</bpmn:incoming>
+      <bpmn:outgoing>Flow_026</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:task id="O_P_WaitStripe" name="Chờ kết quả Stripe">
+      <bpmn:incoming>Flow_024</bpmn:incoming>
+      <bpmn:outgoing>Flow_025</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="O_P_Failed" name="Giữ đơn nháp để thử lại">
+      <bpmn:incoming>Flow_063</bpmn:incoming>
+      <bpmn:outgoing>Flow_027</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_Catalog" name="Hiển thị danh mục">
+      <bpmn:incoming>Flow_017</bpmn:incoming>
+      <bpmn:outgoing>Flow_018</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="O_P_Start" name="Yêu cầu mua hàng" />
+    <bpmn:exclusiveGateway id="O_P_StockGate" name="Còn hàng?" />
+    <bpmn:exclusiveGateway id="O_P_MethodGate" name="COD hay Stripe?" />
+    <bpmn:serviceTask id="O_P_COD" name="COD: giao dịch pending">
+      <bpmn:incoming>Flow_059</bpmn:incoming>
+      <bpmn:outgoing>Flow_061</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_Confirm" name="Xác nhận sale.order">
+      <bpmn:incoming>Flow_062</bpmn:incoming>
+      <bpmn:incoming>Flow_061</bpmn:incoming>
+      <bpmn:outgoing>Flow_022</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="O_P_Notify" name="Tạo phiếu kho, gửi xác nhận">
+      <bpmn:incoming>Flow_022</bpmn:incoming>
+      <bpmn:outgoing>Flow_023</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="O_P_End" name="Đơn đã xác nhận" />
+    <bpmn:exclusiveGateway id="O_P_PaidGate" name="Thanh toán thành công?" />
+    <bpmn:serviceTask id="O_P_InitStripe" name="Tạo giao dịch Stripe draft">
+      <bpmn:incoming>Flow_060</bpmn:incoming>
+      <bpmn:outgoing>Flow_024</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmn:process id="Process_Stripe" name="Stripe (test mode)" isExecutable="false">
+    <bpmn:startEvent id="T_P_Start" name="Giao dịch sản phẩm" />
+    <bpmn:endEvent id="T_P_End" name="Trả kết quả" />
+    <bpmn:sequenceFlow id="Flow_048" sourceRef="T_P_Start" targetRef="T_P_Process" />
+    <bpmn:sequenceFlow id="Flow_049" sourceRef="T_P_Process" targetRef="T_P_End" />
+    <bpmn:task id="T_P_Process" name="Xử lý thẻ thử">
+      <bpmn:incoming>Flow_048</bpmn:incoming>
+      <bpmn:outgoing>Flow_049</bpmn:outgoing>
+    </bpmn:task>
+  </bpmn:process>
+  <bpmn:process id="Process_ProductMapping" name="Quy trình dữ liệu sản phẩm đa nguồn" isExecutable="false">
+    <bpmn:startEvent id="PM_Start" name="Nguồn dữ liệu mới">
+      <bpmn:outgoing>PM_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="PM_Crawl" name="Crawl sản phẩm Chewy và PetSmart">
+      <bpmn:incoming>PM_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>PM_Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PM_Map" name="Chuẩn hóa và mapping theo mẫu Odoo">
+      <bpmn:incoming>PM_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>PM_Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="PM_Review" name="Duyệt nguồn, giá, danh mục và ảnh">
+      <bpmn:incoming>PM_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>PM_Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="PM_Import" name="Import vào CSDL sản phẩm Odoo">
+      <bpmn:incoming>PM_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>PM_Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PM_Consume" name="Cấp dữ liệu cho website và AI gợi ý">
+      <bpmn:incoming>PM_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>PM_Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="PM_End" name="Sản phẩm sẵn sàng">
+      <bpmn:incoming>PM_Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="PM_Flow_1" sourceRef="PM_Start" targetRef="PM_Crawl" />
+    <bpmn:sequenceFlow id="PM_Flow_2" sourceRef="PM_Crawl" targetRef="PM_Map" />
+    <bpmn:sequenceFlow id="PM_Flow_3" sourceRef="PM_Map" targetRef="PM_Review" />
+    <bpmn:sequenceFlow id="PM_Flow_4" sourceRef="PM_Review" targetRef="PM_Import" />
+    <bpmn:sequenceFlow id="PM_Flow_5" sourceRef="PM_Import" targetRef="PM_Consume" />
+    <bpmn:sequenceFlow id="PM_Flow_6" sourceRef="PM_Consume" targetRef="PM_End" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_PetCare_ToBe">
+    <bpmn:participant id="Participant_Customer" name="Khách hàng" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_Odoo" name="Hệ thống PETCARE HUB (Odoo 19)" processRef="Process_Odoo" />
+    <bpmn:participant id="Participant_Stripe" name="Stripe (test mode)" processRef="Process_Stripe" />
+    <bpmn:participant id="Participant_Grooming" name="UC-06 · Grooming" processRef="Process_Grooming" />
+    <bpmn:participant id="Participant_ProductMapping" name="Dữ liệu sản phẩm · Chewy / PetSmart → Odoo" processRef="Process_ProductMapping" />
+    <bpmn:messageFlow id="MessageFlow_03" name="Cập nhật giỏ" sourceRef="C_P_Cart" targetRef="O_P_Cart" />
+    <bpmn:messageFlow id="MessageFlow_04" name="Thông tin giao hàng" sourceRef="C_P_Checkout" targetRef="O_P_Checkout" />
+    <bpmn:messageFlow id="MessageFlow_06" name="Thông tin thẻ qua Stripe" sourceRef="C_P_Stripe" targetRef="T_P_Process" />
+    <bpmn:messageFlow id="MessageFlow_07" name="Yêu cầu tạo thanh toán" sourceRef="O_P_InitStripe" targetRef="T_P_Process" />
+    <bpmn:messageFlow id="MessageFlow_08" name="Kết quả thanh toán" sourceRef="T_P_Process" targetRef="O_P_WaitStripe" />
+    <bpmn:messageFlow id="MessageFlow_09" name="Kết quả đơn hàng" sourceRef="O_P_Notify" targetRef="C_P_Result" />
+    <bpmn:messageFlow id="MessageFlow_01" name="Yêu cầu xem sản phẩm" sourceRef="C_P_Browse" targetRef="O_P_Catalog" />
+    <bpmn:messageFlow id="MessageFlow_02" name="Thông tin sản phẩm" sourceRef="O_P_Catalog" targetRef="C_P_Browse" />
+    <bpmn:textAnnotation id="TextAnnotation_1n8hy2u">
+      <bpmn:text>Chưa có hồ sơ: tạo tại UC-04 rồi quay lại.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0qko0pc" associationDirection="None" sourceRef="G_Profile" targetRef="TextAnnotation_1n8hy2u" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Grooming" name="UC-06 Đặt lịch Grooming và thanh toán tại tiệm" isExecutable="false">
+    <bpmn:laneSet id="G_Lanes">
+      <bpmn:lane id="G_Lane_Staff" name="Nhân viên tại tiệm">
+        <bpmn:flowNodeRef>G_Accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_CancelEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_End</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Intake</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Collect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Perform</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_AgreedPrice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Quote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Cancel</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="G_Lane_Odoo" name="Hệ thống PETCARE HUB">
+        <bpmn:flowNodeRef>G_Available</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Estimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Conflict</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Confirm</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="G_Lane_Customer" name="Khách hàng">
+        <bpmn:flowNodeRef>G_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Browse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_SignIn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Profile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Read</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Visit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Book</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="G_Start" name="Nhu cầu Grooming">
+      <bpmn:outgoing>G_Flow_Start_Browse</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="G_Available" name="Đặt được?">
+      <bpmn:incoming>G_Flow_Check_Available</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Available_Confirm</bpmn:outgoing>
+      <bpmn:outgoing>G_Flow_Available_Conflict</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="G_Accept" name="Có thể làm và khách đồng ý giá?">
+      <bpmn:incoming>G_Flow_Quote_Accept</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Accept_Cancel</bpmn:outgoing>
+      <bpmn:outgoing>G_Flow_Accept_AgreedPrice</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="G_CancelEnd" name="Kết thúc lượt hẹn">
+      <bpmn:incoming>G_Flow_Cancel_CancelEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="G_End" name="Đã hoàn tất">
+      <bpmn:incoming>G_Flow_Collect_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="G_Flow_Start_Browse" sourceRef="G_Start" targetRef="G_Browse" />
+    <bpmn:sequenceFlow id="G_Flow_Browse_SignIn" sourceRef="G_Browse" targetRef="G_SignIn" />
+    <bpmn:sequenceFlow id="G_Flow_SignIn_Profile" sourceRef="G_SignIn" targetRef="G_Profile" />
+    <bpmn:sequenceFlow id="G_Flow_Profile_Estimate" sourceRef="G_Profile" targetRef="G_Estimate" />
+    <bpmn:sequenceFlow id="G_Flow_Estimate_Choose" sourceRef="G_Estimate" targetRef="G_Choose" />
+    <bpmn:sequenceFlow id="G_Flow_Conflict_Choose" sourceRef="G_Conflict" targetRef="G_Choose" />
+    <bpmn:sequenceFlow id="G_Flow_Choose_Book" sourceRef="G_Choose" targetRef="G_Book" />
+    <bpmn:sequenceFlow id="G_Flow_Book_Check" sourceRef="G_Book" targetRef="G_Check" />
+    <bpmn:sequenceFlow id="G_Flow_Check_Available" sourceRef="G_Check" targetRef="G_Available" />
+    <bpmn:sequenceFlow id="G_Flow_Available_Confirm" name="Có" sourceRef="G_Available" targetRef="G_Confirm" />
+    <bpmn:sequenceFlow id="G_Flow_Available_Conflict" name="Không" sourceRef="G_Available" targetRef="G_Conflict" />
+    <bpmn:sequenceFlow id="G_Flow_Confirm_Read" sourceRef="G_Confirm" targetRef="G_Read" />
+    <bpmn:sequenceFlow id="G_Flow_Visit_Intake" sourceRef="G_Visit" targetRef="G_Intake" />
+    <bpmn:sequenceFlow id="G_Flow_Intake_Quote" sourceRef="G_Intake" targetRef="G_Quote" />
+    <bpmn:sequenceFlow id="G_Flow_Quote_Accept" sourceRef="G_Quote" targetRef="G_Accept" />
+    <bpmn:sequenceFlow id="G_Flow_Accept_Cancel" name="Không" sourceRef="G_Accept" targetRef="G_Cancel" />
+    <bpmn:sequenceFlow id="G_Flow_Accept_AgreedPrice" name="Có" sourceRef="G_Accept" targetRef="G_AgreedPrice" />
+    <bpmn:sequenceFlow id="G_Flow_Cancel_CancelEnd" sourceRef="G_Cancel" targetRef="G_CancelEnd" />
+    <bpmn:sequenceFlow id="G_Flow_AgreedPrice_Perform" sourceRef="G_AgreedPrice" targetRef="G_Perform" />
+    <bpmn:sequenceFlow id="G_Flow_Perform_Collect" sourceRef="G_Perform" targetRef="G_Collect" />
+    <bpmn:sequenceFlow id="G_Flow_Collect_End" sourceRef="G_Collect" targetRef="G_End" />
+    <bpmn:userTask id="G_Browse" name="Xem dịch vụ cho chó và mèo">
+      <bpmn:incoming>G_Flow_Start_Browse</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Browse_SignIn</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_SignIn" name="Đăng nhập hoặc đăng ký">
+      <bpmn:incoming>G_Flow_Browse_SignIn</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_SignIn_Profile</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Profile" name="Chọn hồ sơ và dịch vụ phù hợp">
+      <bpmn:incoming>G_Flow_SignIn_Profile</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Profile_Estimate</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Choose" name="Chọn chuyên viên và giờ trống">
+      <bpmn:incoming>G_Flow_Estimate_Choose</bpmn:incoming>
+      <bpmn:incoming>G_Flow_Conflict_Choose</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Choose_Book</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="G_Flow_Read_Visit" sourceRef="G_Read" targetRef="G_Visit" />
+    <bpmn:userTask id="G_Read" name="Xem mã lịch đã xác nhận">
+      <bpmn:incoming>G_Flow_Confirm_Read</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Read_Visit</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="G_Visit" name="Đến tiệm theo giờ hẹn">
+      <bpmn:incoming>G_Flow_Read_Visit</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Visit_Intake</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="G_Intake" name="Tiếp nhận và kiểm tra tình trạng thú cưng">
+      <bpmn:incoming>G_Flow_Visit_Intake</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Intake_Quote</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Collect" name="Thu tiền và ghi nhận trong Odoo">
+      <bpmn:incoming>G_Flow_Perform_Collect</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Collect_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Perform" name="Làm dịch vụ, cập nhật đang thực hiện và hoàn thành">
+      <bpmn:incoming>G_Flow_AgreedPrice_Perform</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Perform_Collect</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_AgreedPrice" name="Lưu giá cuối và phụ phí đã chấp thuận">
+      <bpmn:incoming>G_Flow_Accept_AgreedPrice</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_AgreedPrice_Perform</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Quote" name="Trao đổi giá cuối và phụ phí nếu có">
+      <bpmn:incoming>G_Flow_Intake_Quote</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Quote_Accept</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="G_Cancel" name="Ghi nhận đổi hoặc hủy lịch">
+      <bpmn:incoming>G_Flow_Accept_Cancel</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Cancel_CancelEnd</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="G_Estimate" name="Tính giá ước tính từ hồ sơ và bảng giá">
+      <bpmn:incoming>G_Flow_Profile_Estimate</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Estimate_Choose</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="G_Book" name="Xem tóm tắt và bấm Đặt lịch">
+      <bpmn:incoming>G_Flow_Choose_Book</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Book_Check</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="G_Check" name="Kiểm tra lại sức chứa và lịch trùng">
+      <bpmn:incoming>G_Flow_Book_Check</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Check_Available</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="G_Conflict" name="Báo khách chọn chuyên viên hoặc giờ khác">
+      <bpmn:incoming>G_Flow_Available_Conflict</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Conflict_Choose</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="G_Confirm" name="Xác nhận lịch, cấp mã và báo nhân viên">
+      <bpmn:incoming>G_Flow_Available_Confirm</bpmn:incoming>
+      <bpmn:outgoing>G_Flow_Confirm_Read</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_PetCare_ToBe">
+    <bpmndi:BPMNPlane id="Plane_PetCare_ToBe" bpmnElement="Collaboration_PetCare_ToBe">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="2500" height="450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_P_Start_di" bpmnElement="C_P_Start">
+        <dc:Bounds x="260" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="235" y="218" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_P_Merge_di" bpmnElement="C_P_Merge" isMarkerVisible="true">
+        <dc:Bounds x="1870" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1864" y="151" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_P_End_di" bpmnElement="C_P_End">
+        <dc:Bounds x="2270" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2255" y="218" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0vcw4yz_di" bpmnElement="C_P_Browse">
+        <dc:Bounds x="395" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0lpc087_di" bpmnElement="C_P_Cart">
+        <dc:Bounds x="605" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_03czsqu_di" bpmnElement="C_P_Checkout">
+        <dc:Bounds x="825" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15blvnb_di" bpmnElement="C_P_Result">
+        <dc:Bounds x="2020" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0gscfn6_di" bpmnElement="C_P_Method">
+        <dc:Bounds x="1040" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_P_Gateway_di" bpmnElement="C_P_Gateway" isMarkerVisible="true">
+        <dc:Bounds x="1265" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1246" y="151" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11nqyvz_di" bpmnElement="C_P_COD">
+        <dc:Bounds x="1650" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jl9pkz_di" bpmnElement="C_P_Stripe">
+        <dc:Bounds x="1650" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_001_di" bpmnElement="Flow_001">
+        <di:waypoint x="296" y="200" />
+        <di:waypoint x="395" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_006_di" bpmnElement="Flow_006">
+        <di:waypoint x="1750" y="200" />
+        <di:waypoint x="1870" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_054_di" bpmnElement="Flow_054">
+        <di:waypoint x="1750" y="370" />
+        <di:waypoint x="1895" y="370" />
+        <di:waypoint x="1895" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_007_di" bpmnElement="Flow_007">
+        <di:waypoint x="1920" y="200" />
+        <di:waypoint x="2020" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_008_di" bpmnElement="Flow_008">
+        <di:waypoint x="2120" y="200" />
+        <di:waypoint x="2270" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_005_di" bpmnElement="Flow_005">
+        <di:waypoint x="1140" y="200" />
+        <di:waypoint x="1265" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_052_di" bpmnElement="Flow_052">
+        <di:waypoint x="1315" y="200" />
+        <di:waypoint x="1650" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1472" y="175" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_053_di" bpmnElement="Flow_053">
+        <di:waypoint x="1290" y="225" />
+        <di:waypoint x="1290" y="370" />
+        <di:waypoint x="1650" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1456" y="346" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_003_di" bpmnElement="Flow_003">
+        <di:waypoint x="705" y="200" />
+        <di:waypoint x="825" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_004_di" bpmnElement="Flow_004">
+        <di:waypoint x="925" y="200" />
+        <di:waypoint x="1040" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_002_di" bpmnElement="Flow_002">
+        <di:waypoint x="495" y="200" />
+        <di:waypoint x="605" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Odoo_di" bpmnElement="Participant_Odoo" isHorizontal="true">
+        <dc:Bounds x="160" y="660" width="2500" height="570" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_OutEnd_di" bpmnElement="O_P_OutEnd">
+        <dc:Bounds x="1562" y="972" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1543" y="1023" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_FailEnd_di" bpmnElement="O_P_FailEnd">
+        <dc:Bounds x="2562" y="972" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2539" y="1008" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jws71u_di" bpmnElement="O_P_Cart">
+        <dc:Bounds x="605" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0dsxe4s_di" bpmnElement="O_P_Checkout">
+        <dc:Bounds x="825" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1rj2gpp_di" bpmnElement="O_P_CheckStock">
+        <dc:Bounds x="1065" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1dhaa41_di" bpmnElement="O_P_OutStock">
+        <dc:Bounds x="1395" y="940" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_05b4p82_di" bpmnElement="O_P_WaitStripe">
+        <dc:Bounds x="1980" y="940" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1bayqw7_di" bpmnElement="O_P_Failed">
+        <dc:Bounds x="2355" y="940" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1sigbnn_di" bpmnElement="O_P_Catalog">
+        <dc:Bounds x="395" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_Start_di" bpmnElement="O_P_Start">
+        <dc:Bounds x="272" y="742" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="258" y="778" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_StockGate_di" bpmnElement="O_P_StockGate" isMarkerVisible="true">
+        <dc:Bounds x="1275" y="735" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1272" y="711" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_MethodGate_di" bpmnElement="O_P_MethodGate" isMarkerVisible="true">
+        <dc:Bounds x="1615" y="735" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1598" y="711" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_025q994_di" bpmnElement="O_P_COD">
+        <dc:Bounds x="1780" y="710" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1s98q1l_di" bpmnElement="O_P_Confirm">
+        <dc:Bounds x="2160" y="710" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_17a461o_di" bpmnElement="O_P_Notify">
+        <dc:Bounds x="2355" y="710" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_End_di" bpmnElement="O_P_End">
+        <dc:Bounds x="2562" y="742" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2538" y="778" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="O_P_PaidGate_di" bpmnElement="O_P_PaidGate" isMarkerVisible="true">
+        <dc:Bounds x="2185" y="965" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2167" y="1015" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_022fufw_di" bpmnElement="O_P_InitStripe">
+        <dc:Bounds x="1800" y="940" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_017_di" bpmnElement="Flow_017">
+        <di:waypoint x="308" y="760" />
+        <di:waypoint x="395" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_018_di" bpmnElement="Flow_018">
+        <di:waypoint x="495" y="760" />
+        <di:waypoint x="605" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_060_di" bpmnElement="Flow_060">
+        <di:waypoint x="1640" y="785" />
+        <di:waypoint x="1640" y="991" />
+        <di:waypoint x="1800" y="991" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1705" y="967" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_024_di" bpmnElement="Flow_024">
+        <di:waypoint x="1900" y="990" />
+        <di:waypoint x="1980" y="990" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_025_di" bpmnElement="Flow_025">
+        <di:waypoint x="2080" y="990" />
+        <di:waypoint x="2185" y="990" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_062_di" bpmnElement="Flow_062">
+        <di:waypoint x="2210" y="965" />
+        <di:waypoint x="2210" y="790" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2163" y="872" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_063_di" bpmnElement="Flow_063">
+        <di:waypoint x="2235" y="990" />
+        <di:waypoint x="2355" y="990" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2275" y="965" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_019_di" bpmnElement="Flow_019">
+        <di:waypoint x="705" y="760" />
+        <di:waypoint x="825" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_020_di" bpmnElement="Flow_020">
+        <di:waypoint x="925" y="760" />
+        <di:waypoint x="1065" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_021_di" bpmnElement="Flow_021">
+        <di:waypoint x="1165" y="760" />
+        <di:waypoint x="1275" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_057_di" bpmnElement="Flow_057">
+        <di:waypoint x="1325" y="760" />
+        <di:waypoint x="1615" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="735" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_058_di" bpmnElement="Flow_058">
+        <di:waypoint x="1300" y="785" />
+        <di:waypoint x="1300" y="991" />
+        <di:waypoint x="1395" y="991" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1327" y="967" width="45" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_026_di" bpmnElement="Flow_026">
+        <di:waypoint x="1495" y="990" />
+        <di:waypoint x="1562" y="990" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_059_di" bpmnElement="Flow_059">
+        <di:waypoint x="1665" y="760" />
+        <di:waypoint x="1780" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1711" y="735" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_061_di" bpmnElement="Flow_061">
+        <di:waypoint x="1880" y="760" />
+        <di:waypoint x="2160" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_022_di" bpmnElement="Flow_022">
+        <di:waypoint x="2260" y="760" />
+        <di:waypoint x="2355" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_027_di" bpmnElement="Flow_027">
+        <di:waypoint x="2455" y="990" />
+        <di:waypoint x="2562" y="990" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_023_di" bpmnElement="Flow_023">
+        <di:waypoint x="2455" y="760" />
+        <di:waypoint x="2562" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Stripe_di" bpmnElement="Participant_Stripe" isHorizontal="true">
+        <dc:Bounds x="170" y="1310" width="2490" height="195" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_P_Start_di" bpmnElement="T_P_Start">
+        <dc:Bounds x="1642" y="1392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1626" y="1428" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_P_End_di" bpmnElement="T_P_End">
+        <dc:Bounds x="2012" y="1392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2002" y="1428" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0so9qyq_di" bpmnElement="T_P_Process">
+        <dc:Bounds x="1800" y="1360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_048_di" bpmnElement="Flow_048">
+        <di:waypoint x="1678" y="1410" />
+        <di:waypoint x="1800" y="1410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_049_di" bpmnElement="Flow_049">
+        <di:waypoint x="1900" y="1410" />
+        <di:waypoint x="2012" y="1410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Grooming_di" bpmnElement="Participant_Grooming" isHorizontal="true">
+        <dc:Bounds x="160" y="1630" width="2500" height="870" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Lane_Customer_di" bpmnElement="G_Lane_Customer" isHorizontal="true">
+        <dc:Bounds x="190" y="1630" width="2470" height="275" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Lane_Odoo_di" bpmnElement="G_Lane_Odoo" isHorizontal="true">
+        <dc:Bounds x="190" y="1905" width="2470" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Lane_Staff_di" bpmnElement="G_Lane_Staff" isHorizontal="true">
+        <dc:Bounds x="190" y="2185" width="2470" height="315" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Start_di" bpmnElement="G_Start">
+        <dc:Bounds x="237" y="1747" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="231" y="1786" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Available_di" bpmnElement="G_Available" isMarkerVisible="true">
+        <dc:Bounds x="1555" y="1957" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1554" y="1929" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Accept_di" bpmnElement="G_Accept" isMarkerVisible="true">
+        <dc:Bounds x="2255" y="2235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2235" y="2201" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_CancelEnd_di" bpmnElement="G_CancelEnd">
+        <dc:Bounds x="2562" y="2242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2537" y="2281" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_End_di" bpmnElement="G_End">
+        <dc:Bounds x="1612" y="2392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1601" y="2431" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1miwelx_di" bpmnElement="G_Browse">
+        <dc:Bounds x="319" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1rg79mt_di" bpmnElement="G_SignIn">
+        <dc:Bounds x="499" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1uj3c1r_di" bpmnElement="G_Profile">
+        <dc:Bounds x="679" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1asbpqc_di" bpmnElement="G_Choose">
+        <dc:Bounds x="1029" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0q5bwv7_di" bpmnElement="G_Read">
+        <dc:Bounds x="1679" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1p5re5w_di" bpmnElement="G_Visit">
+        <dc:Bounds x="1879" y="1726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0housj4_di" bpmnElement="G_Intake">
+        <dc:Bounds x="1874" y="2219" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jmbvp9_di" bpmnElement="G_Collect">
+        <dc:Bounds x="1705" y="2369" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0pjduo3_di" bpmnElement="G_Perform">
+        <dc:Bounds x="1893" y="2367" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0u49mfu_di" bpmnElement="G_AgreedPrice">
+        <dc:Bounds x="2098" y="2369" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_04zm5vd_di" bpmnElement="G_Quote">
+        <dc:Bounds x="2055" y="2219" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1w3kqe3_di" bpmnElement="G_Cancel">
+        <dc:Bounds x="2369" y="2221" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_02eyevu_di" bpmnElement="G_Estimate">
+        <dc:Bounds x="679" y="1960" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0lyg4l2_di" bpmnElement="G_Book">
+        <dc:Bounds x="1270" y="1725" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0xozx2s_di" bpmnElement="G_Check">
+        <dc:Bounds x="1270" y="1942" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ivfg6a_di" bpmnElement="G_Conflict">
+        <dc:Bounds x="1270" y="2080" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0g6ur6d_di" bpmnElement="G_Confirm">
+        <dc:Bounds x="1679" y="1942" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="G_Flow_Start_Browse_di" bpmnElement="G_Flow_Start_Browse">
+        <di:waypoint x="273" y="1765" />
+        <di:waypoint x="319" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Browse_SignIn_di" bpmnElement="G_Flow_Browse_SignIn">
+        <di:waypoint x="419" y="1765" />
+        <di:waypoint x="499" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_SignIn_Profile_di" bpmnElement="G_Flow_SignIn_Profile">
+        <di:waypoint x="599" y="1765" />
+        <di:waypoint x="679" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Profile_Estimate_di" bpmnElement="G_Flow_Profile_Estimate">
+        <di:waypoint x="729" y="1806" />
+        <di:waypoint x="729" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Estimate_Choose_di" bpmnElement="G_Flow_Estimate_Choose">
+        <di:waypoint x="779" y="1999" />
+        <di:waypoint x="900" y="1999" />
+        <di:waypoint x="900" y="1765" />
+        <di:waypoint x="1029" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Conflict_Choose_di" bpmnElement="G_Flow_Conflict_Choose">
+        <di:waypoint x="1270" y="2116" />
+        <di:waypoint x="1079" y="2116" />
+        <di:waypoint x="1079" y="1806" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Choose_Book_di" bpmnElement="G_Flow_Choose_Book">
+        <di:waypoint x="1129" y="1764" />
+        <di:waypoint x="1270" y="1763" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Book_Check_di" bpmnElement="G_Flow_Book_Check">
+        <di:waypoint x="1320" y="1805" />
+        <di:waypoint x="1320" y="1942" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Check_Available_di" bpmnElement="G_Flow_Check_Available">
+        <di:waypoint x="1370" y="1982" />
+        <di:waypoint x="1555" y="1982" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Available_Confirm_di" bpmnElement="G_Flow_Available_Confirm">
+        <di:waypoint x="1605" y="1982" />
+        <di:waypoint x="1642" y="1982" />
+        <di:waypoint x="1642" y="1981" />
+        <di:waypoint x="1679" y="1981" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1650" y="1955" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Available_Conflict_di" bpmnElement="G_Flow_Available_Conflict">
+        <di:waypoint x="1580" y="2007" />
+        <di:waypoint x="1580" y="2116" />
+        <di:waypoint x="1370" y="2116" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1596" y="2048" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Confirm_Read_di" bpmnElement="G_Flow_Confirm_Read">
+        <di:waypoint x="1729" y="1942" />
+        <di:waypoint x="1729" y="1806" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Read_Visit_di" bpmnElement="G_Flow_Read_Visit">
+        <di:waypoint x="1779" y="1765" />
+        <di:waypoint x="1879" y="1765" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Visit_Intake_di" bpmnElement="G_Flow_Visit_Intake">
+        <di:waypoint x="1929" y="1806" />
+        <di:waypoint x="1929" y="2219" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Intake_Quote_di" bpmnElement="G_Flow_Intake_Quote">
+        <di:waypoint x="1974" y="2260" />
+        <di:waypoint x="2055" y="2260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Quote_Accept_di" bpmnElement="G_Flow_Quote_Accept">
+        <di:waypoint x="2155" y="2260" />
+        <di:waypoint x="2255" y="2260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Accept_Cancel_di" bpmnElement="G_Flow_Accept_Cancel">
+        <di:waypoint x="2305" y="2260" />
+        <di:waypoint x="2369" y="2260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2322" y="2232" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Accept_AgreedPrice_di" bpmnElement="G_Flow_Accept_AgreedPrice">
+        <di:waypoint x="2280" y="2285" />
+        <di:waypoint x="2280" y="2410" />
+        <di:waypoint x="2198" y="2410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2292" y="2344" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Cancel_CancelEnd_di" bpmnElement="G_Flow_Cancel_CancelEnd">
+        <di:waypoint x="2469" y="2260" />
+        <di:waypoint x="2562" y="2260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_AgreedPrice_Perform_di" bpmnElement="G_Flow_AgreedPrice_Perform">
+        <di:waypoint x="2098" y="2410" />
+        <di:waypoint x="1993" y="2410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Perform_Collect_di" bpmnElement="G_Flow_Perform_Collect">
+        <di:waypoint x="1893" y="2410" />
+        <di:waypoint x="1805" y="2410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="G_Flow_Collect_End_di" bpmnElement="G_Flow_Collect_End">
+        <di:waypoint x="1705" y="2410" />
+        <di:waypoint x="1648" y="2410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_0qko0pc_di" bpmnElement="Association_0qko0pc">
+        <di:waypoint x="779" y="1748" />
+        <di:waypoint x="850" y="1706" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_01_di" bpmnElement="MessageFlow_01">
+        <di:waypoint x="420" y="240" />
+        <di:waypoint x="420" y="720" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="317" y="561" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_02_di" bpmnElement="MessageFlow_02">
+        <di:waypoint x="460" y="720" />
+        <di:waypoint x="460" y="240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="476" y="561" width="67" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_03_di" bpmnElement="MessageFlow_03">
+        <di:waypoint x="670" y="240" />
+        <di:waypoint x="670" y="720" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="673" y="568" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_04_di" bpmnElement="MessageFlow_04">
+        <di:waypoint x="890" y="240" />
+        <di:waypoint x="890" y="720" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="915" y="561" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_06_di" bpmnElement="MessageFlow_06">
+        <di:waypoint x="1700" y="400" />
+        <di:waypoint x="1700" y="1290" />
+        <di:waypoint x="1817" y="1360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1587" y="1255" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_07_di" bpmnElement="MessageFlow_07">
+        <di:waypoint x="1850" y="1020" />
+        <di:waypoint x="1850" y="1360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1925" y="1255" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_08_di" bpmnElement="MessageFlow_08">
+        <di:waypoint x="1900" y="1369" />
+        <di:waypoint x="2030" y="1290" />
+        <di:waypoint x="2030" y="1020" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1765" y="1255" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_09_di" bpmnElement="MessageFlow_09">
+        <di:waypoint x="2420" y="710" />
+        <di:waypoint x="2420" y="325" />
+        <di:waypoint x="2085" y="325" />
+        <di:waypoint x="2085" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2206" y="294" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_1n8hy2u_di" bpmnElement="TextAnnotation_1n8hy2u">
+        <dc:Bounds x="850" y="1660" width="100" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_ProductMapping_di" bpmnElement="Participant_ProductMapping" isHorizontal="true">
+        <dc:Bounds x="160" y="2630" width="2500" height="285" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Start_di" bpmnElement="PM_Start">
+        <dc:Bounds x="290" y="2755" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Crawl_di" bpmnElement="PM_Crawl">
+        <dc:Bounds x="425" y="2722" width="230" height="100" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Map_di" bpmnElement="PM_Map">
+        <dc:Bounds x="760" y="2722" width="230" height="100" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Review_di" bpmnElement="PM_Review">
+        <dc:Bounds x="1095" y="2722" width="230" height="100" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Import_di" bpmnElement="PM_Import">
+        <dc:Bounds x="1430" y="2722" width="230" height="100" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_Consume_di" bpmnElement="PM_Consume">
+        <dc:Bounds x="1765" y="2722" width="230" height="100" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM_End_di" bpmnElement="PM_End">
+        <dc:Bounds x="2105" y="2755" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="PM_Flow_1_di" bpmnElement="PM_Flow_1">
+        <di:waypoint x="326" y="2772" />
+        <di:waypoint x="425" y="2772" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PM_Flow_2_di" bpmnElement="PM_Flow_2">
+        <di:waypoint x="655" y="2772" />
+        <di:waypoint x="760" y="2772" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PM_Flow_3_di" bpmnElement="PM_Flow_3">
+        <di:waypoint x="990" y="2772" />
+        <di:waypoint x="1095" y="2772" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PM_Flow_4_di" bpmnElement="PM_Flow_4">
+        <di:waypoint x="1325" y="2772" />
+        <di:waypoint x="1430" y="2772" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PM_Flow_5_di" bpmnElement="PM_Flow_5">
+        <di:waypoint x="1660" y="2772" />
+        <di:waypoint x="1765" y="2772" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PM_Flow_6_di" bpmnElement="PM_Flow_6">
+        <di:waypoint x="1995" y="2772" />
+        <di:waypoint x="2105" y="2772" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
