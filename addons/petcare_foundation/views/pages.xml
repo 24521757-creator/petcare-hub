@@ -578,6 +578,101 @@
   </template>
   <template id="product_cta_vi" inherit_id="website_sale.cta_wrapper" name="Nút thêm giỏ tiếng Việt"><xpath expr="//a[@id='add_to_cart']" position="replace"><a id="add_to_cart" role="button" href="#" t-attf-class="btn btn-primary js_check_product a-submit flex-grow-1" t-att-data-show-quantity="is_view_active('website_sale.product_quantity')" data-animation-selector=".o_wsale_product_images"><i class="fa fa-shopping-cart me-2"/>Thêm vào giỏ</a></xpath></template>
   <template id="all_products_vi" inherit_id="website_sale.all_products_link_name" name="Danh mục tiếng Việt"><xpath expr="//span" position="replace"><span>Tất cả sản phẩm</span></xpath></template>
+  <template id="auth_layout_petcare" inherit_id="website.login_layout" name="Giao diện tài khoản PetCare Hub" priority="30">
+    <xpath expr="//div[hasclass('oe_website_login_container')]" position="replace">
+      <t t-set="pc_auth_path" t-value="request.httprequest.path or '/web/login'"/>
+      <t t-set="pc_is_signup" t-value="'/web/signup' in pc_auth_path"/>
+      <t t-set="pc_is_reset" t-value="'/web/reset_password' in pc_auth_path"/>
+      <t t-set="pc_is_login" t-value="not pc_is_signup and not pc_is_reset"/>
+      <t t-set="pc_keep_q" t-value="keep_query() if keep_query else ''"/>
+      <div id="wrap" class="petcare-page pc-auth-page">
+        <t t-call="petcare_foundation.nav"/>
+        <div class="petcare-content pc-auth-wrap">
+          <section class="pc-auth-card">
+            <div t-if="not pc_is_reset and not token and (pc_is_signup or signup_enabled)" class="pc-auth-tabs" role="navigation" aria-label="Chuyển đổi Đăng nhập và Đăng ký">
+              <a t-att-href="'/web/login' + (('?' + pc_keep_q) if pc_keep_q else '')" t-attf-class="pc-auth-tab #{'is-active' if pc_is_login else ''}">Đăng nhập</a>
+              <a t-att-href="'/web/signup' + (('?' + pc_keep_q) if pc_keep_q else '')" t-attf-class="pc-auth-tab #{'is-active' if pc_is_signup else ''}">Đăng ký</a>
+            </div>
+
+            <div class="pc-auth-head">
+              <h1 t-if="pc_is_signup">Tạo tài khoản</h1>
+              <h1 t-elif="pc_is_reset">Đặt lại mật khẩu</h1>
+              <h1 t-else="">Đăng nhập</h1>
+              <p t-if="pc_is_signup">Điền thông tin bên dưới để tạo tài khoản mua sắm và đặt lịch tại PetCare Hub.</p>
+              <p t-elif="pc_is_reset">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</p>
+              <p t-else="">Nhập email và mật khẩu để truy cập tài khoản của bạn.</p>
+            </div>
+
+            <div class="oe_website_login_container" t-out="0"/>
+          </section>
+        </div>
+      </div>
+    </xpath>
+  </template>
+
+  <template id="auth_login_vi" inherit_id="web.login" name="Form Đăng nhập PetCare Hub" priority="25">
+    <xpath expr="//label[@for='login']" position="replace">
+      <label for="login" class="form-label">Địa chỉ Email</label>
+    </xpath>
+    <xpath expr="//input[@id='login']" position="attributes">
+      <attribute name="placeholder">Nhập địa chỉ email của bạn...</attribute>
+    </xpath>
+    <xpath expr="//input[@id='password']" position="attributes">
+      <attribute name="placeholder">Nhập mật khẩu...</attribute>
+    </xpath>
+    <xpath expr="//a[contains(@t-attf-href, '/web/reset_password')]" position="replace">
+      <a t-if="reset_password_enabled" class="pc-auth-forgot-link" tabindex="1" t-attf-href="/web/reset_password?{{ keep_query() }}">Quên mật khẩu?</a>
+    </xpath>
+    <xpath expr="//a[contains(@t-attf-href, '/web/signup')]" position="replace">
+      <div t-if="signup_enabled" class="pc-auth-switch-prompt">
+        <span>Bạn chưa có tài khoản?</span>
+        <a t-attf-href="/web/signup?{{ keep_query() }}">Đăng ký tài khoản mới →</a>
+      </div>
+    </xpath>
+  </template>
+
+  <template id="auth_signup_vi" inherit_id="auth_signup.signup" name="Form Đăng ký PetCare Hub" priority="25">
+    <xpath expr="//label[@for='name']" position="replace">
+      <label for="name" class="form-label">Họ và tên</label>
+    </xpath>
+    <xpath expr="//input[@id='name']" position="attributes">
+      <attribute name="placeholder">VD: Nguyễn Bạch Trâm</attribute>
+    </xpath>
+    <xpath expr="//label[@for='login']" position="replace">
+      <label for="login" class="form-label">Địa chỉ Email</label>
+    </xpath>
+    <xpath expr="//input[@id='login']" position="attributes">
+      <attribute name="placeholder">VD: bachtram@email.com</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('oe_login_buttons')]/button[@type='submit']" position="replace">
+      <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+    </xpath>
+    <xpath expr="//div[hasclass('oe_login_buttons')]/a[contains(@t-attf-href, '/web/login')]" position="replace">
+      <div class="pc-auth-switch-prompt">
+        <span>Bạn đã có tài khoản?</span>
+        <a t-attf-href="/web/login?{{ keep_query() }}">Đăng nhập ngay →</a>
+      </div>
+    </xpath>
+  </template>
+
+  <template id="auth_signup_fields_vi" inherit_id="auth_signup.fields" name="Trường mật khẩu Đăng ký PetCare Hub" priority="25">
+    <xpath expr="//input[@id='password']" position="attributes">
+      <attribute name="placeholder">Tạo mật khẩu...</attribute>
+    </xpath>
+    <xpath expr="//input[@id='confirm_password']" position="attributes">
+      <attribute name="placeholder">Nhập lại mật khẩu...</attribute>
+    </xpath>
+  </template>
+
+  <template id="auth_reset_password_vi" inherit_id="auth_signup.reset_password" name="Form Đặt lại mật khẩu PetCare Hub" priority="25">
+    <xpath expr="//input[@id='login']" position="attributes">
+      <attribute name="placeholder">Nhập địa chỉ email đã đăng ký...</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('oe_login_buttons')]/button[@type='submit']" position="replace">
+      <button type="submit" class="btn btn-primary">Gửi yêu cầu đặt lại mật khẩu</button>
+    </xpath>
+  </template>
+
   <template id="footer_petcare" inherit_id="website.layout" name="Chân trang PetCare">
     <xpath expr="//head" position="inside">
       <link rel="preconnect" href="https://fonts.googleapis.com"/>

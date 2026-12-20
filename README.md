@@ -3,6 +3,8 @@
 
 ## Bản chung cho cả nhóm
 
+**Giao diện đăng nhập và đăng ký:** sau khi pull bản mới, bảo đảm Odoo dùng thư mục `addons` vừa cập nhật, rồi nâng cấp mô-đun `petcare_foundation` trong Ứng dụng và tải lại trang. Giao diện cũng áp dụng cho trang đặt lại mật khẩu; khả năng đăng ký và gửi email phụ thuộc cấu hình Odoo của từng máy. Sao lưu cơ sở dữ liệu trước khi nâng cấp.
+
 Nhánh **`main`** tập hợp lịch sử các nhánh GitHub đã có tại thời điểm rà soát ngày 11/12/2026, bao gồm phần thanh toán / chứng từ, ba API, mã AI và mã đặt lịch đang làm. Có mã trên `main` không có nghĩa mọi chức năng đã được nghiệm thu hoặc tự hiện trong Odoo. Các nhánh cá nhân vẫn được giữ lại.
 
 | Phần việc | Người / phần phụ trách theo phân công | Nơi xem trong `main` | Tình trạng cần biết |

@@ -3918,3 +3918,275 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 .pc-slot-picker .pc-slot-radio-info span, .pc-slot-picker .pc-slot-cap { color: #678071; font-size: 11px; line-height: 1.3; }
 .pc-slot-picker .pc-slot-cap { padding: 0; background: transparent; }
 @media (max-width: 600px) { .pc-slot-days { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } .pc-slot-day-button { flex: 0 0 auto; } }
+
+/* ==========================================================================
+   GIAO DIỆN TÀI KHOẢN ĐƠN GIẢN, GỌN GÀNG (/web/login, /web/signup, /web/reset_password)
+   ========================================================================== */
+#wrap.pc-auth-page {
+  background: #f5f8f5;
+  min-height: 80vh;
+}
+
+#wrap.pc-auth-page .pc-auth-wrap {
+  width: min(100% - 32px, 500px);
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 40px 0 72px;
+}
+
+.pc-auth-card {
+  background: #ffffff;
+  border: 1px solid #dce7e0;
+  border-radius: 18px;
+  padding: clamp(26px, 3.2vw, 38px) clamp(22px, 3.4vw, 38px);
+  box-shadow: 0 10px 28px rgba(22, 58, 43, 0.06);
+}
+
+.pc-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #edf4ef;
+  border: 1px solid #dbe7df;
+  margin-bottom: 22px;
+}
+
+.pc-auth-tab {
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4b6558 !important;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pc-auth-tab:hover {
+  color: #183b2d !important;
+}
+
+.pc-auth-tab.is-active {
+  background: #ffffff;
+  color: #163729 !important;
+  box-shadow: 0 2px 8px rgba(22, 58, 43, 0.08);
+}
+
+.pc-auth-head {
+  margin-bottom: 20px;
+}
+
+.pc-auth-head h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #163729 !important;
+  margin: 0 0 6px;
+}
+
+.pc-auth-head p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #566c60;
+}
+
+/* Gỡ bỏ giới hạn 300px mặc định của form đăng nhập/đăng ký Odoo */
+.pc-auth-card .oe_website_login_container {
+  width: 100%;
+}
+
+.pc-auth-card :is(.oe_login_form, .oe_signup_form, .oe_reset_password_form) {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.pc-auth-card :is(.form-label, .col-form-label) {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1c3f30;
+  margin-bottom: 6px;
+}
+
+.pc-auth-card .form-control {
+  min-height: 45px;
+  padding: 10px 14px;
+  border: 1.5px solid #cfded5 !important;
+  border-radius: 10px !important;
+  background-color: #fbfdfc !important;
+  color: #163729 !important;
+  font-size: 14.5px;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.pc-auth-card .form-control::placeholder {
+  color: #8fa398;
+}
+
+.pc-auth-card .form-control:focus {
+  background-color: #ffffff !important;
+  border-color: #2e6c54 !important;
+  box-shadow: 0 0 0 3px rgba(46, 108, 84, 0.14) !important;
+}
+
+/* Khử nền xanh dương chói của Chrome Autofill trên ô Email & Mật khẩu */
+.pc-auth-card input.form-control:-webkit-autofill,
+.pc-auth-card input.form-control:-webkit-autofill:hover,
+.pc-auth-card input.form-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f4faf6 inset !important;
+  -webkit-text-fill-color: #163729 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Khối ô mật khẩu kèm nút con mắt hiện/ẩn (.input-group) liền mạch */
+.pc-auth-card .input-group {
+  border: 1.5px solid #cfded5;
+  border-radius: 10px;
+  background: #fbfdfc;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pc-auth-card .input-group:focus-within {
+  background: #ffffff;
+  border-color: #2e6c54;
+  box-shadow: 0 0 0 3px rgba(46, 108, 84, 0.14);
+}
+
+.pc-auth-card .input-group .form-control {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.pc-auth-card .input-group .o_show_password {
+  border: 0 !important;
+  background: transparent !important;
+  color: #567063 !important;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-auth-card .input-group .o_show_password:hover {
+  color: #163729 !important;
+  background: #eef6f1 !important;
+}
+
+.pc-auth-forgot-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e6c54 !important;
+}
+
+.pc-auth-forgot-link:hover {
+  color: #163729 !important;
+}
+
+.pc-auth-card .oe_login_buttons .btn-primary {
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  background-color: #2e6c54 !important;
+  border-color: #2e6c54 !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.pc-auth-card .oe_login_buttons .btn-primary:hover {
+  background-color: #1f503d !important;
+  border-color: #1f503d !important;
+}
+
+.pc-auth-switch-prompt {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #566c60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pc-auth-switch-prompt a,
+.pc-auth-card .oe_reset_password_form a,
+.pc-auth-card .oe_login_buttons a:not(.btn-primary):not(.list-group-item) {
+  color: #2e6c54 !important;
+  font-weight: 700;
+}
+
+.pc-auth-card .oe_reset_password_form .oe_login_buttons .d-flex {
+  justify-content: center !important;
+  margin-top: 12px !important;
+}
+
+.pc-auth-switch-prompt a:hover,
+.pc-auth-card .oe_reset_password_form a:hover {
+  color: #163729 !important;
+}
+
+/* Khối "- hoặc -" & Sử dụng khoá truy cập (Passkey) */
+.pc-auth-card .o_login_auth em {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7c9186 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px !important;
+}
+
+.pc-auth-card .o_login_auth em::before,
+.pc-auth-card .o_login_auth em::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2ebe5;
+}
+
+.pc-auth-card .o_login_auth .list-group-item {
+  border: 1.5px solid #d3e1d9 !important;
+  border-radius: 10px !important;
+  padding: 10px 16px !important;
+  color: #1c4634 !important;
+  font-size: 14px;
+  font-weight: 600;
+  background: #ffffff;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pc-auth-card .o_login_auth .list-group-item:hover {
+  background: #eef6f1;
+  border-color: #2e6c54 !important;
+}
+
+.pc-auth-card .o_login_auth .list-group-item i {
+  color: #2e6c54;
+}
+
+.pc-auth-card .alert-danger {
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: #fef1f2;
+  border-color: #f3c4c9;
+  color: #9b2230;
+  padding: 11px 14px;
+}
+
+.pc-auth-card .alert-success {
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: #eaf5ee;
+  border-color: #c2decb;
+  color: #1b4d37;
+  padding: 11px 14px;
+}
