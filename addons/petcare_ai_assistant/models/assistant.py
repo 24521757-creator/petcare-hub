@@ -37,6 +37,14 @@ def check_product_management(env):
         raise AccessError('UC-10: Staff chỉ xem sản phẩm; Admin mới được thêm, sửa hoặc lưu trữ.')
 
 
+def check_product_transaction_history(env, variants):
+    """Giữ sản phẩm/biến thể đã phát sinh dòng bán hàng hoặc dịch chuyển kho."""
+    ids = variants.ids
+    if ids and (env['sale.order.line'].sudo().search_count([('product_id', 'in', ids)], limit=1)
+                or env['stock.move'].sudo().search_count([('product_id', 'in', ids)], limit=1)):
+        raise UserError('Sản phẩm đã có lịch sử giao dịch. Hãy lưu trữ thay vì xóa.')
+
+
 def check_advice_access(env):
     if not (env.su or env.user.has_group('base.group_system')
             or env.user.has_group('petcare_ai_assistant.group_uc10_staff')):
@@ -111,10 +119,24 @@ class Product(models.Model):
 
     def write(self, vals):
         check_product_management(self.env)
+        if ({'active', 'is_published', 'website_published'} & vals.keys()
+                and not (self.env.su or self.env.user.has_group('base.group_system'))):
+            raise AccessError('UC-10: Chỉ Admin được thay đổi trạng thái sản phẩm.')
+        # Lưu trữ hoặc khôi phục luôn đưa sản phẩm về trạng thái chưa xuất bản.
+        if 'active' in vals:
+            changing = self.filtered(lambda product: product.active != vals['active'])
+            if changing:
+                changing_vals = dict(vals, is_published=False)
+                result = super(Product, changing).write(changing_vals)
+                remaining = self - changing
+                if remaining:
+                    result = super(Product, remaining).write(vals) and result
+                return result
         return super().write(vals)
 
     def unlink(self):
         check_product_management(self.env)
+        check_product_transaction_history(self.env, self.with_context(active_test=False).mapped('product_variant_ids'))
         return super().unlink()
 
     @api.constrains('pc_ai_enabled', 'pc_ai_species', 'pc_ai_coat', 'pc_ai_min_kg',
@@ -149,6 +171,7 @@ class ProductVariant(models.Model):
 
     def unlink(self):
         check_product_management(self.env)
+        check_product_transaction_history(self.env, self)
         return super().unlink()
 
 
