@@ -5,22 +5,87 @@
 
 **Giao diện đăng nhập và đăng ký:** sau khi pull bản mới, bảo đảm Odoo dùng thư mục `addons` vừa cập nhật, rồi nâng cấp mô-đun `petcare_foundation` trong Ứng dụng và tải lại trang. Giao diện cũng áp dụng cho trang đặt lại mật khẩu; khả năng đăng ký và gửi email phụ thuộc cấu hình Odoo của từng máy. Sao lưu cơ sở dữ liệu trước khi nâng cấp.
 
+**Ảnh hồ sơ thú cưng:** sao lưu cơ sở dữ liệu kèm filestore, pull `main` và bảo đảm Odoo dùng đúng thư mục `addons` đã cập nhật. Trong Odoo, bật chế độ nhà phát triển, vào **Ứng dụng**, xóa bộ lọc nếu cần, tìm `petcare_pet_profile` (PetCare Hub - Pet Profile) rồi chọn **Nâng cấp**; nếu chưa cài, chọn **Cài đặt**. Khởi động lại Odoo khi cần và tải lại trang. Trên website, vào **Hồ sơ thú cưng → Thêm thú cưng** hoặc **Chỉnh sửa**, tại **Ảnh của bé** chọn ảnh từ thiết bị rồi lưu. Hỗ trợ JPG, PNG hoặc WebP tối đa 5 MB; khi chỉnh sửa mà không chọn ảnh mới, ảnh cũ được giữ lại. Ảnh của từng hồ sơ lưu trong dữ liệu Odoo và không tự đi theo Git hoặc tự đồng bộ sang máy khác. Điện thoại cần truy cập được website Odoo để chọn ảnh từ điện thoại.
+
+**Giao diện thanh toán và ảnh minh họa:** pull `main`, sao lưu cơ sở dữ liệu kèm filestore và kiểm tra Odoo đang dùng thư mục `addons` mới. Nếu Odoo chạy từ thư mục khác, đồng bộ các tệp mã vừa cập nhật vào đúng thư mục đó, giữ cấu hình và dữ liệu riêng. Trong **Ứng dụng** ở chế độ nhà phát triển, tìm `petcare_payment_vi` và chọn **Nâng cấp**; nếu chưa cài thì chọn **Cài đặt**. Khởi động lại Odoo nếu cần, sau đó tải lại trang giỏ hàng, thanh toán và các trang có ảnh (có thể cần làm mới trình duyệt để bỏ ảnh đã lưu đệm). Sáu ảnh minh họa đi kèm code trong `addons/petcare_foundation/static/src/img/`; ảnh hồ sơ do khách tự tải lên và ảnh sản phẩm lưu trong dữ liệu Odoo được đồng bộ riêng qua cơ sở dữ liệu và filestore, không tự có chỉ nhờ pull code.
+
 Nhánh **`main`** tập hợp lịch sử các nhánh GitHub đã có tại thời điểm rà soát ngày 11/12/2026, bao gồm phần thanh toán / chứng từ, ba API, mã AI và mã đặt lịch đang làm. Có mã trên `main` không có nghĩa mọi chức năng đã được nghiệm thu hoặc tự hiện trong Odoo. Các nhánh cá nhân vẫn được giữ lại.
 
 | Phần việc | Người / phần phụ trách theo phân công | Nơi xem trong `main` | Tình trạng cần biết |
 | --- | --- | --- | --- |
 | Sản phẩm, tồn kho và API-02 | Xuân Dung | `data/`, `scripts/api_sync/sync_products_stock.py`, `scripts/api_sync/postman/API-02_Products_Stock.postman_collection.json` | Có bản sửa collection đã kiểm thử trên sản phẩm thử; cần có dữ liệu thử phù hợp trên máy sử dụng. |
 | Đơn hàng và API-01 | Phương Thùy | `scripts/api_sync/export_orders.py`, `scripts/api_sync/postman/API-01_Orders.postman_collection.json`, `scripts/api_sync/README.md` | Đã có mã và collection; kiểm tra bằng tài khoản, CSDL và đơn hàng của máy mình. |
-| Hồ sơ thú cưng | Nam Hiên | `addons/petcare_pet_profile/` | Hiện chỉ có tệp giữ chỗ, chưa có module chuẩn để cài. Cần bổ sung mã nguồn chính thức. |
+| Hồ sơ thú cưng | Nam Hiên | `addons/petcare_pet_profile/` | Đã có mô-đun hồ sơ; cập nhật và nâng cấp để sử dụng tính năng ảnh thú cưng. |
 | Đặt lịch grooming | Phương Thùy | `addons/petcare_grooming/` | Mã trên nhánh `codex/pt11-grooming` đang làm dở; cần module `petcare_pet_profile` ở trên trước khi cài và kiểm thử tích hợp. |
 | Quản trị / AI gợi ý | Thảo Nhi | `addons/petcare_ai_assistant/`, `docs/UC10/` | Có bản TN-08/TN-09; bản demo dùng hồ sơ `petcare.demo.pet`, chưa ghép với hồ sơ chuẩn. Xem README của module để cài và kiểm thử. |
 | Thanh toán, chứng từ và API-03 | Thùy Trâm | `addons/petcare_payment_vi/`, `addons/petcare_quotation/`, `addons/petcare_delivery_report/`, `scripts/api_sync/postman/API-03_Tracking.postman_collection.json` | Có mã giao diện, báo giá, phiếu giao và collection vận đơn. Cấu hình, đơn hàng và dữ liệu thử trên mỗi máy phải kiểm tra riêng. |
 
 Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection và `petcare_local.postman_environment.example.json`, rồi tự điền `base_url`, `db`, tài khoản và mật khẩu trên máy mình; không đưa mật khẩu lên GitHub. API-02 và API-03 có thao tác ghi: dùng sản phẩm / phiếu giao thử, đối chiếu kết quả trên Odoo. Lịch tự chạy và cách cấu hình API-03 xem `scripts/api_sync/API-03-huong-dan.md`; lịch chỉ chạy khi dịch vụ lịch được cấu hình và hoạt động.
 
+## Cài và demo ba API trên Postman
+
+### 1. Những gì cần chuẩn bị
+
+- Pull nhánh `main` mới nhất và mở Docker Desktop, khởi động Odoo theo hướng dẫn bên dưới. Kiểm tra `http://localhost:8070` mở được và đăng nhập được vào CSDL `petcare_hub`; nếu máy dùng cổng hoặc tên CSDL khác thì dùng thông số của máy đó.
+- Cần Postman Desktop và tài khoản Odoo có quyền phù hợp: đọc đơn cho API-01; đọc/ghi sản phẩm, tồn kho cho API-02; đọc/ghi phiếu giao cho API-03. Dùng **sản phẩm và phiếu thử** vì API-02 và API-03 có thao tác ghi.
+- GitHub đã có ba collection, môi trường mẫu, script, file đầu vào mẫu và cấu hình lịch. **Không cần xin thêm các file này** sau khi pull. Những thứ không nằm trên GitHub là CSDL/filestore của máy Trâm, tài khoản và mật khẩu thật, cùng log phát sinh trên từng máy.
+- Nếu cần cùng dữ liệu và ảnh demo ban đầu, nhận riêng `petcare_demo_nhom_20261218_moi.zip` từ Trâm, sau đó sao lưu dữ liệu đang dùng và khôi phục theo [hướng dẫn đồng bộ demo](docs/huong_dan_dong_bo_demo_odoo.md). Không đưa bản dữ liệu hoặc mật khẩu lên GitHub; dữ liệu demo đã lược bớt một phần dữ liệu cá nhân và không tự đồng bộ về sau. Mật khẩu Odoo demo nhận riêng từ Trâm, không dùng mật khẩu Gmail hay khóa Stripe.
+
+### 2. Import và thiết lập Postman
+
+1. Trong Postman chọn **Import → Files**, mở thư mục `scripts/api_sync/postman/` và import bốn file:
+   - `API-01_Orders.postman_collection.json`
+   - `API-02_Products_Stock.postman_collection.json`
+   - `API-03_Tracking.postman_collection.json`
+   - `petcare_local.postman_environment.example.json`
+2. Trong **Environments**, mở và chọn môi trường `petcare_local`. Điền `base_url`, `db`, `login` và `password` theo Odoo của mình; giữ mật khẩu ở giá trị cục bộ/Secret, không chia sẻ hoặc commit. Để `uid` trống; bước đăng nhập sẽ điền. Mẫu môi trường chung chỉ khai báo thêm biến đơn hàng, vì vậy với API-03 cần tự thêm `picking_name`, `picking_id`, `tracking_number`, `expect_missing` vào môi trường. Đặt `expect_missing` là `false` cho ca thông thường. Có thể để `picking_id` trống để bước tìm phiếu điền.
+3. Với API-02, trong **Variables** của collection kiểm tra `sku`, `control_sku`, `new_price`, `counted_qty`. Giá trị mẫu lần lượt là `PCH-TN09-TEST-A`, `PCH-TN09-TEST-B`, `100000`, `5`; xác nhận hai SKU thử tồn tại trên Odoo và không dùng hàng thật. Nếu môi trường của mình có biến trùng tên, kiểm tra giá trị thực tế được Postman sử dụng trước khi gửi.
+4. Các request dùng `POST {{base_url}}/jsonrpc`. Sau mỗi request kiểm tra **Body** và **Test Results**: phản hồi HTTP 200 vẫn có thể chứa lỗi JSON-RPC. Nếu có lỗi hoặc bộ chạy dừng, kiểm tra quyền, biến và thông báo; không bỏ qua bước lỗi.
+
+### 3. Chạy từng collection và đối chiếu Odoo
+
+**API-01 — Đơn hàng (Phương Thùy):** trong Odoo vào **Bán hàng → Đơn hàng**, mở một đơn đã xác nhận. Trên Postman gửi lần lượt `01 Đăng nhập` → `02 Đọc đơn đã xác nhận` → `03 Đọc dòng sản phẩm của đơn`. Đối chiếu mã đơn, khách, tổng tiền và dòng hàng. Xem thêm [hướng dẫn API-01](scripts/api_sync/README.md).
+
+**API-02 — Giá và tồn (Xuân Dung):** trong Odoo vào **Tồn kho → Sản phẩm**, mở SKU thử và ghi nhận giá, tồn trước khi chạy. Trong collection chọn **luồng chính A** và chạy các request theo thứ tự bằng **Run → Run manually**, hoặc gửi tuần tự: đăng nhập → tìm kho → tìm SKU và kiểm tra biến thể → đọc giá/tồn trước → ghi giá và số lượng kiểm kê → áp dụng tồn → đọc lại giá/tồn và sản phẩm đối chứng. Tải lại Odoo để đối chiếu. Ca SKU sai và ca gửi lại cùng số lượng cần chạy đúng hướng dẫn trong collection. Demo collection giới hạn một kho và sản phẩm có đúng một biến thể; không giả định mọi cấu hình kho đều tương thích.
+
+**API-03 — Vận đơn (Thùy Trâm):** trong Odoo vào **Tồn kho → Hoạt động → Giao hàng**, mở một phiếu **thử** và ghi lại mã vận đơn cũ. Trong Environment đặt `picking_name` là tên phiếu thử, `tracking_number` là mã thử như `PCH-API03-DEMO-001`, `expect_missing=false` và để `tracking_batch` trống nếu đang chạy một phiếu. Gửi `01 Đăng nhập` → `02 Tìm đúng mã phiếu giao` → `03 Ghi mã vận đơn` → `04 Đọc lại phiếu giao`; tải lại phiếu Odoo và đối chiếu. Trường ghi là `carrier_tracking_ref`; mã demo không chứng minh đã kết nối hãng vận chuyển. Ca phiếu sai phải dừng trước bước ghi. Xem [hướng dẫn API-03](scripts/api_sync/API-03-huong-dan.md).
+
+### 4. Bật lịch tự đồng bộ giá và tồn kho
+
+Lịch này thuộc phần triển khai của Trâm, nhưng **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Tác vụ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
+
+1. Mở `scripts/api_sync/cron/products_demo.json`. Mẫu chứa SKU thử `PCH-TN09-TEST-A`, giá `100000`, tồn đếm `5`. Đây là **số tuyệt đối**, không phải dữ liệu tự lấy từ nhà cung cấp: mỗi lần chạy có thể đưa giá/tồn về các giá trị này. Chỉ dùng cho demo và kiểm tra đúng dữ liệu trước khi bật.
+2. Từ thư mục gốc dự án trong PowerShell, xác nhận Odoo đã chạy và mạng Docker `petcare_hub_default` tồn tại. Mạng, tên container Odoo hoặc cơ sở dữ liệu khác phải được chỉnh cho đúng trong `scripts/api_sync/cron/compose.yaml` trước khi tiếp tục.
+3. Nhập tài khoản Odoo có quyền phù hợp khi được hỏi và **xem trước**, chưa ghi dữ liệu:
+
+```powershell
+$cred = Get-Credential -Message 'Nhập tài khoản Odoo cho đồng bộ kho'
+$env:ODOO_LOGIN = $cred.UserName
+$env:ODOO_PASSWORD = $cred.GetNetworkCredential().Password
+$cfg = 'scripts/api_sync/cron/compose.yaml'
+docker compose -p petcare-api03 -f $cfg run --rm --no-deps scheduler python /app/sync_products_stock.py --input /app/cron/products_demo.json --dry-run --log-file /proof/preflight.log
+```
+
+4. Chỉ khi kế hoạch đúng SKU, kho, giá và số lượng mới bật lịch. Kiểm tra container và lịch mà cron thực sự đã nạp:
+
+```powershell
+docker compose -p petcare-api03 -f $cfg up -d scheduler
+docker compose -p petcare-api03 -f $cfg ps
+docker compose -p petcare-api03 -f $cfg exec scheduler cat /tmp/crontabs/root
+```
+
+5. Sau một mốc giờ, kiểm tra `scripts/api_sync/cron/logs/cron.log` và `sync.log` trên máy chạy scheduler. Tìm `START`, kết quả đọc lại SKU và `END exit=0`. Nếu giá/tồn đã đúng, log có thể ghi giữ nguyên; trường hợp đó không chứng minh có thay đổi dữ liệu. Chạy tay hoặc `--dry-run` không chứng minh cron đã tự chạy theo giờ. Nếu sửa file `cron/root`, khởi động lại scheduler để nạp lịch mới.
+
+```powershell
+Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
+Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
+```
+
+Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
+
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 
-1. **Nam Hiên:** đưa module hồ sơ thú cưng chuẩn lên GitHub và ghi hướng dẫn cài, cấu hình, kiểm thử; hiện chưa thấy mã module này trong các nhánh đã rà.
+1. **Hồ sơ thú cưng:** kiểm tra phiên bản mô-đun đã cài và đối chiếu quyền, dữ liệu trên từng máy; mã `petcare_pet_profile` đã có trong kho.
 2. **Phương Thùy:** hoàn thiện và kiểm thử grooming sau khi có module hồ sơ chuẩn; mã hiện có được tác giả đánh dấu đang làm dở. Cập nhật hướng dẫn / kết quả theo bản hoàn thiện.
 3. **Thảo Nhi:** khi có hồ sơ chuẩn, đối chiếu và kiểm thử lại tích hợp AI với hồ sơ đó; trạng thái bản demo và các giới hạn đã ghi trong `addons/petcare_ai_assistant/README.md`.
 4. **Xuân Dung và Thùy Trâm:** kiểm tra lại dữ liệu thử, thông tin kết nối và lịch chạy trên máy sẽ demo; kết quả kiểm thử trên máy Trâm không tự chứng minh máy khác đã cấu hình xong. Việc nhóm duyệt kết quả API-02 / API-03 cần xác nhận trên bảng phân công.
@@ -46,7 +111,7 @@ Các bước phục hồi và kiểm tra chi tiết: [`docs/huong_dan_dong_bo_de
 
 | Thư mục / file | Nội dung |
 | --- | --- |
-| `addons/petcare_pet_profile/` | Thư mục chờ module hồ sơ thú cưng của Nam Hiên; hiện chưa có mã module chuẩn. |
+| `addons/petcare_pet_profile/` | Mô-đun hồ sơ thú cưng của Nam Hiên, bao gồm tính năng chọn ảnh trên website. |
 | `addons/petcare_grooming/` | Module đặt lịch grooming đang phát triển của Phương Thùy. |
 | `addons/petcare_ai_assistant/` | Module AI gợi ý theo hồ sơ demo của Thảo Nhi. |
 | `addons/petcare_payment_vi/` | Giao diện thanh toán tiếng Việt của PetCare Hub. |
@@ -178,3 +243,11 @@ Get-Content -Raw -Encoding UTF8 .\scripts\demo\du_lieu_grooming_demo.py | docker
 Script thêm hồ sơ `[DEMO] Milo`, hai dịch vụ, bảng giá thử và lịch trong bảy ngày tiếp theo; dữ liệu thử mang nhãn `[DEMO]`. Chạy lại không tạo bản sao cho cùng mã và cùng thời gian. Script chỉ chạy trên cơ sở dữ liệu có tên được chỉ định trong file và không xóa hồ sơ, đơn hàng hoặc lịch sẵn có. Các trang đặt lịch demo cũ và grooming mới vẫn dùng các bản ghi riêng; đây không phải bằng chứng hai luồng đã tích hợp thanh toán hoàn chỉnh.
 
 Trên `/grooming/book`, chọn dịch vụ → ngày → giờ, sau đó gửi lịch. Nếu bộ chọn không tải, danh sách khung giờ gốc vẫn được giữ; cần kiểm tra đã nâng cấp `petcare_grooming`, khởi động lại Odoo và tải lại trang.
+
+### Đồng bộ trạng thái giao dịch COD khi ghi nhận thu tiền
+
+Sau khi cập nhật mã nguồn và sao lưu cơ sở dữ liệu, cập nhật danh sách ứng dụng và cài mô-đun `petcare_cod_reconcile` trên từng máy. Nếu Odoo dùng thư mục addons khác thư mục Git, chép mô-đun này vào đúng thư mục addons đang chạy và khởi động lại Odoo trước khi cài.
+
+Với một đơn COD đã xác nhận, tạo và vào sổ hóa đơn, sau đó dùng **Ghi nhận thanh toán** với sổ nhật ký tiền mặt. Khi hóa đơn được thu đủ bằng tiền mặt và có thể đối chiếu rõ với một giao dịch COD của một đơn, giao dịch chuyển từ `pending` sang `done`. Thu thiếu vẫn `pending`; thu nhiều lần bằng tiền mặt sẽ chuyển khi thu đủ. Hủy đối soát khoản thu sẽ đưa giao dịch được mô-đun cập nhật về `pending`.
+
+Mô-đun chỉ xử lý các khoản ghi qua **Ghi nhận thanh toán** từ một hóa đơn và các khoản thu tiền mặt có thể đối chiếu rõ ràng. Các trường hợp phức tạp như nhiều đơn, nhiều giao dịch, nhiều hóa đơn, chiết khấu xóa nợ, hoặc đối soát bằng cách khác cần kiểm tra thủ công; mô-đun không tự sửa các giao dịch COD đã thu trước khi cài. Trạng thái `done` phản ánh khoản thu đã được ghi nhận, không tự tạo thêm khoản thu.

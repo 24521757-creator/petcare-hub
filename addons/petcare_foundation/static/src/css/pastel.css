@@ -3147,6 +3147,46 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   color: #c93b5b;
 }
 
+.pc-booking-page [data-pc-estimate] {
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid #a9cbb6;
+  border-left: 5px solid #2e6c54;
+  border-radius: 12px;
+  background: #edf6ef;
+}
+
+.pc-booking-page [data-pc-estimate] label {
+  color: #24543c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.pc-booking-page [data-pc-estimate-value] {
+  margin: 0;
+  color: #173b29;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pc-booking-page [data-pc-estimate][data-state="ready"] [data-pc-estimate-value] {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+}
+
+.pc-booking-page [data-pc-estimate][data-state="error"] [data-pc-estimate-value] {
+  color: #a32935;
+}
+
+.pc-booking-page [data-pc-estimate] small {
+  color: #526b5a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .pc-clean-form :is(.form-control, .form-select) {
   min-height: 46px;
   padding: 10px 14px;
@@ -3894,31 +3934,41 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
 .pc-slot-filters { display: grid; gap: 16px; margin-bottom: 10px; }
 .pc-slot-filter-group { display: grid; gap: 8px; }
 .pc-slot-filter-title { color: #234b39; font-size: 13px; font-weight: 700; }
-.pc-slot-services, .pc-slot-days { display: flex; flex-wrap: wrap; gap: 8px; }
-.pc-slot-filter-button, .pc-slot-day-button {
+.pc-slot-services { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-slot-filter-button {
   border: 1px solid #d2e2d8; border-radius: 9px; background: #fff;
   color: #365847; padding: 9px 13px; font-size: 13px; font-weight: 600;
-  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
-.pc-slot-filter-button:hover, .pc-slot-day-button:hover { background: #edf7f0; color: #1d5139; border-color: #77ae8f; }
-.pc-slot-filter-button[aria-pressed="true"], .pc-slot-day-button[aria-pressed="true"] { background: #2e6c54; border-color: #2e6c54; color: #fff; }
-.pc-slot-filter-button:focus-visible, .pc-slot-day-button:focus-visible { outline: 2px solid #2e6c54; outline-offset: 3px; }
-.pc-slot-picker .pc-slot-radio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 9px; }
+.pc-slot-filter-button:hover { background: #edf7f0; color: #1d5139; border-color: #77ae8f; }
+.pc-slot-filter-button[aria-pressed="true"] { background: #2e6c54; border-color: #2e6c54; color: #fff; }
+.pc-slot-filter-button:focus-visible, .pc-slot-day-button:focus-visible, .pc-slot-day-arrow:focus-visible { outline: 2px solid #2e6c54; outline-offset: 3px; }
+.pc-slot-day-nav { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
+.pc-slot-days { display: flex; gap: 8px; overflow-x: auto; padding: 4px; scrollbar-width: none; scroll-behavior: smooth; scroll-snap-type: x proximity; }
+.pc-slot-days::-webkit-scrollbar { display: none; }
+.pc-slot-day-arrow { width: 34px; height: 34px; border: 1px solid #a8c8b5; border-radius: 50%; background: #fff; color: #245c43; font-size: 26px; line-height: 1; cursor: pointer; transition: background-color .16s ease, border-color .16s ease; }
+.pc-slot-day-arrow:hover:not(:disabled) { background: #edf7f0; border-color: #2e6c54; }
+.pc-slot-day-arrow:disabled { opacity: .35; cursor: default; }
+.pc-slot-day-button { flex: 0 0 88px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; scroll-snap-align: start; border: 1px solid #c8dbce; border-radius: 10px; background: #fff; color: #234b39; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.pc-slot-day-button:hover { background: #f3f9f4; border-color: #60a17b; transform: translateY(-1px); }
+.pc-slot-day-button[aria-pressed="true"] { background: #eaf5ee; border: 2px solid #2e6c54; box-shadow: 0 0 0 3px rgba(46, 108, 84, .16); }
+.pc-slot-day-weekday { font-size: 11px; text-transform: uppercase; }
+.pc-slot-day-date { color: #174b33; font-size: 17px; line-height: 1.2; }
+.pc-slot-day-count { color: #648071; font-size: 11px; }
+.pc-slot-picker .pc-slot-radio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 9px; }
 .pc-slot-picker .pc-slot-radio-card {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
   padding: 12px 14px; border: 1px solid #d2e2d8; border-radius: 10px;
-  background: #fff; cursor: pointer; transition: border-color .16s ease, background-color .16s ease;
+  background: #fff; cursor: pointer; transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
-.pc-slot-picker .pc-slot-radio-card:hover { background: #f0f8f2; border-color: #80b394; }
-.pc-slot-picker .pc-slot-radio-card:has(input:checked) { background: #eaf5ee; border-color: #2e6c54; box-shadow: inset 0 0 0 1px #2e6c54; }
+.pc-slot-picker .pc-slot-radio-card:hover { background: #f0f8f2; border-color: #80b394; transform: translateY(-1px); }
+.pc-slot-picker .pc-slot-radio-card:has(input:checked) { background: #eaf5ee; border-color: #2e6c54; box-shadow: 0 0 0 3px rgba(46, 108, 84, .16), inset 0 0 0 1px #2e6c54; }
 .pc-slot-picker .pc-slot-radio-card:has(input:focus-visible) { outline: 2px solid #2e6c54; outline-offset: 3px; }
 .pc-slot-picker .pc-slot-radio-card input { position: absolute; opacity: 0; }
 .pc-slot-picker .pc-slot-radio-info { display: grid; gap: 2px; }
 .pc-slot-picker .pc-slot-radio-info strong { color: #1b4933; font-size: 17px; }
 .pc-slot-picker .pc-slot-radio-info span, .pc-slot-picker .pc-slot-cap { color: #678071; font-size: 11px; line-height: 1.3; }
 .pc-slot-picker .pc-slot-cap { padding: 0; background: transparent; }
-@media (max-width: 600px) { .pc-slot-days { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } .pc-slot-day-button { flex: 0 0 auto; } }
-
 /* ==========================================================================
    GIAO DIỆN TÀI KHOẢN ĐƠN GIẢN, GỌN GÀNG (/web/login, /web/signup, /web/reset_password)
    ========================================================================== */
@@ -4189,4 +4239,10 @@ body:has(.petcare-nav) .oe_product_cart .pc-card-cart-row {
   border-color: #c2decb;
   color: #1b4d37;
   padding: 11px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-slot-days { scroll-behavior: auto; }
+  .pc-slot-day-button, .pc-slot-picker .pc-slot-radio-card { transition: none; }
+  .pc-slot-day-button:hover, .pc-slot-picker .pc-slot-radio-card:hover { transform: none; }
 }

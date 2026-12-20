@@ -3,7 +3,7 @@ from odoo import fields, models
 
 BOOKING_STATES = [
     ("pending", "Chờ xác nhận"),
-    ("confirmed", "Chờ thanh toán"),
+    ("confirmed", "Đã xác nhận"),
     ("in_progress", "Đang thực hiện"),
     ("completed", "Hoàn thành"),
     ("cancelled", "Đã hủy"),

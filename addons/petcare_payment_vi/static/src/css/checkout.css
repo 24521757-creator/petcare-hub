@@ -24,12 +24,12 @@ body:has(#wrap.pc-cart) header#top {
     padding-bottom: 3.5rem;
 }
 
-/* Khung container căn giữa chuẩn, không bị tràn hay cắt chữ cột phải */
+/* Khung container rộng trải đều toàn màn hình, thẳng hàng 100% với thanh header, không để khoảng trống thừa hai bên */
 #wrap:is(.pc-checkout, .pc-cart) .o_website_sale_checkout_container {
     width: 100%;
-    max-width: 1340px !important;
+    max-width: 1820px !important;
     margin: 0 auto;
-    padding: 1.75rem clamp(16px, 3vw, 36px) 2rem !important;
+    padding: 1.65rem clamp(18px, 2.2vw, 36px) 2.5rem !important;
 }
 
 /* Thanh tiến trình Đơn hàng > Địa chỉ > Thanh toán (chỉ áp dụng trong vùng nội dung checkout, không đè chữ trắng trên thanh .petcare-nav) */
@@ -334,35 +334,36 @@ body:has(#wrap.pc-cart) header#top {
     border-radius: 10px;
 }
 
-/* Thẻ cam kết PetCare Hub kèm ảnh thú cưng dưới Tóm tắt đơn hàng */
+/* Thẻ cam kết PetCare Hub ảnh tràn sát viền bên trái (không lồng vòng tròn nhỏ) */
 .pc-checkout-trust {
     margin-top: 14px;
     background: #ffffff;
     border: 1px solid #dbe6df;
     border-radius: 16px;
-    padding: 15px 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: stretch;
     box-shadow: 0 6px 18px rgba(22, 58, 43, 0.04);
 }
 
-.pc-checkout-trust-photos {
-    display: flex;
-    flex-shrink: 0;
+.pc-checkout-trust-bleed {
+    min-height: 84px;
+    overflow: hidden;
 }
 
-.pc-checkout-trust-photos img {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
+.pc-checkout-trust-bleed img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border: 2.5px solid #ffffff;
-    box-shadow: 0 4px 10px rgba(22, 58, 43, 0.12);
+    display: block;
 }
 
-.pc-checkout-trust-photos img + img {
-    margin-left: -14px;
+.pc-checkout-trust-copy {
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .pc-checkout-trust-copy strong {
@@ -370,28 +371,14 @@ body:has(#wrap.pc-cart) header#top {
     font-size: 13.5px;
     font-weight: 700;
     color: #163729;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 
-.pc-checkout-trust-copy ul {
-    list-style: none;
-    padding: 0;
+.pc-checkout-trust-copy p {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.pc-checkout-trust-copy li {
     font-size: 12.5px;
-    color: #4f665b;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.pc-checkout-trust-copy i {
-    color: #2e6c54;
+    line-height: 1.45;
+    color: #536a5e;
 }
 
 /* Chia tỷ lệ 2 cột chuẩn xác trên máy tính (tránh tràn lề phải của offset-xl-1) */

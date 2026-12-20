@@ -22,7 +22,7 @@ class PetcareBooking(models.Model):
     state = fields.Selection(
     [
         ("pending", "Chờ xác nhận"),
-        ("confirmed", "Chờ thanh toán"),
+        ("confirmed", "Đã xác nhận"),
         ("in_progress", "Đang thực hiện"),
         ("completed", "Hoàn thành"),
         ("cancelled", "Đã hủy"),
@@ -54,7 +54,7 @@ class PetcareBooking(models.Model):
         default=lambda self: self.env.company.currency_id,
     )
     booked_price = fields.Monetary(
-        string="Giá tại thời điểm đặt",
+        string="Giá ước tính lúc đặt",
         currency_field="currency_id",
         required=True,
     )
@@ -125,7 +125,8 @@ class PetcareBooking(models.Model):
                 if not code:
                     raise UserError("Chưa cấu hình mã lịch hẹn.")
                 vals["name"] = code
-            vals["state"] = "pending"
+            vals["state"] = "confirmed"
+            vals["confirmed_at"] = fields.Datetime.now()
         self._check_capacity_and_lock(vals_list)
         currency = self.env.company.currency_id
         on_date = fields.Date.context_today(self)
@@ -142,10 +143,9 @@ class PetcareBooking(models.Model):
             vals["booked_price"] = rule.price
         bookings = super().create(vals_list)
         for booking in bookings:
-            booking.expires_at = booking.create_date + timedelta(minutes=15)
             self.env["petcare.booking.history"].create({
                 "booking_id": booking.id,
-                "to_state": "pending",
+                "to_state": "confirmed",
             })
         return bookings
     def action_confirm(self):

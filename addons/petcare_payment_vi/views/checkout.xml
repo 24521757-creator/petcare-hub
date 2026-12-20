@@ -97,16 +97,12 @@
         </xpath>
         <xpath expr="//div[hasclass('o_total_card')]" position="after">
             <div t-if="pc_checkout" class="pc-checkout-trust">
-                <div class="pc-checkout-trust-photos">
-                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=2" alt="Chó và mèo khỏe mạnh"/>
-                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi đáng yêu"/>
+                <div class="pc-checkout-trust-bleed">
+                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=3" alt="Chó và mèo khỏe mạnh"/>
                 </div>
                 <div class="pc-checkout-trust-copy">
-                    <strong>An tâm mua sắm tại PetCare Hub</strong>
-                    <ul>
-                        <li><i class="fa fa-check-circle" aria-hidden="true"/> Sản phẩm chính hãng cho chó &amp; mèo</li>
-                        <li><i class="fa fa-shield" aria-hidden="true"/> Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày</li>
-                    </ul>
+                    <strong>Cam kết từ PetCare Hub</strong>
+                    <p>Sản phẩm chính hãng cho chó mèo · Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày.</p>
                 </div>
             </div>
         </xpath>
@@ -117,16 +113,12 @@
         </xpath>
         <xpath expr="//div[hasclass('o_total_card')]" position="after">
             <div t-if="website_sale_order and website_sale_order.website_order_line" class="pc-checkout-trust">
-                <div class="pc-checkout-trust-photos">
-                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=2" alt="Chó và mèo khỏe mạnh"/>
-                    <img src="/petcare_foundation/static/src/img/pet-corgi-ball.jpg?v=2" alt="Bé cún Corgi đáng yêu"/>
+                <div class="pc-checkout-trust-bleed">
+                    <img src="/petcare_foundation/static/src/img/pet-meadow-duo.jpg?v=3" alt="Chó và mèo khỏe mạnh"/>
                 </div>
                 <div class="pc-checkout-trust-copy">
-                    <strong>An tâm mua sắm tại PetCare Hub</strong>
-                    <ul>
-                        <li><i class="fa fa-check-circle" aria-hidden="true"/> Sản phẩm chính hãng cho chó &amp; mèo</li>
-                        <li><i class="fa fa-shield" aria-hidden="true"/> Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày</li>
-                    </ul>
+                    <strong>Cam kết từ PetCare Hub</strong>
+                    <p>Sản phẩm chính hãng cho chó mèo · Đóng gói kỹ, hỗ trợ đổi trả trong 7 ngày.</p>
                 </div>
             </div>
         </xpath>

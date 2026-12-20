@@ -10,6 +10,7 @@
         "views/pet_views.xml",
         "views/portal_templates.xml",
     ],
+    "assets": {"web.assets_frontend": ["petcare_pet_profile/static/src/css/pet_photo.css"]},
     "installable": True,
     "application": False,
     "license": "LGPL-3",
