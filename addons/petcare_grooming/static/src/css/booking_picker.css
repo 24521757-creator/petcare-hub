@@ -1,0 +1,108 @@
+/* CSS riêng cho bộ chọn lịch Grooming. Nạp cùng JS khi nâng cấp module. */
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-nav {
+  gap: 12px;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-days {
+  gap: 16px;
+  padding: 7px;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid #2e6c54;
+  border-radius: 50%;
+  background: #2e6c54;
+  color: #fff;
+  line-height: 1;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-arrow svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-arrow:hover:not(:disabled) {
+  background: #1d5139;
+  border-color: #1d5139;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-arrow:disabled {
+  opacity: 1;
+  background: #77a58b;
+  border-color: #77a58b;
+  color: #fff;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-button {
+  flex: 0 0 82px;
+  min-height: 66px;
+  border: 2px solid #c1d8c8;
+  transform: none;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 100px);
+  justify-content: start;
+  gap: 16px;
+  padding: 7px;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-card {
+  box-sizing: border-box;
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+  min-height: 62px;
+  padding: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px solid #c1d8c8;
+  text-align: center;
+  transform: none;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-info {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-cap {
+  align-self: center;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-button:hover,
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-card:hover {
+  border-color: #60a17b;
+  box-shadow: 0 0 0 2px rgba(46, 108, 84, .12);
+  transform: none;
+}
+
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-button[aria-pressed="true"],
+#wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-card:has(input:checked) {
+  background: #eaf5ee;
+  border: 3px solid #2e6c54;
+  box-shadow: 0 0 0 4px rgba(46, 108, 84, .2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wrap.pc-editorial-canvas .pc-booking-page .pc-slot-day-button,
+  #wrap.pc-editorial-canvas .pc-booking-page .pc-slot-picker .pc-slot-radio-card {
+    transition: none;
+  }
+}
