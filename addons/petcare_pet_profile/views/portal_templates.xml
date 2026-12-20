@@ -150,13 +150,27 @@
                                 <span t-out="error"/>
                             </div>
 
-                            <form action="/my/pets/save" method="post" class="pc-clean-form">
+                            <form action="/my/pets/save" method="post" enctype="multipart/form-data" class="pc-clean-form">
                                 <input type="hidden" name="csrf_token"
                                        t-att-value="request.csrf_token()"/>
                                 <input t-if="pet" type="hidden" name="pet_id"
                                        t-att-value="pet.id"/>
 
                                 <div class="pc-form-grid">
+                                    <div class="pc-field pc-col-12 pc-pet-photo-field">
+                                        <label for="pc_pet_image">Ảnh của bé</label>
+                                        <div class="pc-pet-photo-row">
+                                            <div class="pc-pet-photo-preview">
+                                                <img t-if="pet and pet.image_1920" t-att-src="image_data_uri(pet.image_1920)" alt="Ảnh hiện tại của thú cưng"/>
+                                                <i t-else="" class="fa fa-paw" aria-hidden="true"/>
+                                            </div>
+                                            <div class="pc-pet-photo-input">
+                                                <input id="pc_pet_image" name="pet_image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control"/>
+                                                <small>Chọn ảnh từ thiết bị của bạn · JPG, PNG hoặc WebP · tối đa 5 MB.</small>
+                                                <small t-if="pet and pet.image_1920">Không chọn ảnh mới để giữ ảnh hiện tại.</small>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="pc-field pc-col-7">
                                         <label for="pc_pet_name">Tên thú cưng <span>*</span></label>
                                         <input id="pc_pet_name" name="name" class="form-control" required="required"

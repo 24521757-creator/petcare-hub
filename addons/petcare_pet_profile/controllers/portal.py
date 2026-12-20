@@ -3,6 +3,9 @@ from odoo.addons.petcare_foundation.controllers.website import PetcareWebsite
 from odoo.http import request
 from odoo.exceptions import ValidationError
 from werkzeug.exceptions import NotFound
+from PIL import Image, UnidentifiedImageError
+import base64
+import io
 import math
 
 
@@ -72,6 +75,23 @@ class PetProfilePortal(PetcareWebsite):
             if not math.isfinite(weight) or weight <= 0:
                 raise ValidationError("Cân nặng phải lớn hơn 0.")
 
+            image = request.httprequest.files.get("pet_image")
+            image_value = None
+            if image and image.filename:
+                image_bytes = image.stream.read(5 * 1024 * 1024 + 1)
+                if len(image_bytes) > 5 * 1024 * 1024:
+                    raise ValidationError("Ảnh không được lớn hơn 5 MB.")
+                try:
+                    with Image.open(io.BytesIO(image_bytes)) as picture:
+                        if picture.format not in ("JPEG", "PNG", "WEBP"):
+                            raise ValidationError("Vui lòng chọn ảnh JPG, PNG hoặc WebP.")
+                        if picture.width * picture.height > 20_000_000:
+                            raise ValidationError("Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.")
+                        picture.verify()
+                except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+                    raise ValidationError("Ảnh không hợp lệ. Vui lòng chọn ảnh JPG, PNG hoặc WebP.")
+                image_value = base64.b64encode(image_bytes)
+
             vals = {
                 "name": post.get("name", "").strip(),
                 "species": post.get("species"),
@@ -84,6 +104,8 @@ class PetProfilePortal(PetcareWebsite):
                 "coat_type": post.get("coat_type") or False,
                 "note": post.get("note", ""),
             }
+            if image_value is not None:
+                vals["image_1920"] = image_value
 
             with request.env.cr.savepoint():
                 if pet:
@@ -92,12 +114,12 @@ class PetProfilePortal(PetcareWebsite):
                     vals["customer_id"] = request.env.user.partner_id.id
                     self._pets().create(vals)
 
-        except (ValueError, ValidationError):
+        except (ValueError, ValidationError) as exc:
             return request.render(
                 "petcare_pet_profile.portal_pet_form",
                 {
                     "pet": pet,
-                    "error": "Thông tin không hợp lệ. Vui lòng kiểm tra lại.",
+                    "error": str(exc) if isinstance(exc, ValidationError) else "Thông tin không hợp lệ. Vui lòng kiểm tra lại.",
                     "values": post,
                 },
             )

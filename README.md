@@ -5,13 +5,15 @@
 
 **Giao diện đăng nhập và đăng ký:** sau khi pull bản mới, bảo đảm Odoo dùng thư mục `addons` vừa cập nhật, rồi nâng cấp mô-đun `petcare_foundation` trong Ứng dụng và tải lại trang. Giao diện cũng áp dụng cho trang đặt lại mật khẩu; khả năng đăng ký và gửi email phụ thuộc cấu hình Odoo của từng máy. Sao lưu cơ sở dữ liệu trước khi nâng cấp.
 
+**Ảnh hồ sơ thú cưng:** sao lưu cơ sở dữ liệu kèm filestore, pull `main` và bảo đảm Odoo dùng đúng thư mục `addons` đã cập nhật. Trong Odoo, bật chế độ nhà phát triển, vào **Ứng dụng**, xóa bộ lọc nếu cần, tìm `petcare_pet_profile` (PetCare Hub - Pet Profile) rồi chọn **Nâng cấp**; nếu chưa cài, chọn **Cài đặt**. Khởi động lại Odoo khi cần và tải lại trang. Trên website, vào **Hồ sơ thú cưng → Thêm thú cưng** hoặc **Chỉnh sửa**, tại **Ảnh của bé** chọn ảnh từ thiết bị rồi lưu. Hỗ trợ JPG, PNG hoặc WebP tối đa 5 MB; khi chỉnh sửa mà không chọn ảnh mới, ảnh cũ được giữ lại. Ảnh của từng hồ sơ lưu trong dữ liệu Odoo và không tự đi theo Git hoặc tự đồng bộ sang máy khác. Điện thoại cần truy cập được website Odoo để chọn ảnh từ điện thoại.
+
 Nhánh **`main`** tập hợp lịch sử các nhánh GitHub đã có tại thời điểm rà soát ngày 11/12/2026, bao gồm phần thanh toán / chứng từ, ba API, mã AI và mã đặt lịch đang làm. Có mã trên `main` không có nghĩa mọi chức năng đã được nghiệm thu hoặc tự hiện trong Odoo. Các nhánh cá nhân vẫn được giữ lại.
 
 | Phần việc | Người / phần phụ trách theo phân công | Nơi xem trong `main` | Tình trạng cần biết |
 | --- | --- | --- | --- |
 | Sản phẩm, tồn kho và API-02 | Xuân Dung | `data/`, `scripts/api_sync/sync_products_stock.py`, `scripts/api_sync/postman/API-02_Products_Stock.postman_collection.json` | Có bản sửa collection đã kiểm thử trên sản phẩm thử; cần có dữ liệu thử phù hợp trên máy sử dụng. |
 | Đơn hàng và API-01 | Phương Thùy | `scripts/api_sync/export_orders.py`, `scripts/api_sync/postman/API-01_Orders.postman_collection.json`, `scripts/api_sync/README.md` | Đã có mã và collection; kiểm tra bằng tài khoản, CSDL và đơn hàng của máy mình. |
-| Hồ sơ thú cưng | Nam Hiên | `addons/petcare_pet_profile/` | Hiện chỉ có tệp giữ chỗ, chưa có module chuẩn để cài. Cần bổ sung mã nguồn chính thức. |
+| Hồ sơ thú cưng | Nam Hiên | `addons/petcare_pet_profile/` | Đã có mô-đun hồ sơ; cập nhật và nâng cấp để sử dụng tính năng ảnh thú cưng. |
 | Đặt lịch grooming | Phương Thùy | `addons/petcare_grooming/` | Mã trên nhánh `codex/pt11-grooming` đang làm dở; cần module `petcare_pet_profile` ở trên trước khi cài và kiểm thử tích hợp. |
 | Quản trị / AI gợi ý | Thảo Nhi | `addons/petcare_ai_assistant/`, `docs/UC10/` | Có bản TN-08/TN-09; bản demo dùng hồ sơ `petcare.demo.pet`, chưa ghép với hồ sơ chuẩn. Xem README của module để cài và kiểm thử. |
 | Thanh toán, chứng từ và API-03 | Thùy Trâm | `addons/petcare_payment_vi/`, `addons/petcare_quotation/`, `addons/petcare_delivery_report/`, `scripts/api_sync/postman/API-03_Tracking.postman_collection.json` | Có mã giao diện, báo giá, phiếu giao và collection vận đơn. Cấu hình, đơn hàng và dữ liệu thử trên mỗi máy phải kiểm tra riêng. |
@@ -81,7 +83,7 @@ Tài khoản được truyền vào cấu hình container; người quản trị
 
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 
-1. **Nam Hiên:** đưa module hồ sơ thú cưng chuẩn lên GitHub và ghi hướng dẫn cài, cấu hình, kiểm thử; hiện chưa thấy mã module này trong các nhánh đã rà.
+1. **Hồ sơ thú cưng:** kiểm tra phiên bản mô-đun đã cài và đối chiếu quyền, dữ liệu trên từng máy; mã `petcare_pet_profile` đã có trong kho.
 2. **Phương Thùy:** hoàn thiện và kiểm thử grooming sau khi có module hồ sơ chuẩn; mã hiện có được tác giả đánh dấu đang làm dở. Cập nhật hướng dẫn / kết quả theo bản hoàn thiện.
 3. **Thảo Nhi:** khi có hồ sơ chuẩn, đối chiếu và kiểm thử lại tích hợp AI với hồ sơ đó; trạng thái bản demo và các giới hạn đã ghi trong `addons/petcare_ai_assistant/README.md`.
 4. **Xuân Dung và Thùy Trâm:** kiểm tra lại dữ liệu thử, thông tin kết nối và lịch chạy trên máy sẽ demo; kết quả kiểm thử trên máy Trâm không tự chứng minh máy khác đã cấu hình xong. Việc nhóm duyệt kết quả API-02 / API-03 cần xác nhận trên bảng phân công.
@@ -107,7 +109,7 @@ Các bước phục hồi và kiểm tra chi tiết: [`docs/huong_dan_dong_bo_de
 
 | Thư mục / file | Nội dung |
 | --- | --- |
-| `addons/petcare_pet_profile/` | Thư mục chờ module hồ sơ thú cưng của Nam Hiên; hiện chưa có mã module chuẩn. |
+| `addons/petcare_pet_profile/` | Mô-đun hồ sơ thú cưng của Nam Hiên, bao gồm tính năng chọn ảnh trên website. |
 | `addons/petcare_grooming/` | Module đặt lịch grooming đang phát triển của Phương Thùy. |
 | `addons/petcare_ai_assistant/` | Module AI gợi ý theo hồ sơ demo của Thảo Nhi. |
 | `addons/petcare_payment_vi/` | Giao diện thanh toán tiếng Việt của PetCare Hub. |
