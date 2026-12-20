@@ -10,7 +10,7 @@
   </template>
   <template id="website_assistant_panel" name="Trợ lý gợi ý">
     <html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-      <style>body{font:15px Arial,sans-serif;margin:20px;color:#264b3a}select,button{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #b7cbbf}button{background:#27644c;color:white;border:0;cursor:pointer}a{color:#27644c}pre{white-space:pre-wrap;font:inherit;line-height:1.5}li{margin:8px 0}</style>
+      <style>body{font:15px Arial,sans-serif;margin:20px;color:#264b3a}select,button{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #b7cbbf}button{background:#27644c;color:white;border:0;cursor:pointer}a{color:#27644c}pre{white-space:pre-wrap;font:inherit;line-height:1.5}.empty{background:#f2f7f3;border-radius:10px;padding:14px;line-height:1.45}.product{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px;border:1px solid #e1ebe4;border-radius:10px}.product img{width:54px;height:54px;object-fit:contain}.product a{font-weight:600}</style>
     </head><body><h3>🐾 Trợ lý gợi ý</h3>
       <p>Chọn hồ sơ thú cưng để xem tối đa 3 gợi ý phù hợp.</p>
       <t t-if="is_guest"><p><a href="/web/login?redirect=/my/pets" target="_top">Đăng nhập</a> để sử dụng trợ lý.</p></t>
@@ -18,13 +18,20 @@
       <t t-else=""><form action="/petcare/assistant" method="post">
         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
         <label for="assistant_pet">Thú cưng của bạn</label>
-        <select id="assistant_pet" name="pet_id" required="required"><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id"><t t-esc="pet.name"/></option></t></select>
+        <select id="assistant_pet" name="pet_id" required="required"><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id" t-att-selected="'selected' if selected_id == pet.id else None"><t t-esc="pet.name"/></option></t></select>
         <button type="submit">Lấy gợi ý</button>
       </form></t>
       <p t-if="error" role="alert"><t t-esc="error"/></p>
-      <t t-if="result"><p><strong><t t-esc="result['detail']"/></strong></p>
-        <ul><li t-foreach="result['products']" t-as="product"><a t-att-href="product.website_url" target="_top"><t t-esc="product.name"/></a></li></ul>
-        <pre><t t-esc="result['advice']"/></pre>
+      <t t-if="result"><div t-if="result['status'] == 'no_match'" class="empty" role="status">
+          <strong>Chưa tìm thấy sản phẩm phù hợp cho bé.</strong>
+          <p>Bạn kiểm tra lại thông tin thú cưng hoặc quay lại sau khi cửa hàng bổ sung sản phẩm nhé.</p>
+          <a href="/my/pets" target="_top">Xem hồ sơ thú cưng</a> · <a href="/shop" target="_top">Xem cửa hàng</a>
+        </div>
+        <t t-else=""><p><strong>Gợi ý dành cho bé</strong></p>
+          <div t-if="result['status'] == 'fallback'" class="empty">Tạm thời chưa kết nối được AI. Đây là gợi ý theo thông tin sản phẩm đã duyệt.</div>
+          <div class="product" t-foreach="result['products']" t-as="product"><img t-att-src="'/web/image/product.template/%s/image_128' % product.id" alt=""/><a t-att-href="product.website_url" target="_top"><t t-esc="product.name"/></a></div>
+          <pre><t t-esc="result['advice']"/></pre>
+        </t>
       </t>
       <p><small>Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</small></p>
     </body></html>

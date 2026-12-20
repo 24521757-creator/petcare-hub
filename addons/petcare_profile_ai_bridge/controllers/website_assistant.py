@@ -8,7 +8,7 @@ class WebsiteAssistant(http.Controller):
                 methods=['GET', 'POST'], csrf=True)
     def assistant(self, pet_id=None, **kwargs):
         user = request.env.user
-        values = {'pets': [], 'result': None, 'error': None,
+        values = {'pets': [], 'result': None, 'error': None, 'selected_id': None,
                   'is_guest': user._is_public()}
         if user._is_public():
             return request.render('petcare_profile_ai_bridge.website_assistant_panel', values)
@@ -21,6 +21,7 @@ class WebsiteAssistant(http.Controller):
                 pet = pets.filtered(lambda record: record.id == selected_id)
                 if not pet:
                     raise AccessError(_('Không tìm thấy hồ sơ thú cưng của bạn.'))
+                values['selected_id'] = selected_id
                 # Ownership is checked without sudo before using the internal engine.
                 company = request.website.company_id
                 wizard = request.env['petcare.profile.ai.advice'].sudo().with_company(company).with_context(
