@@ -1,0 +1,7 @@
+FROM odoo:19.0
+
+USER root
+COPY addons /mnt/extra-addons
+COPY scripts/render/start.py /opt/petcare/start.py
+USER odoo
+CMD ["python3", "/opt/petcare/start.py"]

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: petcare-hub-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /web/login
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: petcare-hub-demo-db
+          property: connectionString
+      - key: ODOO_MASTER_PASSWORD
+        generateValue: true
+
+databases:
+  - name: petcare-hub-demo-db
+    plan: free
+    postgresMajorVersion: "16"

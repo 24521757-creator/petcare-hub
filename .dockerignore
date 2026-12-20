@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+backups
+filestore
+odoo-data
+postgres-data
+*.dump
+*.zip
+*.log
+**/__pycache__
+**/*.pyc
