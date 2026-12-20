@@ -231,8 +231,7 @@ class Advice(models.TransientModel):
         if (self.company_id != self.env.company or not self.warehouse_id
                 or self.warehouse_id.company_id != self.env.company):
             raise UserError('Hãy chọn kho thuộc công ty đang làm việc trước khi lấy gợi ý.')
-        candidates = self.env['product.template'].with_context(
-            allowed_company_ids=[self.env.company.id]).search([
+        domain = [
             ('active', '=', True), ('sale_ok', '=', True), ('pc_ai_enabled', '=', True),
             ('website_published', '=', True),
             ('company_id', 'in', [False, self.env.company.id]),
@@ -242,7 +241,13 @@ class Advice(models.TransientModel):
             ('pc_ai_coat', 'in', [pet.pc_ai_coat, 'any']),
             ('pc_ai_min_kg', '<=', pet.weight),
             '|', ('pc_ai_max_kg', '=', 0), ('pc_ai_max_kg', '>=', pet.weight),
-        ], order='pc_ai_priority,id')
+        ]
+        if self.env.context.get('petcare_website_id'):
+            domain += [('website_id', 'in', [False, self.env.context['petcare_website_id']])]
+        if self.env.context.get('petcare_category_id'):
+            domain += [('public_categ_ids', 'child_of', self.env.context['petcare_category_id'])]
+        candidates = self.env['product.template'].with_context(
+            allowed_company_ids=[self.env.company.id]).search(domain, order='pc_ai_priority,id')
         selected = self.env['product.template']
         for product in candidates:
             if self._available_for_advice(product):

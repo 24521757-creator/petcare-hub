@@ -18,4 +18,4 @@ Hai sản phẩm khác được đối chiếu với trang của hãng, nhưng c
 
 ## Giới hạn kết quả
 
-Ba sản phẩm được hiển thị theo danh mục khi thiếu kết quả đã duyệt chỉ để tham khảo; không có xác nhận phù hợp hồ sơ hoặc tồn kho. Câu trả lời tự do của Gemini có thể sai và chưa được tự động đối chiếu từng phát biểu với nguồn. Chỉ các kết quả từ bộ lọc đã duyệt mới được đưa vào `verified_products` trong ngữ cảnh hỏi đáp.
+Trợ lý hiện tách hai thao tác: tìm sản phẩm vẫn chỉ dùng ứng viên đã duyệt và còn khả dụng; hỏi đáp chung có thể gọi Gemini ngay cả khi không có ứng viên và không gửi danh mục sản phẩm. Câu trả lời tự do có thể sai và chưa được đối chiếu từng phát biểu với nguồn; lời nhắc không bảo đảm AI luôn tuân thủ. Đây là thay đổi theo yêu cầu trải nghiệm hỏi đáp, vượt ra ngoài quyết định “không gọi AI khi không có ứng viên” trong hồ sơ UC-10; cần nhóm xác nhận và cập nhật tài liệu nếu giữ lại.

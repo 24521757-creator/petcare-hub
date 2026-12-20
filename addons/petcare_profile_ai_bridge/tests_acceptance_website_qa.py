@@ -8,9 +8,16 @@ from odoo.addons.petcare_profile_ai_bridge.controllers import website_assistant 
 
 
 def run():
+    assert module.WebsiteAssistant._question_intent('Mua đồ chơi cho chó 3 tuổi') == ('dog', 'toys')
+    assert module.WebsiteAssistant._question_intent('Gợi ý thức ăn cho mèo') == ('cat', 'food')
+    assert module.WebsiteAssistant._question_intent('Mèo cần ăn gì?') == ('cat', None)
+    assert module.WebsiteAssistant._question_intent('Chó và mèo chơi gì?')[0] is None
+    product = SimpleNamespace(id=123, name='fixture product', pc_ai_source_url='https://example.invalid')
     wizard = SimpleNamespace(
         pet_id=SimpleNamespace(species='cat', weight=4, pc_ai_coat='long'),
         product_ids=[],
+        _verified_sentences=lambda item: ['fact one', 'fact two', 'fact three'],
+        _validate_advice=lambda text, products: 'validated fixture answer',
         _api_config=lambda: {'provider': 'gemini', 'key': 'fixture-key', 'model': 'gemini-test'},
     )
     class Response:
@@ -23,14 +30,14 @@ def run():
             yield json.dumps({'candidates': [{'finishReason': 'STOP', 'content': {
                 'parts': [{'text': 'fixture answer'}]}}]}).encode()
 
-    results = []
+    results = ['question_species_and_category_intent']
     with patch.object(module, '_', lambda value: value), patch.object(
             module, 'request', SimpleNamespace(session={})), patch.object(
             module.requests, 'post', return_value=Response()) as post:
         ok, text = module.WebsiteAssistant()._answer_question(wizard, 'fixture question')
         assert ok and text == 'fixture answer'
         sent = json.loads(post.call_args.kwargs['json']['contents'][0]['parts'][0]['text'])
-        assert set(sent) == {'species', 'weight_kg', 'coat', 'verified_products', 'question'}
+        assert set(sent) == {'species', 'weight_kg', 'coat', 'question'}
         results.append('answer_and_minimal_context')
         ok, _ = module.WebsiteAssistant()._answer_question(wizard, 'again')
         assert not ok and post.call_count == 1
