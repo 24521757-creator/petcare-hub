@@ -76,6 +76,8 @@ Chạy trong thư mục gốc repo:
 python -B -X utf8 .\scripts\product_pipeline\convert_new_product.py `
   --raw .\docs\data_mapping\petsmart_5252899_new_live.json `
   --rate 25000 `
+  --existing-export "đường_dẫn_đến_CSV_Odoo_đủ_762_dòng" `
+  --expected-existing-count 762 `
   --preview .\docs\data_mapping\new_product_preview_DO_NOT_IMPORT.csv `
   --import-csv .\docs\data_mapping\odoo_new_product_import_TEST_COPY_ONLY.csv
 ```
@@ -89,13 +91,16 @@ chưa phải dữ liệu ảnh nhị phân để nhập vào `image_1920`; cần
 File xem trước giữ đúng cột của mẫu Odoo đã xuất. File `TEST_COPY_ONLY` dùng
 ID danh mục và giá trị thuộc tính của **bản sao** `petcare_hub_mapping_test`,
 vì các ID số này không đảm bảo giống trên máy của thành viên khác. File này
-được bỏ qua bởi Git. Trước khi nhập, tìm mã `CRAWL-PETSMART-5252899` và
-ID nguồn `5252899` trong Odoo bản sao, chọn **Kiểm thử** ở màn hình Import,
-chỉ bấm **Nhập** khi kết quả hợp lệ. Không dùng file này trên database gốc.
+được bỏ qua bởi Git. SKU mẫu `CRAWL-PETSMART-5252899` đã được nhập trên
+bản sao; không nhập lại. Với SKU khác, tìm mã và ID nguồn trên database đích,
+chọn **Kiểm thử** ở màn hình Import, chỉ bấm **Nhập** khi kết quả hợp lệ.
+Không dùng file mẫu này trên database gốc.
 
-Converter kiểm tra trùng SKU, URL và ID nguồn với 755 bản ghi seed. Nó chưa
-kết nối trực tiếp Odoo để kiểm tra mọi SKU đang có trong database; bước tìm
-trên Odoo trước khi nhập vẫn cần thực hiện. Dòng thuộc tính cho sản phẩm
+Converter kiểm tra trùng SKU, URL và ID nguồn với 755 bản ghi seed và, khi
+được cung cấp `--existing-export`, với CSV vừa xuất từ Odoo dùng chung.
+Nó chặn CSV thiếu trang nếu truyền `--expected-existing-count`. CSV là ảnh
+chụp tại thời điểm xuất, nên cần xuất mới và tìm trực tiếp trên Odoo ngay
+trước mỗi đợt nhập. Dòng thuộc tính cho sản phẩm
 **mới** đã được kiểm chứng với SKU mẫu trên bản sao. Phép thử trước đây
 cho thấy cập nhật thuộc tính của sản phẩm **đã có** có thể tạo liên kết trùng;
 không dùng CSV thuộc tính này để cập nhật sản phẩm cũ.
@@ -123,6 +128,18 @@ cách Việt hóa tên, quy cách và ảnh; kiểm tra trùng với database tr
 đợt nhập. Chewy có thể trả HTTP 429, vì vậy không mặc định crawler trực tiếp
 luôn thành công; có thể dùng HTML đã lưu hợp lệ và ghi rõ thời điểm lấy dữ
 liệu. Không tăng số lượng bằng cách đổi mã hoặc nhân bản một sản phẩm.
+
+### Mốc Odoo dùng chung trên Render
+
+CSV xuất ngày 21/12/2026 có 762 `product.template`, đúng ba cột `Tên`,
+`Tham chiếu nội bộ`, `URL nguồn tham khảo`. Toàn bộ 755 SKU của ba file seed
+đều có trong đó, không trùng SKU hay URL. Bảy bản ghi khác gồm hai dịch vụ
+Grooming demo, một dịch vụ giao hàng và bốn bản ghi thử; chúng không phải
+sản phẩm crawl từ Chewy/PetSmart. Nếu mục tiêu 1.000 là **sản phẩm nguồn có
+SKU/URL**, mốc hiện tại là 755 và cần thêm 245 sản phẩm thực sự mới. Nếu
+chỉ đếm mọi `product.template`, mốc là 762 nhưng sẽ lẫn dịch vụ/bản ghi thử.
+Không đưa CSV xuất từ Render vào Git vì nó là dữ liệu trạng thái của database
+dùng chung tại một thời điểm; chỉ truyền đường dẫn file cho converter.
 
 Quy trình này đã được thêm thành pool `Dữ liệu sản phẩm · Chewy / PetSmart →
 Odoo` trong `docs/bpmn/bpmn_de_xuat_uc06_mapping.bpmn` để dùng ở Mục 2.3

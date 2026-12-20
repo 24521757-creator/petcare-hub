@@ -73,8 +73,7 @@ def validate_raw(raw):
     expected_host = "petsmart.com" if source == "PetSmart" else "chewy.com"
     if host not in (expected_host, "www." + expected_host):
         raise ValueError("URL nguồn không khớp website đã chọn")
-    if source == "PetSmart" and source_id not in urlsplit(raw["source_url"]).path:
-        raise ValueError("SKU PetSmart không khớp URL")
+    # PetSmart may use a page number in its URL that differs from JSON-LD SKU.
     if source == "Chewy" and not urlsplit(raw["source_url"]).path.endswith(
         "/dp/" + source_id
     ):
@@ -88,23 +87,53 @@ def validate_raw(raw):
     return source, source_id, price
 
 
-def check_existing_skus(sku, source, source_id, source_url):
+def matches_source_id(old_sku, old_url, source, source_id):
+    host = (urlsplit(old_url).hostname or "").lower()
+    if source == "PetSmart":
+        return host.endswith("petsmart.com") and old_sku.endswith("-" + source_id)
+    return (host.endswith("chewy.com")
+            and urlsplit(old_url).path.rstrip("/").endswith("/dp/" + source_id))
+
+
+def check_existing_skus(sku, source, source_id, source_url, existing_export=None,
+                        expected_existing_count=None):
     for filename in ("products.json", "toys.json", "cat_catalog_extra.json"):
         for product in json.loads((SEED / filename).read_text(encoding="utf-8")):
-            if product.get("sku") == sku:
+            old_sku = product.get("sku") or ""
+            if old_sku == sku:
                 raise ValueError(f"SKU đã có trong {filename}: {sku}")
             old_url = product.get("source_url") or ""
             if old_url.rstrip("/") == source_url.rstrip("/"):
                 raise ValueError(f"URL nguồn đã có trong {filename}: {old_url}")
-            old_host = (urlsplit(old_url).hostname or "").lower()
-            if source == "PetSmart" and old_host.endswith("petsmart.com"):
-                old_id = urlsplit(old_url).path.rsplit("-", 1)[-1].removesuffix(".html")
-            elif source == "Chewy" and old_host.endswith("chewy.com"):
-                old_id = urlsplit(old_url).path.rstrip("/").rsplit("/dp/", 1)[-1]
-            else:
-                old_id = ""
-            if old_id == source_id:
+            if matches_source_id(old_sku, old_url, source, source_id):
                 raise ValueError(f"Mã nguồn đã có trong {filename}: {source_id}")
+    if existing_export:
+        headers, rows = read_csv(existing_export)
+        expected_headers = ["Tên", "Tham chiếu nội bộ", "URL nguồn tham khảo"]
+        if headers != expected_headers:
+            raise ValueError(f"CSV Odoo cần đúng các cột {expected_headers}")
+        if expected_existing_count is not None and len(rows) != expected_existing_count:
+            raise ValueError(
+                f"CSV Odoo có {len(rows)} dòng, kỳ vọng {expected_existing_count}; "
+                "có thể mới xuất một trang"
+            )
+        seen_skus, seen_urls = set(), set()
+        for row in rows:
+            old_sku = row["Tham chiếu nội bộ"].strip()
+            old_url = row["URL nguồn tham khảo"].strip()
+            if old_sku:
+                if old_sku in seen_skus:
+                    raise ValueError(f"CSV Odoo có SKU trùng: {old_sku}")
+                seen_skus.add(old_sku)
+            if old_url:
+                if old_url in seen_urls:
+                    raise ValueError(f"CSV Odoo có URL trùng: {old_url}")
+                seen_urls.add(old_url)
+            if old_sku == sku or old_url.rstrip("/") == source_url.rstrip("/"):
+                raise ValueError(f"Sản phẩm đã có trên Odoo Render: {old_sku or old_url}")
+            if matches_source_id(old_sku, old_url, source, source_id):
+                raise ValueError(f"Mã nguồn đã có trên Odoo Render: {source_id}")
+        print(f"Đã kiểm tra {len(rows)} bản ghi xuất từ Odoo: không trùng SKU/URL nguồn")
     local_ids = DATA_DIR / "odoo_existing_ids_LOCAL.csv"
     if local_ids.exists():
         headers, rows = read_csv(local_ids)
@@ -132,6 +161,10 @@ def main():
                         default=DATA_DIR / "odoo_public_category_ids_LOCAL.csv")
     parser.add_argument("--attribute-ids", type=Path,
                         default=DATA_DIR / "odoo_attribute_value_ids_LOCAL.csv")
+    parser.add_argument("--existing-export", type=Path,
+                        help="CSV 3 cột xuất toàn bộ sản phẩm từ Odoo dùng chung")
+    parser.add_argument("--expected-existing-count", type=int,
+                        help="Số dòng kỳ vọng để phát hiện xuất thiếu trang")
     args = parser.parse_args()
 
     if not args.rate.is_finite() or args.rate <= 0:
@@ -140,7 +173,14 @@ def main():
     source, source_id, source_price = validate_raw(raw)
     category = map_category(raw)
     sku = f"CRAWL-{source.upper()}-{source_id}"
-    check_existing_skus(sku, source, source_id, raw["source_url"])
+    if args.expected_existing_count is not None and not args.existing_export:
+        parser.error("--expected-existing-count cần --existing-export")
+    if not args.existing_export:
+        print("Chưa đối chiếu CSV Odoo dùng chung; chỉ kiểm tra bộ seed cục bộ.")
+    check_existing_skus(
+        sku, source, source_id, raw["source_url"], args.existing_export,
+        args.expected_existing_count,
+    )
     external_id = f"petcare_crawl.{source.lower()}_{source_id}"
     vnd = (source_price * args.rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
 
@@ -197,7 +237,7 @@ def main():
     print("Chưa có bằng chứng quy cách hoặc ảnh tải về: để trống các trường đó.")
     print(f"Xem trước: {args.preview}")
     print(f"CSV chỉ nhập vào bản sao: {args.import_csv}")
-    print("Trước khi nhập, tìm SKU trong Odoo bản sao để kiểm tra trùng.")
+    print("Trước mọi lần nhập, kiểm tra trùng trực tiếp trên database đích.")
 
 
 if __name__ == "__main__":
