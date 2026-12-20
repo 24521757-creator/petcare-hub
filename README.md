@@ -52,7 +52,11 @@ Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection
 
 ### 4. Bật lịch tự đồng bộ giá và tồn kho
 
-Lịch này thuộc phần triển khai của Trâm, nhưng **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Tác vụ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
+Lịch này thuộc phần triển khai của Trâm, nhưng **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Bản Docker cục bộ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
+
+Với Odoo dùng chung trên Render, workflow [Đồng bộ tồn kho sản phẩm thử](.github/workflows/petcare-demo-stock.yml) chạy trên GitHub Actions, không cần bật máy Trâm. Workflow đặt đúng SKU thử `PCH-TN09-TEST-A` về giá 100.000 đồng và tồn 5; đây là dữ liệu cố định để demo, **không phải nguồn tồn kho thực tế**. Workflow kiểm tra đúng đầu vào trước khi ghi; không sửa file này để đưa hàng thật vào lịch. GitHub có thể chạy trễ so với giờ dự kiến.
+
+Workflow chạy theo lịch từ nhánh mặc định `main`, cũng có thể chạy tay tại GitHub → **Actions → Đồng bộ tồn kho sản phẩm thử trên Render → Run workflow → main**. Mở lượt chạy để xem bước dry-run, cập nhật và đọc lại. Quản trị repository cần đặt Secrets `PETCARE_ODOO_LOGIN`, `PETCARE_ODOO_PASSWORD`; không ghi mật khẩu vào code hay môi trường Postman chia sẻ. Chỉ người tin cậy nên có quyền sửa workflow vì họ có thể thay code sử dụng Secrets. Odoo Render Free có thể mất thời gian khởi động; GitHub Actions có thể trễ và không đảm bảo đúng từng phút. Repository công khai dùng runner chuẩn GitHub-hosted miễn phí; Odoo Render vẫn theo giới hạn Free và database demo có hạn.
 
 1. Mở `scripts/api_sync/cron/products_demo.json`. Mẫu chứa SKU thử `PCH-TN09-TEST-A`, giá `100000`, tồn đếm `5`. Đây là **số tuyệt đối**, không phải dữ liệu tự lấy từ nhà cung cấp: mỗi lần chạy có thể đưa giá/tồn về các giá trị này. Chỉ dùng cho demo và kiểm tra đúng dữ liệu trước khi bật.
 2. Từ thư mục gốc dự án trong PowerShell, xác nhận Odoo đã chạy và mạng Docker `petcare_hub_default` tồn tại. Mạng, tên container Odoo hoặc cơ sở dữ liệu khác phải được chỉnh cho đúng trong `scripts/api_sync/cron/compose.yaml` trước khi tiếp tục.
@@ -81,7 +85,7 @@ Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
 Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
 ```
 
-Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
+Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch Docker là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code; lịch GitHub Actions trên `main` là cấu hình riêng cho Odoo Render dùng chung. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
 
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 

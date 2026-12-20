@@ -1,0 +1,59 @@
+name: Đồng bộ tồn kho sản phẩm thử trên Render
+
+on:
+  schedule:
+    # UTC: 08:00 and 20:00 in Vietnam (UTC+7).
+    - cron: '0 1,13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: petcare-demo-stock
+  cancel-in-progress: false
+
+jobs:
+  sync-demo:
+    if: github.repository == '24521757-creator/petcare-hub'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ODOO_URL: https://petcare-hub-shared-demo.onrender.com
+      ODOO_DB: petcare_hub
+      ODOO_LOGIN: ${{ secrets.PETCARE_ODOO_LOGIN }}
+      ODOO_PASSWORD: ${{ secrets.PETCARE_ODOO_PASSWORD }}
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chỉ cho phép dữ liệu sản phẩm thử đã duyệt
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = [{"sku": "PCH-TN09-TEST-A", "price": 100000, "counted_qty": 5}]
+          actual = json.loads(Path('scripts/api_sync/cron/products_demo.json').read_text(encoding='utf-8'))
+          if actual != expected:
+              raise SystemExit('Dữ liệu khác cấu hình sản phẩm thử; dừng trước khi ghi.')
+          PY
+      - name: Đợi Odoo Render khởi động
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.request
+          for attempt in range(20):
+              try:
+                  with urllib.request.urlopen('https://petcare-hub-shared-demo.onrender.com/web/login', timeout=20) as response:
+                      if response.status == 200:
+                          print('Odoo đã sẵn sàng.')
+                          break
+              except Exception:
+                  pass
+              time.sleep(10)
+          else:
+              raise SystemExit('Không kết nối được Odoo Render.')
+          PY
+      - name: Kiểm tra dữ liệu trước khi ghi
+        run: python scripts/api_sync/sync_products_stock.py --input scripts/api_sync/cron/products_demo.json --dry-run
+      - name: Cập nhật và đọc lại sản phẩm thử
+        run: python scripts/api_sync/sync_products_stock.py --input scripts/api_sync/cron/products_demo.json
