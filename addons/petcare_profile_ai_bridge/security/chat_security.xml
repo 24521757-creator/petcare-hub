@@ -1,0 +1,4 @@
+<odoo>
+  <record id="chat_conversation_company_rule" model="ir.rule"><field name="name">Chat: công ty được phép</field><field name="model_id" ref="model_petcare_chat_conversation"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+  <record id="chat_message_company_rule" model="ir.rule"><field name="name">Lượt chat: công ty được phép</field><field name="model_id" ref="model_petcare_chat_message"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

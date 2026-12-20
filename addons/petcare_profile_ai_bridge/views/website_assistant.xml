@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="website_assistant_button" inherit_id="website.layout" name="PetCare assistant">
+    <xpath expr="//body" position="inside">
+      <details class="pc-assistant-launcher">
+        <summary class="pc-assistant-toggle" aria-label="Mở hoặc đóng trợ lý PetCare">
+          <span class="pc-assistant-avatar" aria-hidden="true">
+            <svg viewBox="0 0 56 56" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+              <path d="M28 8v6" stroke="#275d48" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="28" cy="6.5" r="3" fill="#e992b1"/>
+              <rect x="8" y="14" width="40" height="32" rx="13" fill="#fff" stroke="#275d48" stroke-width="2"/>
+              <path d="M8 25H5v9h4M48 25h3v9h-4" fill="#f4b4ca" stroke="#275d48" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="21" cy="28" r="2.5" fill="#275d48"/><circle cx="35" cy="28" r="2.5" fill="#275d48"/>
+              <circle cx="16" cy="34" r="2.5" fill="#f6bfd0"/><circle cx="40" cy="34" r="2.5" fill="#f6bfd0"/>
+              <path d="M23 35c3 3 7 3 10 0" fill="none" stroke="#275d48" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="pc-assistant-dot"/>
+          </span>
+          <span class="pc-assistant-label"><strong>Trợ lý PetCare</strong><small>Hỏi mình nhé! ✨</small></span>
+          <span class="pc-assistant-close" aria-hidden="true">×</span>
+        </summary>
+        <iframe src="/petcare/assistant?v=close-2" title="Trợ lý gợi ý PetCare" style="position:absolute;right:0;bottom:60px;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100dvh - 100px));border:1px solid #ddd;border-radius:16px;background:white;box-shadow:0 4px 20px #0003"/>
+      </details>
+      <style>
+        .pc-assistant-launcher{position:fixed;right:20px;bottom:20px;z-index:1050;font-family:Arial,sans-serif}
+        .pc-assistant-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;border:1px solid #e1ede5;border-radius:38px;background:#fff;padding:5px 17px 5px 5px;box-shadow:0 7px 24px #163b2b38;color:#275d48;transition:transform .18s,box-shadow .18s}
+        .pc-assistant-toggle::-webkit-details-marker{display:none}.pc-assistant-toggle:hover{transform:translateY(-2px);box-shadow:0 10px 26px #163b2b50}.pc-assistant-toggle:focus-visible{outline:3px solid #e992b1;outline-offset:3px}
+        .pc-assistant-avatar{display:grid;place-items:center;position:relative;width:54px;height:54px;border-radius:50%;background:#e5f1e8;flex:none}
+        .pc-assistant-dot{position:absolute;right:3px;bottom:3px;width:11px;height:11px;border-radius:50%;background:#62b985;border:2px solid white}
+        .pc-assistant-label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:nowrap}.pc-assistant-label strong{font-size:14px;line-height:1.2}.pc-assistant-label small{font-size:12px;line-height:1.2;color:#60796b}
+        .pc-assistant-close{display:none;font-size:23px;line-height:1;color:#698476}.pc-assistant-launcher[open] .pc-assistant-close{display:block}
+        .pc-assistant-launcher iframe{bottom:76px!important}
+        @media(max-width:480px){.pc-assistant-launcher{right:12px;bottom:12px}.pc-assistant-toggle{gap:7px;padding-right:12px}.pc-assistant-avatar{width:48px;height:48px}.pc-assistant-avatar svg{width:40px;height:40px}.pc-assistant-label strong{font-size:13px}.pc-assistant-label small{font-size:11px}}
+        @media(prefers-reduced-motion:reduce){.pc-assistant-toggle{transition:none}}
+      </style>
+    </xpath>
+  </template>
+  <template id="website_assistant_panel" name="Trợ lý gợi ý">
+    <html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+      <style>
+        html,body{height:100%;margin:0}*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#253b30;background:#f5f8f5;display:flex;flex-direction:column;overflow:hidden}
+        .header{position:relative;flex:none;background:#316b52;color:white;padding:13px 48px 13px 16px}.header h3{margin:0 0 5px;font-size:17px}.header small{color:#e8f4eb}.header .close-chat{position:absolute;top:10px;right:12px;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:white;font-size:27px;line-height:1;cursor:pointer}.header .close-chat:hover,.header .close-chat:focus-visible{background:#ffffff30;outline:2px solid #fff;outline-offset:1px}.pet-picker{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px}.pet-picker select{width:auto;max-width:100%;padding:4px 8px;border:1px solid #bcd6c5;border-radius:8px;background:white;color:#253b30;font:inherit}
+        .content{display:flex;flex:1;min-height:0;flex-direction:column}.conversation{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px;scroll-behavior:smooth}.bubble{padding:10px 12px;border-radius:14px;line-height:1.45;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:white;border:1px solid #dfeae2;border-bottom-left-radius:4px}.user{background:#d8eadc;margin-left:32px;border-bottom-right-radius:4px}.notice{background:#f7f2e7}.product{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;background:white;border:1px solid #dfeae2;border-radius:10px}.product img{width:60px;height:60px;object-fit:contain}.product a{font-weight:600}
+        form{flex:none;padding:10px 12px;background:white;border-top:1px solid #dfeae2}.composer{display:flex;align-items:end;gap:8px}.composer textarea{flex:1;min-width:0;max-height:96px;resize:vertical;padding:9px;border:1px solid #b7cbbf;border-radius:10px;font:inherit}.composer button{width:auto;min-width:48px;min-height:40px;margin:0;padding:8px 10px}button{background:#27644c;color:white;border:0;border-radius:9px;cursor:pointer;font:inherit;font-weight:600}.quick-action{background:transparent;color:#27644c;padding:5px 0;margin:4px 0 0;text-align:left;font-size:12px}.quick-action:hover{text-decoration:underline}a{color:#27644c}small{line-height:1.3;color:#52695c}.privacy{font-size:11px;margin-top:5px}.privacy summary{cursor:pointer}
+      </style>
+    </head><body><div class="header"><button id="close_assistant" class="close-chat" type="button" aria-label="Đóng trợ lý">×</button><h3>🐾 Trợ lý PetCare</h3><small>Cùng tìm món phù hợp cho bé</small>
+      <div t-if="not is_guest" class="pet-picker"><label for="assistant_pet">Đang tư vấn cho</label><select id="assistant_pet" name="pet_id" form="assistant_form"><option value="0" t-att-selected="'selected' if not selected_id else None">Tìm chung</option><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id" t-att-selected="'selected' if selected_id == pet.id else None"><t t-esc="pet.name"/></option></t></select></div>
+    </div><div class="content">
+      <div id="assistant_conversation" class="conversation"><div class="bubble bot">Chào bạn! Mình là trợ lý PetCare 🐾 Bạn muốn tìm đồ chơi, thức ăn hay cần hỏi về cách chăm bé? Cứ nhắn mình như đang trò chuyện nhé.</div>
+      <t t-if="is_guest"><p><a href="/web/login?redirect=/my/pets" target="_top">Đăng nhập</a> để sử dụng trợ lý.</p></t>
+      <t t-elif="not pets"><p>Bạn có thể tìm chung hoặc <a href="/my/pets/new" target="_top">tạo hồ sơ thú cưng</a> để nhận gợi ý theo bé.</p></t>
+      <t t-foreach="history" t-as="turn"><div class="bubble user"><t t-esc="turn['question']"/></div><div class="bubble bot"><t t-esc="turn['answer']"/></div></t>
+      <t t-if="question"><div class="bubble user"><t t-esc="question"/></div></t>
+      <p t-if="error" class="bubble notice" role="alert"><t t-esc="error"/></p>
+      <div t-if="answer" t-attf-class="bubble #{'bot' if answer_from_ai else 'notice'}" role="status"><t t-esc="answer"/><br/><small t-if="answer_from_ai">Trả lời chung từ AI, có thể sai; hãy kiểm tra với nguồn đáng tin cậy hoặc bác sĩ thú y.</small></div>
+      <div t-if="browse_url and not result" class="bubble bot">Mình chưa tìm được món phù hợp để giới thiệu ngay. Bạn có thể xem thêm trong cửa hàng; nhớ kiểm tra thông tin sản phẩm trước khi chọn nhé.<br/><a t-att-href="browse_url" target="_top">Xem danh mục →</a></div>
+      <t t-if="result"><div t-if="result['status'] == 'no_match'" class="bubble bot" role="status">
+          Mình chưa tìm thấy sản phẩm đủ thông tin phù hợp cho bé. Bạn có thể xem toàn bộ cửa hàng hoặc kiểm tra lại hồ sơ nhé.
+          <br/><a href="/my/pets" target="_top">Xem hồ sơ thú cưng</a> · <a href="/shop" target="_top">Xem cửa hàng</a>
+        </div>
+        <t t-else=""><div class="bubble bot"><t t-if="result['status'] == 'catalog'">Mình tìm được vài sản phẩm để bạn tham khảo cho bé 🐾 Bạn xem thêm thông tin chi tiết trước khi chọn nhé.</t><t t-else="">Mình tìm được các sản phẩm đã duyệt cho bé 🐾 Bạn xem chi tiết từng món nhé.</t></div>
+          <div t-if="result['status'] == 'fallback'" class="bubble notice">Chưa có diễn giải từ AI. Các sản phẩm được chọn theo thông tin đã duyệt.</div>
+          <div class="product" t-foreach="result['products']" t-as="product"><img t-att-src="'/web/image/product.template/%s/image_128' % product.id" alt=""/><div><a t-att-href="product.website_url" target="_top"><t t-esc="product.name"/></a><br/><strong t-out="result['prices'][product.id]['price_reduce']" t-options="{'widget': 'monetary', 'display_currency': request.website.currency_id}"/><br/><small><t t-if="result['status'] == 'catalog'">Sản phẩm tham khảo · Chưa xác minh tồn kho và độ phù hợp</t><t t-elif="product.type == 'service'">Chưa kiểm tra lịch trống</t><t t-else="">Còn khả dụng khi kiểm tra</t></small><br/><a t-att-href="product.website_url" target="_top">Xem sản phẩm →</a></div></div>
+          <div t-if="not answer and result['advice']" class="bubble bot"><t t-esc="result['advice']"/></div>
+        </t>
+      </t>
+      <p><small>Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</small></p></div>
+      <t t-if="not is_guest"><form id="assistant_form" action="/petcare/assistant" method="post">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+        <div class="composer"><textarea id="assistant_question" name="question" maxlength="500" rows="2" aria-label="Câu hỏi cho trợ lý" placeholder="Bạn muốn tìm gì cho bé?"/><button type="submit" name="action" value="ask" aria-label="Gửi câu hỏi">Gửi</button></div>
+        <button class="quick-action" type="submit" name="action" value="recommend">✨ Gợi ý sản phẩm theo hồ sơ</button>
+        <small>Cuộc trò chuyện được lưu để hỗ trợ tư vấn.</small><details class="privacy"><summary>Thông tin tư vấn</summary>Câu hỏi gần đây, loài, cân nặng và kiểu lông có thể được gửi tới Gemini. Đừng nhập thông tin cá nhân. Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</details>
+      </form></t>
+      </div>
+      <script>var chat = document.getElementById('assistant_conversation'); if (chat) chat.scrollTop = chat.scrollHeight; var closeAssistant = document.getElementById('close_assistant'); if (closeAssistant) closeAssistant.addEventListener('click', function () { var frame = window.frameElement; var launcher = frame &amp;&amp; frame.closest('.pc-assistant-launcher'); if (launcher) { launcher.open = false; launcher.querySelector('summary').focus(); } });</script>
+    </body></html>
+  </template>
+</odoo>
