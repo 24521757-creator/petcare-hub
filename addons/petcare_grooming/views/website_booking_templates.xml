@@ -12,7 +12,7 @@
                             <div class="pc-triptych-frame">
                                 <span class="pc-editorial-overline"><span>PETCARE HUB SALON</span></span>
                                 <h1>Đặt lịch chăm sóc thú cưng</h1>
-                                <p>Chọn hồ sơ của bé và khung giờ spa còn trống. Nhân viên Salon sẽ kiểm tra và xác nhận lịch hẹn trong vòng 15 phút.</p>
+                                <p>Chọn hồ sơ của bé và khung giờ còn trống. Hệ thống kiểm tra chỗ và xác nhận lịch ngay khi đặt thành công.</p>
                                 <a href="/petcare/services" class="pc-triptych-link">Xem bảng giá theo hạng cân →</a>
                             </div>
                         </div>
@@ -52,7 +52,7 @@
 
                             <div t-if="pets and not slots" class="pc-inline-alert mt-2">
                                 <i class="fa fa-calendar-times-o" aria-hidden="true"/>
-                                <span>Hiện chưa có khung giờ grooming trực tiếp. Bạn có thể gửi phiếu hẹn nhanh tại <a href="/petcare/booking" class="pc-text-link">quầy đặt lịch Salon</a>.</span>
+                                <span>Hiện chưa có khung giờ grooming còn chỗ. Vui lòng quay lại sau để chọn lịch phù hợp.</span>
                             </div>
 
                             <form t-if="pets and slots"
@@ -142,20 +142,20 @@
             </div>
         </t>
     </template>
-    <template id="grooming_booking_success" name="Đã gửi yêu cầu đặt lịch">
+    <template id="grooming_booking_success" name="Đặt lịch grooming thành công">
         <t t-call="website.layout">
             <div id="wrap" class="petcare-page pc-editorial-canvas">
                 <div class="petcare-content pc-booking-page">
                     <section class="pc-booking-success-card">
-                        <span class="pc-editorial-rule">ĐÃ GỬI PHIẾU HẸN</span>
-                        <h1>Yêu cầu đặt lịch đã được ghi nhận</h1>
-                        <p class="pc-success-lead">Nhân viên PetCare Hub Salon sẽ kiểm tra và xác nhận khung giờ cho bé sớm nhất.</p>
+                        <span class="pc-editorial-rule">LỊCH HẸN ĐÃ XÁC NHẬN</span>
+                        <h1>Đặt lịch thành công</h1>
+                        <p class="pc-success-lead">Lịch hẹn của bé đã được xác nhận. Nhân viên sẽ kiểm tra tình trạng thực tế và thông báo giá cuối tại tiệm.</p>
                         <div class="pc-success-summary">
                             <div><span>Mã lịch hẹn</span><strong t-out="booking.name"/></div>
                             <div><span>Thú cưng</span><strong t-out="booking.pet_id.name"/></div>
-                            <div><span>Trạng thái</span><strong class="pc-text-green">Chờ nhân viên xác nhận</strong></div>
+                            <div><span>Trạng thái</span><strong class="pc-text-green">Đã xác nhận</strong></div>
                         </div>
-                        <p class="pc-success-note">Lịch giữ chỗ sẽ tự động hủy nếu chưa được xác nhận trong vòng 15 phút.</p>
+                        <p class="pc-success-note">Bạn thanh toán tại tiệm sau khi nhân viên thông báo giá cuối.</p>
                         <div class="pc-form-actions justify-content-center">
                             <a href="/grooming/book" class="petcare-btn">Đặt lịch khác</a>
                             <a href="/my/pets" class="pc-btn-outline">Về hồ sơ thú cưng</a>

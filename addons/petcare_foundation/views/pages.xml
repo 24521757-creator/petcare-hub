@@ -43,7 +43,7 @@
                   <a class="petcare-mega-heading" href="/petcare/services">Dịch vụ chăm sóc <span>›</span></a>
                   <a href="/petcare/services">Tắm và vệ sinh cơ bản</a>
                   <a href="/petcare/services">Cắt tỉa lông tạo kiểu</a>
-                  <a href="/petcare/booking">Đặt lịch chăm sóc ngay</a>
+                  <a href="/grooming/book">Đặt lịch chăm sóc ngay</a>
                   <a href="/petcare/pets">Hồ sơ thú cưng của tôi</a>
                 </div>
                 <div class="petcare-mega-promo petcare-promo-mint">
@@ -84,7 +84,7 @@
                   <a class="petcare-mega-heading" href="/petcare/services">Dịch vụ chăm sóc <span>›</span></a>
                   <a href="/petcare/services">Tắm và vệ sinh dịu nhẹ</a>
                   <a href="/petcare/services">Cắt tỉa &amp; gỡ rối lông</a>
-                  <a href="/petcare/booking">Đặt lịch chăm sóc ngay</a>
+                  <a href="/grooming/book">Đặt lịch chăm sóc ngay</a>
                   <a href="/petcare/pets">Hồ sơ thú cưng của tôi</a>
                 </div>
                 <div class="petcare-mega-promo petcare-promo-pink">
@@ -120,13 +120,13 @@
                   </a>
                 </div>
                 <div class="pc-svc-menu-footer">
-                  <a class="pc-svc-menu-book" href="/petcare/booking">Đặt lịch chăm sóc thú cưng <span>›</span></a>
+                  <a class="pc-svc-menu-book" href="/grooming/book">Đặt lịch chăm sóc thú cưng <span>›</span></a>
                   <a class="pc-svc-menu-sub" href="/petcare/services">Xem chi tiết bảng dịch vụ <span>›</span></a>
                 </div>
               </div>
             </div>
           </div>
-          <a href="/petcare/booking">Đặt lịch</a>
+          <a href="/grooming/book">Đặt lịch</a>
           <a href="/petcare/pets">Hồ sơ thú cưng</a>
           <a href="/my/orders">Đơn hàng của tôi</a>
         </div>
@@ -135,7 +135,7 @@
       <div class="petcare-drawer-backdrop" hidden="hidden"/>
       <aside id="petcare-drawer" class="petcare-drawer" aria-label="Danh mục điều hướng" aria-hidden="true" inert="inert">
         <div class="petcare-drawer-head"><span class="petcare-logo">PETCARE HUB<span class="petcare-logo-dot">.</span></span><button class="petcare-drawer-close" type="button" aria-label="Đóng danh mục">×</button></div>
-        <div class="petcare-drawer-body"><h2>Cửa hàng</h2><a t-att-href="'/shop/category/%s' % dog_category.id if dog_category else '/shop?search=dog'">Dành cho chó <span>›</span></a><a t-att-href="'/shop/category/%s' % cat_category.id if cat_category else '/shop?search=cat'">Dành cho mèo <span>›</span></a><a href="/shop">Tất cả sản phẩm <span>›</span></a><a href="/shop/cart">Giỏ hàng <span>›</span></a><h2>Chăm sóc thú cưng</h2><a href="/petcare/services">Dịch vụ chăm sóc <span>›</span></a><a href="/petcare/booking">Đặt lịch chăm sóc <span>›</span></a><a href="/petcare/pets">Hồ sơ thú cưng <span>›</span></a><h2>Tài khoản của tôi</h2><a href="/my">Tài khoản <span>›</span></a><a href="/my/orders">Đơn hàng của tôi <span>›</span></a></div>
+        <div class="petcare-drawer-body"><h2>Cửa hàng</h2><a t-att-href="'/shop/category/%s' % dog_category.id if dog_category else '/shop?search=dog'">Dành cho chó <span>›</span></a><a t-att-href="'/shop/category/%s' % cat_category.id if cat_category else '/shop?search=cat'">Dành cho mèo <span>›</span></a><a href="/shop">Tất cả sản phẩm <span>›</span></a><a href="/shop/cart">Giỏ hàng <span>›</span></a><h2>Chăm sóc thú cưng</h2><a href="/petcare/services">Dịch vụ chăm sóc <span>›</span></a><a href="/grooming/book">Đặt lịch chăm sóc <span>›</span></a><a href="/petcare/pets">Hồ sơ thú cưng <span>›</span></a><h2>Tài khoản của tôi</h2><a href="/my">Tài khoản <span>›</span></a><a href="/my/orders">Đơn hàng của tôi <span>›</span></a></div>
       </aside>
     </div>
   </template>
@@ -213,7 +213,7 @@
             <button class="pc-dot" type="button" aria-label="Banner 3"/>
           </div>
         </section>
-        <div class="pc-welcome"><div><span class="pc-welcome-title">Xin chào, bạn nhỏ!</span><span>Cùng chăm sóc các bé mỗi ngày nhé.</span></div><a href="/my">Tài khoản của tôi <span>→</span></a><a href="/petcare/booking">Đặt lịch chăm sóc <span>→</span></a></div>
+        <div class="pc-welcome"><div><span class="pc-welcome-title">Xin chào, bạn nhỏ!</span><span>Cùng chăm sóc các bé mỗi ngày nhé.</span></div><a href="/my">Tài khoản của tôi <span>→</span></a><a href="/grooming/book">Đặt lịch chăm sóc <span>→</span></a></div>
         <section class="pc-section"><div class="pc-section-heading"><div><span class="pc-section-kicker">MỘT CHÚT YÊU THƯƠNG</span><h2>Khám phá thêm cho bé</h2></div><a href="/shop">Xem cửa hàng →</a></div><div class="pc-feature-tiles"><a t-att-href="'/shop/category/%s' % dog_category.id if dog_category else '/shop'"><span>Cho những chiếc đuôi vui vẻ</span><strong>Dành cho chó</strong><small>Khám phá ngay →</small></a><a t-att-href="'/shop/category/%s' % cat_category.id if cat_category else '/shop'"><span>Dành cho những bé đáng yêu</span><strong>Dành cho mèo</strong><small>Khám phá ngay →</small></a><a href="/petcare/services"><span>Một buổi chăm sóc dịu dàng</span><strong>Dịch vụ cho bé</strong><small>Xem dịch vụ →</small></a></div></section>
         <section class="pc-section"><div class="pc-section-heading"><div><span class="pc-section-kicker">MUA SẮM THEO NHU CẦU</span><h2>Chọn thế giới của bé</h2></div></div><div class="pc-category-cards"><a t-att-href="'/shop/category/%s' % dog_category.id if dog_category else '/shop'"><span class="pc-cat-media"><img src="/petcare_foundation/static/src/img/cho-card.png" alt="Chó nhỏ"/></span><div><strong>Dành cho chó</strong><span>Thức ăn và sản phẩm chăm sóc →</span></div></a><a t-att-href="'/shop/category/%s' % cat_category.id if cat_category else '/shop'"><span class="pc-cat-media"><img src="/petcare_foundation/static/src/img/meo-card.png" alt="Mèo nhỏ"/></span><div><strong>Dành cho mèo</strong><span>Những điều bé yêu thích →</span></div></a><a href="/petcare/services"><span class="pc-cat-media"><img src="/petcare_foundation/static/src/img/gan-ket-bua-an.jpg" alt="Chó và mèo cùng thưởng thức bữa ăn"/></span><div><strong>Dịch vụ chăm sóc</strong><span>Đặt lịch cho người bạn nhỏ →</span></div></a></div></section>
         <section class="pc-profile-banner"><img class="pc-profile-img-left" src="/petcare_foundation/static/src/img/gan-ket-ngu-cung.jpg" alt="Cún con và mèo con ngủ cạnh nhau ấm áp"/><div><span class="pc-section-kicker">GẮN KẾT YÊU THƯƠNG</span><h2>Chăm sóc bé<br/>theo cách của riêng mình</h2><p>Lưu hồ sơ thú cưng và chọn dịch vụ phù hợp cho bé.</p><a class="petcare-btn pc-pink-btn" href="/petcare/pets">Tạo hồ sơ thú cưng</a></div><img class="pc-profile-img-right" src="/petcare_foundation/static/src/img/gan-ket-tai-cun.jpg" alt="Mèo con nép dưới tai cún đầy yêu thương"/></section>
@@ -261,7 +261,7 @@
   <template id="pets" name="Hồ sơ thú cưng">
     <t t-call="website.layout"><div id="wrap"><t t-call="petcare_foundation.nav"/><div class="petcare-content"><h1>Hồ sơ thú cưng của tôi</h1><p>Thông tin này gắn với tài khoản của bạn.</p>
       <div class="petcare-cards"><div t-foreach="pets" t-as="pet"><b t-esc="pet.name"/><span t-esc="'Chó' if pet.species == 'dog' else 'Mèo'"/><span t-esc="pet.breed or ''"/><details><summary>Chỉnh sửa hồ sơ</summary><form t-att-action="'/petcare/pets/%s/edit' % pet.id" method="post" class="petcare-form"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><label>Tên<input name="name" required="required" t-att-value="pet.name" maxlength="100"/></label><label>Loài<select name="species"><option value="dog" t-att-selected="pet.species == 'dog'">Chó</option><option value="cat" t-att-selected="pet.species == 'cat'">Mèo</option></select></label><label>Giống<input name="breed" t-att-value="pet.breed or ''"/></label><label>Ngày sinh<input type="date" name="birth_date" t-att-value="pet.birth_date or ''"/></label><label>Cân nặng (kg)<input type="number" step="0.1" min="0" max="200" name="weight" t-att-value="pet.weight or ''"/></label><label>Ghi chú chăm sóc<textarea name="notes" t-esc="pet.notes or ''"/></label><button class="petcare-btn">Cập nhật</button></form></details></div></div>
-      <h2>Thêm thú cưng</h2><form action="/petcare/pets/add" method="post" class="petcare-form"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><label>Tên thú cưng<input name="name" required="required" maxlength="100"/></label><label>Loài<select name="species" required="required"><option value="dog">Chó</option><option value="cat">Mèo</option></select></label><label>Giống<input name="breed" maxlength="100"/></label><label>Ngày sinh<input type="date" name="birth_date"/></label><label>Cân nặng (kg)<input type="number" step="0.1" min="0" max="200" name="weight"/></label><label>Ghi chú chăm sóc<textarea name="notes" maxlength="2000"/></label><button class="petcare-btn" type="submit">Lưu hồ sơ</button></form><p><a href="/petcare/booking">Đặt lịch chăm sóc →</a></p></div></div></t>
+      <h2>Thêm thú cưng</h2><form action="/petcare/pets/add" method="post" class="petcare-form"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><label>Tên thú cưng<input name="name" required="required" maxlength="100"/></label><label>Loài<select name="species" required="required"><option value="dog">Chó</option><option value="cat">Mèo</option></select></label><label>Giống<input name="breed" maxlength="100"/></label><label>Ngày sinh<input type="date" name="birth_date"/></label><label>Cân nặng (kg)<input type="number" step="0.1" min="0" max="200" name="weight"/></label><label>Ghi chú chăm sóc<textarea name="notes" maxlength="2000"/></label><button class="petcare-btn" type="submit">Lưu hồ sơ</button></form><p><a href="/grooming/book">Đặt lịch chăm sóc →</a></p></div></div></t>
   </template>
   <template id="services" name="Dịch vụ chăm sóc thú cưng">
     <t t-call="website.layout">
@@ -386,7 +386,7 @@
 
               <div class="pc-menu-sheet-foot">
                 <span><i class="fa fa-check-circle" aria-hidden="true"/> Đã bao gồm vệ sinh tai &amp; cắt dũa móng.</span>
-                <a class="petcare-btn pc-menu-cta" href="/petcare/booking">Đặt lịch ngay →</a>
+                <a class="petcare-btn pc-menu-cta" href="/grooming/book">Đặt lịch ngay →</a>
               </div>
             </div>
           </section>
@@ -680,7 +680,7 @@
       <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Sigmar+One&amp;display=swap" rel="stylesheet"/>
     </xpath>
     <xpath expr="//footer[@id='bottom']" position="inside">
-      <div class="pc-footer"><div class="pc-footer-inner"><div class="pc-footer-about"><a class="petcare-logo" href="/">PETCARE HUB<span class="petcare-logo-dot">.</span></a><p>Một nơi nhỏ dành cho những tình yêu lớn. Cùng bạn chăm sóc chó và mèo mỗi ngày.</p></div><div class="pc-footer-links"><h3>Khám phá</h3><a href="/shop">Cửa hàng</a><a href="/petcare/services">Dịch vụ chăm sóc</a><a href="/petcare/booking">Đặt lịch</a></div><div class="pc-footer-links"><h3>Tài khoản</h3><a href="/my">Tài khoản của tôi</a><a href="/my/pets">Hồ sơ thú cưng</a><a href="/my/orders">Đơn hàng của tôi</a></div></div><div class="pc-footer-bottom">PetCare Hub · Chăm chút từng khoảnh khắc bên bé</div></div>
+      <div class="pc-footer"><div class="pc-footer-inner"><div class="pc-footer-about"><a class="petcare-logo" href="/">PETCARE HUB<span class="petcare-logo-dot">.</span></a><p>Một nơi nhỏ dành cho những tình yêu lớn. Cùng bạn chăm sóc chó và mèo mỗi ngày.</p></div><div class="pc-footer-links"><h3>Khám phá</h3><a href="/shop">Cửa hàng</a><a href="/petcare/services">Dịch vụ chăm sóc</a><a href="/grooming/book">Đặt lịch</a></div><div class="pc-footer-links"><h3>Tài khoản</h3><a href="/my">Tài khoản của tôi</a><a href="/my/pets">Hồ sơ thú cưng</a><a href="/my/orders">Đơn hàng của tôi</a></div></div><div class="pc-footer-bottom">PetCare Hub · Chăm chút từng khoảnh khắc bên bé</div></div>
     </xpath>
   </template>
 
