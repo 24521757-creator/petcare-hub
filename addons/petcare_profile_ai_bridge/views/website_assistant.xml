@@ -19,9 +19,13 @@
         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
         <label for="assistant_pet">Thú cưng của bạn</label>
         <select id="assistant_pet" name="pet_id" required="required"><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id" t-att-selected="'selected' if selected_id == pet.id else None"><t t-esc="pet.name"/></option></t></select>
+        <label for="assistant_question">Bạn muốn hỏi thêm? (không bắt buộc)</label>
+        <textarea id="assistant_question" name="question" maxlength="500" rows="3" placeholder="Ví dụ: Tôi cần lưu ý gì khi chọn sản phẩm cho bé?" style="box-sizing:border-box;width:100%;padding:10px;margin:8px 0;border:1px solid #b7cbbf;border-radius:8px;font:inherit"><t t-esc="question or ''"/></textarea>
+        <small>Câu hỏi và đặc điểm thú cưng sẽ được gửi tới Gemini để trả lời. Đừng nhập mật khẩu hoặc thông tin cá nhân.</small>
         <button type="submit">Lấy gợi ý</button>
       </form></t>
       <p t-if="error" role="alert"><t t-esc="error"/></p>
+      <div t-if="answer" class="empty" role="status"><strong><t t-if="answer_from_ai">Trả lời từ AI</t><t t-else="">Thông báo</t></strong><pre><t t-esc="answer"/></pre><small t-if="answer_from_ai">AI có thể trả lời sai; hãy kiểm tra nguồn và hỏi bác sĩ thú y khi cần.</small></div>
       <t t-if="result"><div t-if="result['status'] == 'no_match'" class="empty" role="status">
           <strong>Chưa tìm thấy sản phẩm phù hợp cho bé.</strong>
           <p>Bạn kiểm tra lại thông tin thú cưng hoặc quay lại sau khi cửa hàng bổ sung sản phẩm nhé.</p>
