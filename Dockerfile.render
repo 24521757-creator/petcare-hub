@@ -3,5 +3,6 @@ FROM odoo:19.0
 USER root
 COPY addons /mnt/extra-addons
 COPY scripts/render/start.py /opt/petcare/start.py
+COPY scripts/demo/upgrade_grooming_prices.py /opt/petcare/upgrade_grooming_prices.py
 USER odoo
 CMD ["python3", "/opt/petcare/start.py"]

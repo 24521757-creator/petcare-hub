@@ -2,8 +2,11 @@
 import configparser
 import os
 import re
+import subprocess
 import tempfile
 from urllib.parse import unquote, urlsplit
+
+import psycopg2
 
 
 database_url = os.environ['DATABASE_URL']
@@ -39,4 +42,25 @@ fd, path = tempfile.mkstemp(prefix='petcare-odoo-', suffix='.conf')
 os.fchmod(fd, 0o600)
 with os.fdopen(fd, 'w', encoding='utf-8') as stream:
     config.write(stream)
+
+# Apply the reviewed UC-06 demo change once, before accepting traffic.  The
+# original price script checks the expected rules and stops on custom data.
+marker = 'petcare.render.uc06_prices_20261220'
+with psycopg2.connect(host=url.hostname, port=url.port or 5432,
+                      user=unquote(url.username), password=unquote(url.password or ''),
+                      dbname=dbname) as conn:
+    with conn.cursor() as cur:
+        cur.execute('SELECT value FROM ir_config_parameter WHERE key = %s', (marker,))
+        completed = cur.fetchone()
+if not completed:
+    if dbname != 'petcare_hub':
+        raise RuntimeError('UC-06 migration is only enabled for petcare_hub')
+    subprocess.run(['odoo', '-c', path, '-d', dbname,
+                    '-u', 'petcare_foundation,petcare_grooming',
+                    '--stop-after-init', '--no-http'], check=True)
+    with open('/opt/petcare/upgrade_grooming_prices.py', encoding='utf-8') as source:
+        migration = source.read()
+    migration += "\nenv['ir.config_parameter'].sudo().set_param(%r, 'done')\nenv.cr.commit()\n" % marker
+    subprocess.run(['odoo', 'shell', '-c', path, '-d', dbname, '--no-http'],
+                   input=migration, text=True, check=True)
 os.execvp('odoo', ['odoo', '-c', path])
