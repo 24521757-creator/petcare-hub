@@ -243,3 +243,11 @@ Get-Content -Raw -Encoding UTF8 .\scripts\demo\du_lieu_grooming_demo.py | docker
 Script thêm hồ sơ `[DEMO] Milo`, hai dịch vụ, bảng giá thử và lịch trong bảy ngày tiếp theo; dữ liệu thử mang nhãn `[DEMO]`. Chạy lại không tạo bản sao cho cùng mã và cùng thời gian. Script chỉ chạy trên cơ sở dữ liệu có tên được chỉ định trong file và không xóa hồ sơ, đơn hàng hoặc lịch sẵn có. Các trang đặt lịch demo cũ và grooming mới vẫn dùng các bản ghi riêng; đây không phải bằng chứng hai luồng đã tích hợp thanh toán hoàn chỉnh.
 
 Trên `/grooming/book`, chọn dịch vụ → ngày → giờ, sau đó gửi lịch. Nếu bộ chọn không tải, danh sách khung giờ gốc vẫn được giữ; cần kiểm tra đã nâng cấp `petcare_grooming`, khởi động lại Odoo và tải lại trang.
+
+### Đồng bộ trạng thái giao dịch COD khi ghi nhận thu tiền
+
+Sau khi cập nhật mã nguồn và sao lưu cơ sở dữ liệu, cập nhật danh sách ứng dụng và cài mô-đun `petcare_cod_reconcile` trên từng máy. Nếu Odoo dùng thư mục addons khác thư mục Git, chép mô-đun này vào đúng thư mục addons đang chạy và khởi động lại Odoo trước khi cài.
+
+Với một đơn COD đã xác nhận, tạo và vào sổ hóa đơn, sau đó dùng **Ghi nhận thanh toán** với sổ nhật ký tiền mặt. Khi hóa đơn được thu đủ bằng tiền mặt và có thể đối chiếu rõ với một giao dịch COD của một đơn, giao dịch chuyển từ `pending` sang `done`. Thu thiếu vẫn `pending`; thu nhiều lần bằng tiền mặt sẽ chuyển khi thu đủ. Hủy đối soát khoản thu sẽ đưa giao dịch được mô-đun cập nhật về `pending`.
+
+Mô-đun chỉ xử lý các khoản ghi qua **Ghi nhận thanh toán** từ một hóa đơn và các khoản thu tiền mặt có thể đối chiếu rõ ràng. Các trường hợp phức tạp như nhiều đơn, nhiều giao dịch, nhiều hóa đơn, chiết khấu xóa nợ, hoặc đối soát bằng cách khác cần kiểm tra thủ công; mô-đun không tự sửa các giao dịch COD đã thu trước khi cài. Trạng thái `done` phản ánh khoản thu đã được ghi nhận, không tự tạo thêm khoản thu.
