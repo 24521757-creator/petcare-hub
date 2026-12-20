@@ -65,6 +65,17 @@ Một sản phẩm có thể chiếm nhiều dòng CSV. `id`, `name` và
 
 `crawl_product.py` trả về cùng một cấu trúc JSON cho PetSmart và Chewy, gồm
 SKU/ID nguồn, tên gốc, thương hiệu, giá USD, URL, URL ảnh và breadcrumb.
+Trên Windows PowerShell, dùng `--output` để Python ghi JSON UTF-8 trực tiếp;
+không chuyển đầu ra qua `| Set-Content` vì có thể làm hỏng ký tự như `®`.
+Ví dụ SKU PetSmart `5287515`:
+
+```powershell
+python -B -X utf8 .\scripts\product_pipeline\crawl_product.py `
+  --source petsmart --id 5287515 `
+  --url "https://www.petsmart.com/dog/food/dry-food/simply-nourish-original-large-breed-adult-dry-dog-food---chicken-and-brown-rice-recipe-52837.html" `
+  --output .\docs\data_mapping\petsmart_5287515_live.json
+```
+
 `live_category_map.json` ánh xạ breadcrumb sang loài thú cưng và danh mục
 website của Odoo. Nếu không có quy tắc tương ứng, converter dừng để người
 phụ trách xác nhận danh mục. Không tự suy đoán từ tên sản phẩm.

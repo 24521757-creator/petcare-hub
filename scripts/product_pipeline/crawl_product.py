@@ -10,6 +10,8 @@ from petsmart_adapter import extract_petsmart
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", choices=("petsmart", "chewy"), required=True)
 parser.add_argument("--id", required=True, help="SKU PetSmart hoặc ID /dp/ của Chewy")
+parser.add_argument("--output", type=Path,
+                    help="Ghi JSON UTF-8 trực tiếp để tránh lỗi mã hóa qua PowerShell pipe")
 
 input_group = parser.add_mutually_exclusive_group(required=True)
 input_group.add_argument("--url")
@@ -51,4 +53,9 @@ product = {
     "breadcrumbs": raw["breadcrumbs"],
 }
 
-print(json.dumps(product, ensure_ascii=False, indent=2))
+result = json.dumps(product, ensure_ascii=False, indent=2)
+if args.output:
+    args.output.write_text(result + "\n", encoding="utf-8")
+    print(f"Đã ghi JSON UTF-8: {args.output}")
+else:
+    print(result)
