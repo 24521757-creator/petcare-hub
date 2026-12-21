@@ -122,6 +122,14 @@ tính và quy cách; file này bị Git bỏ qua vì ID chỉ đúng cho bản s
 Chưa import SKU này vào Odoo. Trước khi nhập thử, xuất lại danh sách sản phẩm
 từ database đích và cập nhật số dòng kỳ vọng để kiểm tra trùng.
 
+Ngày 21/12/2026, `scripts/product_pipeline/verify_5287515_import_copy.py`
+đã chạy `execute_import(..., dryrun=True)` trên đúng
+`petcare_hub_mapping_test` với CSV có ảnh Base64 và ba dòng thuộc tính.
+Odoo trả `messages: []`, gộp ba dòng thành một sản phẩm dự kiến. Script
+rollback; phiên Odoo độc lập sau đó vẫn có 763 `product.template` và 0 bản
+ghi mang SKU `CRAWL-PETSMART-5287515`. Đây là kiểm thử cấu trúc import,
+chưa xác nhận ảnh hoặc thuộc tính được lưu sau một lần nhập thật.
+
 File xem trước giữ đúng cột của mẫu Odoo đã xuất. File `TEST_COPY_ONLY` dùng
 ID danh mục và giá trị thuộc tính của **bản sao** `petcare_hub_mapping_test`,
 vì các ID số này không đảm bảo giống trên máy của thành viên khác. File này
