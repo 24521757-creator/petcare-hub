@@ -46,6 +46,7 @@ with os.fdopen(fd, 'w', encoding='utf-8') as stream:
 # Apply the reviewed UC-06 demo change once, before accepting traffic.  The
 # original price script checks the expected rules and stops on custom data.
 marker = 'petcare.render.uc06_prices_20261220'
+shared_addons = ('petcare_ghn_staging', 'petcare_stock_count')
 with psycopg2.connect(host=url.hostname, port=url.port or 5432,
                       user=unquote(url.username), password=unquote(url.password or ''),
                       dbname=dbname) as conn:
@@ -53,10 +54,10 @@ with psycopg2.connect(host=url.hostname, port=url.port or 5432,
         cur.execute('SELECT value FROM ir_config_parameter WHERE key = %s', (marker,))
         completed = cur.fetchone()
         cur.execute(
-            'SELECT state FROM ir_module_module WHERE name = %s',
-            ('petcare_ghn_staging',),
+            'SELECT name FROM ir_module_module WHERE name IN %s AND state = %s',
+            (shared_addons, 'installed'),
         )
-        ghn_module = cur.fetchone()
+        installed_addons = {name for name, in cur.fetchall()}
 if not completed:
     if dbname != 'petcare_hub':
         raise RuntimeError('UC-06 migration is only enabled for petcare_hub')
@@ -68,9 +69,10 @@ if not completed:
     migration += "\nenv['ir.config_parameter'].sudo().set_param(%r, 'done')\nenv.cr.commit()\n" % marker
     subprocess.run(['odoo', 'shell', '-c', path, '-d', dbname, '--no-http'],
                    input=migration, text=True, check=True)
-if ghn_module != ('installed',) and dbname == 'petcare_hub':
+missing_addons = [name for name in shared_addons if name not in installed_addons]
+if missing_addons and dbname == 'petcare_hub':
     subprocess.run([
         'odoo', '-c', path, '-d', dbname,
-        '-i', 'petcare_ghn_staging', '--stop-after-init', '--no-http',
+        '-i', ','.join(missing_addons), '--stop-after-init', '--no-http',
     ], check=True)
 os.execvp('odoo', ['odoo', '-c', path])
