@@ -119,8 +119,9 @@ python -B -X utf8 .\scripts\product_pipeline\convert_new_product.py `
 CSV xem trước ghi **tên tệp ảnh** trong cột `image_1920` để dễ kiểm tra và
 không dùng để import. CSV nhập thử cục bộ chứa ảnh mã hóa Base64, ID thuộc
 tính và quy cách; file này bị Git bỏ qua vì ID chỉ đúng cho bản sao local.
-Chưa import SKU này vào Odoo. Trước khi nhập thử, xuất lại danh sách sản phẩm
-từ database đích và cập nhật số dòng kỳ vọng để kiểm tra trùng.
+Chưa import SKU này vào Odoo dùng chung. Trước khi nhập vào một database khác,
+xuất lại danh sách sản phẩm từ database đích và cập nhật số dòng kỳ vọng để
+kiểm tra trùng.
 
 Ngày 21/12/2026, `scripts/product_pipeline/verify_5287515_import_copy.py`
 đã chạy `execute_import(..., dryrun=True)` trên đúng
@@ -129,6 +130,14 @@ Odoo trả `messages: []`, gộp ba dòng thành một sản phẩm dự kiến.
 rollback; phiên Odoo độc lập sau đó vẫn có 763 `product.template` và 0 bản
 ghi mang SKU `CRAWL-PETSMART-5287515`. Đây là kiểm thử cấu trúc import,
 chưa xác nhận ảnh hoặc thuộc tính được lưu sau một lần nhập thật.
+
+Tiếp đó, `scripts/product_pipeline/import_5287515_copy.py` đã nhập SKU này
+**chỉ vào bản sao** `petcare_hub_mapping_test`: số `product.template` tăng
+763 → 764, ID sản phẩm 928, giá bán 1.324.750 VNĐ, giá nguồn 52,99 USD,
+quy cách `30 Lb`, ảnh đã lưu kích thước 800×800 và đủ ba thuộc tính
+`Loài thú cưng: Chó`, `Thương hiệu: Simply Nourish`, `Quy cách: 30 Lb`.
+Phiên Odoo độc lập xác nhận bản ghi và ảnh còn lưu; database local gốc
+`petcare_hub` vẫn có 762 bản ghi và 0 SKU `CRAWL-PETSMART-5287515`.
 
 File xem trước giữ đúng cột của mẫu Odoo đã xuất. File `TEST_COPY_ONLY` dùng
 ID danh mục và giá trị thuộc tính của **bản sao** `petcare_hub_mapping_test`,
