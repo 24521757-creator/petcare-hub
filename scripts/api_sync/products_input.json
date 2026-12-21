@@ -1,4 +1,5 @@
 [
-  {"sku": "LAB3-PETSMART-5252900", "price": 1999000, "counted_qty": 25},
-  {"sku": "LAB3-PETSMART-5338786", "price": 2199000, "counted_qty": 40}
+  {"sku": "PCH-TN09-TEST-A", "price": 67000, "counted_qty": 67},
+  {"sku": "PCH-TN09-TEST-B", "price": 55300, "counted_qty": 55},
+  {"sku": "PCH-TN09-TEST-C", "price": 127000, "counted_qty": 127}
 ]
