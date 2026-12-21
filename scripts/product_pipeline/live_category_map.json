@@ -1,0 +1,14 @@
+[
+  {
+    "source_site": "PetSmart",
+    "breadcrumb_prefix": ["Dog", "Food", "Dry Food"],
+    "species": "Chó",
+    "public_category": "Chó / Thức ăn cho chó / Thức ăn khô"
+  },
+  {
+    "source_site": "Chewy",
+    "breadcrumb_prefix": ["Cat Supplies", "Toys"],
+    "species": "Mèo",
+    "public_category": "Mèo / Đồ chơi cho mèo"
+  }
+]
