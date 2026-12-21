@@ -1,4 +1,4 @@
-name: Đồng bộ tồn kho sản phẩm thử trên Render
+name: Kiểm tra tồn kho trên Render
 
 on:
   schedule:
@@ -26,16 +26,8 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
-      - name: Chỉ cho phép dữ liệu sản phẩm thử đã duyệt
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          expected = [{"sku": "PCH-TN09-TEST-A", "price": 100000, "counted_qty": 5}]
-          actual = json.loads(Path('scripts/api_sync/cron/products_demo.json').read_text(encoding='utf-8'))
-          if actual != expected:
-              raise SystemExit('Dữ liệu khác cấu hình sản phẩm thử; dừng trước khi ghi.')
-          PY
+        with:
+          persist-credentials: false
       - name: Đợi Odoo Render khởi động
         run: |
           python - <<'PY'
@@ -53,7 +45,5 @@ jobs:
           else:
               raise SystemExit('Không kết nối được Odoo Render.')
           PY
-      - name: Kiểm tra dữ liệu trước khi ghi
-        run: python scripts/api_sync/sync_products_stock.py --input scripts/api_sync/cron/products_demo.json --dry-run
-      - name: Cập nhật và đọc lại sản phẩm thử
-        run: python scripts/api_sync/sync_products_stock.py --input scripts/api_sync/cron/products_demo.json
+      - name: Đọc tồn kho toàn bộ sản phẩm
+        run: python scripts/api_sync/report_stock.py
