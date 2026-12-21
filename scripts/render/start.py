@@ -83,7 +83,7 @@ if missing_addons and dbname == 'petcare_hub':
 # Upgrade the assistant schema and QWeb views before serving the new controller.
 if assistant_module and assistant_module[0] in ('installed', 'to upgrade'):
     installed_version = tuple(int(part) for part in (assistant_module[1] or '0').split('.'))
-    if installed_version < (19, 0, 1, 1, 0):
+    if installed_version < (19, 0, 1, 1, 1):
         subprocess.run([
             'odoo', '-c', path, '-d', dbname,
             '-u', 'petcare_profile_ai_bridge', '--stop-after-init', '--no-http',
