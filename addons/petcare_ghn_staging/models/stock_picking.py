@@ -36,6 +36,9 @@ class StockPicking(models.Model):
         address_fields = ("to_name", "to_phone", "to_address", "to_ward_name", "to_province_name")
         if any(not isinstance(demo.get(key), str) or not demo[key].strip() for key in address_fields):
             raise UserError(_("Cần điền tên, số liên hệ thử nghiệm, địa chỉ, phường/xã và tỉnh/thành thử nghiệm."))
+        district = demo.get("to_district_name")
+        if district is not None and (not isinstance(district, str) or not district.strip()):
+            raise UserError(_("Quận/huyện nhận hàng thử phải là tên hợp lệ trong danh mục GHN."))
         limits = {"weight": 19999, "length": 200, "width": 200, "height": 200}
         if any(type(demo.get(key)) is not int or not 1 <= demo[key] <= maximum
                for key, maximum in limits.items()):
@@ -62,7 +65,8 @@ class StockPicking(models.Model):
             **{key: demo[key].strip() for key in address_fields},
             **{key: demo[key] for key in limits},
             **sender_payload,
-            "is_new_to_address": True,
+            **({"to_district_name": district.strip()} if district is not None else {}),
+            "is_new_to_address": district is None,
             "client_order_code": f"PCH-TEST-{db_uuid[:12]}-{self.id}",
             "content": _("Kiện demo PetCare Hub – %s", self.name),
             "service_type_id": 2,
