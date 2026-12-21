@@ -99,6 +99,29 @@ về quy cách của SKU này trong JSON-LD, nên chưa nhập quy cách. URL �
 chưa phải dữ liệu ảnh nhị phân để nhập vào `image_1920`; cần tải và kiểm tra
 ảnh riêng trước khi bổ sung.
 
+Với SKU PetSmart `5287515`, dữ liệu crawl ở `petsmart_5287515_live.json`, còn
+`petsmart_5287515_reviewed.json` ghi tên Việt, quy cách `30 Lb` và nguồn ảnh
+đã kiểm tra. Trang sản phẩm PetSmart xác nhận mã, quy cách 30 lb (13,6 kg);
+ảnh `addons/seed_data/images/petsmart-5287515.jpg` lấy từ URL ảnh của cùng
+SKU và đã xem trực tiếp. Chuyển đổi bằng lệnh:
+
+```powershell
+python -B -X utf8 .\scripts\product_pipeline\convert_new_product.py `
+  --raw .\docs\data_mapping\petsmart_5287515_live.json `
+  --reviewed .\docs\data_mapping\petsmart_5287515_reviewed.json `
+  --rate 25000 `
+  --existing-export "đường_dẫn_đến_CSV_Odoo_đủ_762_dòng" `
+  --expected-existing-count 762 `
+  --preview .\docs\data_mapping\petsmart_5287515_preview_DO_NOT_IMPORT.csv `
+  --import-csv .\docs\data_mapping\odoo_5287515_import_TEST_COPY_ONLY.csv
+```
+
+CSV xem trước ghi **tên tệp ảnh** trong cột `image_1920` để dễ kiểm tra và
+không dùng để import. CSV nhập thử cục bộ chứa ảnh mã hóa Base64, ID thuộc
+tính và quy cách; file này bị Git bỏ qua vì ID chỉ đúng cho bản sao local.
+Chưa import SKU này vào Odoo. Trước khi nhập thử, xuất lại danh sách sản phẩm
+từ database đích và cập nhật số dòng kỳ vọng để kiểm tra trùng.
+
 File xem trước giữ đúng cột của mẫu Odoo đã xuất. File `TEST_COPY_ONLY` dùng
 ID danh mục và giá trị thuộc tính của **bản sao** `petcare_hub_mapping_test`,
 vì các ID số này không đảm bảo giống trên máy của thành viên khác. File này

@@ -5,6 +5,7 @@ numeric category/attribute IDs and is deliberately ignored by Git.
 """
 
 import argparse
+import base64
 import csv
 import json
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -17,11 +18,14 @@ PIPELINE_DIR = ROOT / "scripts" / "product_pipeline"
 TEMPLATE = DATA_DIR / "odoo_product_import_template.csv"
 RULES = PIPELINE_DIR / "live_category_map.json"
 SEED = ROOT / "addons" / "seed_data"
+IMAGE_DIR = SEED / "images"
 
 IMPORT_FIELDS = (
     "id", "name", "default_code", "list_price", "public_categ_ids/.id",
+    "image_1920",
     "petcare_source_price", "petcare_source_url", "petcare_source_currency",
-    "petcare_exchange_rate", "attribute_line_ids/attribute_id",
+    "petcare_exchange_rate", "petcare_source_weight",
+    "attribute_line_ids/attribute_id",
     "attribute_line_ids/value_ids/.id",
 )
 
@@ -85,6 +89,41 @@ def validate_raw(raw):
     if not price.is_finite() or price <= 0:
         raise ValueError("Giá nguồn phải lớn hơn 0")
     return source, source_id, price
+
+
+def load_reviewed(path, raw):
+    if not path:
+        return {}, ""
+    reviewed = json.loads(path.read_text(encoding="utf-8-sig"))
+    if (reviewed.get("source_site") != raw["source_site"]
+            or str(reviewed.get("source_product_id")) != str(raw["source_product_id"])):
+        raise ValueError("File đã duyệt không khớp nguồn hoặc SKU của JSON crawl")
+    for field in ("name_vi", "source_weight", "local_image", "evidence_url",
+                  "image_source_url"):
+        if not str(reviewed.get(field) or "").strip():
+            raise ValueError(f"File đã duyệt thiếu {field}")
+    evidence_url = urlsplit(reviewed["evidence_url"])
+    source_url = urlsplit(raw["source_url"])
+    if (evidence_url.hostname, evidence_url.path) != (source_url.hostname, source_url.path):
+        raise ValueError("URL bằng chứng không khớp URL sản phẩm đã crawl")
+    image_source_url = urlsplit(reviewed["image_source_url"])
+    raw_image_url = urlsplit(raw["image_url"])
+    if (image_source_url.hostname, image_source_url.path) != (raw_image_url.hostname, raw_image_url.path):
+        raise ValueError("URL ảnh đã tải không khớp ảnh trong JSON crawl")
+    filename = reviewed["local_image"]
+    if Path(filename).name != filename or filename in (".", ".."):
+        raise ValueError("Tên ảnh phải là tên tệp trong thư mục seed_data/images")
+    image_path = IMAGE_DIR / filename
+    if not image_path.is_file():
+        raise ValueError(f"Không tìm thấy ảnh đã duyệt: {image_path}")
+    image_bytes = image_path.read_bytes()
+    if not (image_bytes.startswith(b"\xff\xd8\xff")
+            or image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+            or image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP"):
+        raise ValueError("Ảnh đã duyệt không phải JPEG, PNG hoặc WebP")
+    if len(image_bytes) > 5_000_000:
+        raise ValueError("Ảnh đã duyệt quá 5 MB")
+    return reviewed, base64.b64encode(image_bytes).decode("ascii")
 
 
 def matches_source_id(old_sku, old_url, source, source_id):
@@ -153,6 +192,8 @@ def write_rows(path, fields, rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw", type=Path, required=True)
+    parser.add_argument("--reviewed", type=Path,
+                        help="Tên Việt, quy cách và ảnh đã kiểm tra từ nguồn")
     parser.add_argument("--rate", type=Decimal, required=True,
                         help="Tỷ lệ USD/VND giả định cho bản thử; không phải tỷ giá hiện hành")
     parser.add_argument("--preview", type=Path, required=True)
@@ -171,6 +212,7 @@ def main():
         raise ValueError("Tỷ lệ quy đổi phải lớn hơn 0")
     raw = json.loads(args.raw.read_text(encoding="utf-8-sig"))
     source, source_id, source_price = validate_raw(raw)
+    reviewed, image_data = load_reviewed(args.reviewed, raw)
     category = map_category(raw)
     sku = f"CRAWL-{source.upper()}-{source_id}"
     if args.expected_existing_count is not None and not args.existing_export:
@@ -192,6 +234,8 @@ def main():
     attributes = [("Loài thú cưng", category["species"])]
     if raw.get("brand"):
         attributes.append(("Thương hiệu", raw["brand"].strip()))
+    if reviewed:
+        attributes.append(("Quy cách", reviewed["source_weight"].strip()))
     for name, value in attributes:
         if f"{name}: {value}" not in attribute_ids:
             raise ValueError(f"Chưa có ID giá trị thuộc tính: {name}: {value}")
@@ -201,14 +245,16 @@ def main():
     preview = {field: "" for field in preview_fields}
     preview.update({
         "id": external_id,
-        "name": raw["name_en"].strip(),
+        "name": reviewed["name_vi"].strip() if reviewed else raw["name_en"].strip(),
         "default_code": sku,
         "list_price": str(vnd),
         "public_categ_ids": category["public_category"],
+        "image_1920": reviewed.get("local_image", ""),
         "petcare_source_price": str(source_price),
         "petcare_source_url": raw["source_url"],
         "petcare_source_currency": "USD",
         "petcare_exchange_rate": str(args.rate),
+        "petcare_source_weight": reviewed.get("source_weight", ""),
     })
     preview_rows = []
     import_rows = []
@@ -222,9 +268,11 @@ def main():
         if index == 0:
             for field in ("id", "name", "default_code", "list_price",
                           "petcare_source_price", "petcare_source_url",
-                          "petcare_source_currency", "petcare_exchange_rate"):
+                          "petcare_source_currency", "petcare_exchange_rate",
+                          "petcare_source_weight"):
                 import_row[field] = preview[field]
             import_row["public_categ_ids/.id"] = category_id
+            import_row["image_1920"] = image_data
         import_row["attribute_line_ids/attribute_id"] = name
         import_row["attribute_line_ids/value_ids/.id"] = attribute_ids[f"{name}: {value}"]
         import_rows.append(import_row)
@@ -234,7 +282,10 @@ def main():
     print(f"Nguồn: {source} {source_id}; SKU mới: {sku}")
     print(f"Danh mục: {category['public_category']} (ID cục bộ {category_id})")
     print(f"Giá: {source_price} USD × {args.rate} = {vnd} VND (tỷ lệ mẫu)")
-    print("Chưa có bằng chứng quy cách hoặc ảnh tải về: để trống các trường đó.")
+    if reviewed:
+        print(f"Đã duyệt tên Việt, quy cách {reviewed['source_weight']} và ảnh {reviewed['local_image']}.")
+    else:
+        print("Chưa có bằng chứng quy cách hoặc ảnh tải về: để trống các trường đó.")
     print(f"Xem trước: {args.preview}")
     print(f"CSV chỉ nhập vào bản sao: {args.import_csv}")
     print("Trước mọi lần nhập, kiểm tra trùng trực tiếp trên database đích.")
