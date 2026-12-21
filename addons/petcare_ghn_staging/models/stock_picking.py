@@ -8,6 +8,12 @@ from odoo.exceptions import AccessError, UserError
 
 
 GHN_STAGING_CREATE = "https://dev-online-gateway.ghn.vn/shiip/public-api/v2/shipping-order/create"
+GHN_ERROR_MESSAGES = {
+    "CLIENT_NOT_OWNER_OF_SHOP": "Token GHN thử nghiệm không có quyền trên ShopId đã cấu hình.",
+    "PHONE_INVALID": "GHN từ chối số liên hệ của kiện thử. Kiểm tra số gửi và số nhận mẫu.",
+    "ROUTE_NOT_FOUND_SERVICE": "GHN thử nghiệm chưa hỗ trợ tuyến giữa hai địa chỉ mẫu đã cấu hình.",
+    "SERVICE_NOT_FOUND_CONFIG_FEE": "GHN thử nghiệm chưa có cấu hình phí cho tuyến này.",
+}
 
 
 class StockPicking(models.Model):
@@ -32,12 +38,27 @@ class StockPicking(models.Model):
                for key, maximum in limits.items()):
             raise UserError(_("Kiện thử phải dưới 20 kg và có kích thước từ 1 đến 200 cm."))
 
+        sender_fields = ("name", "phone", "address", "ward_name", "district_name", "province_name")
+        sender = demo.get("sender")
+        sender_payload = {}
+        if sender is not None:
+            if not isinstance(sender, dict) or any(
+                not isinstance(sender.get(key), str) or not sender[key].strip() for key in sender_fields
+            ):
+                raise UserError(_("Địa chỉ gửi thử cần đủ tên, số liên hệ, địa chỉ, phường, quận và tỉnh/thành."))
+            sender_payload = {
+                f"{prefix}_{key}": sender[key].strip()
+                for prefix in ("from", "return")
+                for key in sender_fields
+            }
+
         db_uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
         if not db_uuid:
             raise UserError(_("Không xác định được mã cơ sở dữ liệu để chống tạo trùng vận đơn."))
         return {
             **{key: demo[key].strip() for key in address_fields},
             **{key: demo[key] for key in limits},
+            **sender_payload,
             "is_new_to_address": True,
             "client_order_code": f"PCH-TEST-{db_uuid[:12]}-{self.id}",
             "content": _("Kiện demo PetCare Hub – %s", self.name),
@@ -64,13 +85,18 @@ class StockPicking(models.Model):
             raise UserError(_("Không nhận được phản hồi GHN. Có thể thử lại trên cùng phiếu.")) from exc
         if response.status_code in (401, 403):
             raise UserError(_("GHN từ chối xác thực. Kiểm tra Token, ShopId và quyền của shop thử."))
-        if not response.ok or response.is_redirect:
-            raise UserError(_("GHN từ chối kiện thử (HTTP %s). Kiểm tra địa chỉ và cấu hình shop.", response.status_code))
         try:
             result = response.json()
-        except ValueError as exc:
-            raise UserError(_("GHN trả về phản hồi không hợp lệ. Có thể thử lại trên cùng phiếu.")) from exc
-        if isinstance(result, dict) and result.get("code") == 200 and isinstance(result.get("data"), dict):
+        except ValueError:
+            result = None
+        if not response.ok or response.is_redirect:
+            error_code = result.get("code_message") if isinstance(result, dict) else None
+            if isinstance(error_code, str) and error_code in GHN_ERROR_MESSAGES:
+                raise UserError(_(GHN_ERROR_MESSAGES[error_code]))
+            raise UserError(_("GHN từ chối kiện thử (HTTP %s). Kiểm tra địa chỉ và cấu hình shop.", response.status_code))
+        if not isinstance(result, dict):
+            raise UserError(_("GHN trả về phản hồi không hợp lệ. Có thể thử lại trên cùng phiếu."))
+        if result.get("code") == 200 and isinstance(result.get("data"), dict):
             code = result["data"].get("order_code")
             if isinstance(code, str) and code.strip() and len(code.strip()) <= 64:
                 return code.strip()
