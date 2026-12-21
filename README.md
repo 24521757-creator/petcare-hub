@@ -50,38 +50,14 @@ Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection
 
 **API-03 — Vận đơn (Thùy Trâm):** trong Odoo vào **Tồn kho → Hoạt động → Giao hàng**, mở một phiếu **thử** và ghi lại mã vận đơn cũ. Trong Environment đặt `picking_name` là tên phiếu thử, `tracking_number` là mã thử như `PCH-API03-DEMO-001`, `expect_missing=false` và để `tracking_batch` trống nếu đang chạy một phiếu. Gửi `01 Đăng nhập` → `02 Tìm đúng mã phiếu giao` → `03 Ghi mã vận đơn` → `04 Đọc lại phiếu giao`; tải lại phiếu Odoo và đối chiếu. Trường ghi là `carrier_tracking_ref`; mã demo không chứng minh đã kết nối hãng vận chuyển. Ca phiếu sai phải dừng trước bước ghi. Xem [hướng dẫn API-03](scripts/api_sync/API-03-huong-dan.md).
 
-### 4. Bật lịch tự đồng bộ giá và tồn kho
+### 4. Lịch kiểm kê CSV trên Render
 
-Lịch này thuộc phần triển khai của Trâm, nhưng **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Tác vụ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
+1. Trên Odoo Render, vào **Tồn kho → Hoạt động → Đợt kiểm kê CSV**, tạo đợt ở kho **WH** và bấm **Tải mẫu CSV**. Mẫu bao gồm toàn bộ biến thể vật lý đang theo dõi tồn ở vị trí tồn chính của kho.
+2. Điền **counted_qty** cho từng dòng theo số đếm thực tế. Giữ các cột `product_id`, `sku` và `odoo_qty` từ mẫu. Lưu CSV UTF-8, tải lên đợt kiểm kê và chọn **Đưa vào lịch**.
+3. [GitHub Actions](https://github.com/24521757-creator/petcare-hub/actions/workflows/petcare-demo-stock.yml) áp dụng một đợt đang chờ mỗi lượt vào **08:00 và 20:00 giờ Việt Nam**. Lịch có thể bắt đầu trễ. Odoo áp dụng cả file trong một giao dịch và đánh dấu **Đã áp dụng**. Lượt tiếp theo chỉ xử lý đợt mới. Nếu chưa có đợt chờ, workflow xuất báo cáo tồn hiện tại.
+4. Nếu tồn tại vị trí kiểm kê đã khác số `odoo_qty` hoặc danh mục đổi trong thời gian chuẩn bị file, đợt sẽ báo lỗi và tiếp tục chờ. Rút đợt khỏi lịch, lấy mẫu mới rồi đối chiếu lại số đếm. Với hàng theo lô, kiện, chủ sở hữu hoặc vị trí con, dùng **Kiểm kê vật lý** của Odoo.
 
-1. Mở `scripts/api_sync/cron/products_demo.json`. Mẫu chứa SKU thử `PCH-TN09-TEST-A`, giá `100000`, tồn đếm `5`. Đây là **số tuyệt đối**, không phải dữ liệu tự lấy từ nhà cung cấp: mỗi lần chạy có thể đưa giá/tồn về các giá trị này. Chỉ dùng cho demo và kiểm tra đúng dữ liệu trước khi bật.
-2. Từ thư mục gốc dự án trong PowerShell, xác nhận Odoo đã chạy và mạng Docker `petcare_hub_default` tồn tại. Mạng, tên container Odoo hoặc cơ sở dữ liệu khác phải được chỉnh cho đúng trong `scripts/api_sync/cron/compose.yaml` trước khi tiếp tục.
-3. Nhập tài khoản Odoo có quyền phù hợp khi được hỏi và **xem trước**, chưa ghi dữ liệu:
-
-```powershell
-$cred = Get-Credential -Message 'Nhập tài khoản Odoo cho đồng bộ kho'
-$env:ODOO_LOGIN = $cred.UserName
-$env:ODOO_PASSWORD = $cred.GetNetworkCredential().Password
-$cfg = 'scripts/api_sync/cron/compose.yaml'
-docker compose -p petcare-api03 -f $cfg run --rm --no-deps scheduler python /app/sync_products_stock.py --input /app/cron/products_demo.json --dry-run --log-file /proof/preflight.log
-```
-
-4. Chỉ khi kế hoạch đúng SKU, kho, giá và số lượng mới bật lịch. Kiểm tra container và lịch mà cron thực sự đã nạp:
-
-```powershell
-docker compose -p petcare-api03 -f $cfg up -d scheduler
-docker compose -p petcare-api03 -f $cfg ps
-docker compose -p petcare-api03 -f $cfg exec scheduler cat /tmp/crontabs/root
-```
-
-5. Sau một mốc giờ, kiểm tra `scripts/api_sync/cron/logs/cron.log` và `sync.log` trên máy chạy scheduler. Tìm `START`, kết quả đọc lại SKU và `END exit=0`. Nếu giá/tồn đã đúng, log có thể ghi giữ nguyên; trường hợp đó không chứng minh có thay đổi dữ liệu. Chạy tay hoặc `--dry-run` không chứng minh cron đã tự chạy theo giờ. Nếu sửa file `cron/root`, khởi động lại scheduler để nạp lịch mới.
-
-```powershell
-Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
-Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
-```
-
-Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
+Chạy tay từ **Run workflow** mặc định chỉ tạo báo cáo. Chọn **Áp dụng file kiểm kê đang chờ** nếu cần áp dụng ngay. Cron Docker trên máy cá nhân vẫn xuất CSV báo cáo cục bộ, xem [hướng dẫn](scripts/api_sync/API-03-huong-dan.md#b-đặt-lịch-kiểm-tra-tồn-kho).
 
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 

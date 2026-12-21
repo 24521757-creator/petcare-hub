@@ -16,7 +16,7 @@ Nguyên tắc an toàn:
   - Sản phẩm không có trong file không bị đụng tới; script đối chiếu trước/sau để chứng minh.
 
 Tài khoản đăng nhập lấy từ biến môi trường (không ghi mật khẩu vào code):
-  ODOO_URL (mặc định http://localhost:8070), ODOO_DB (mặc định petcare_hub),
+  ODOO_URL (mặc định https://petcare-hub-shared-demo.onrender.com/), ODOO_DB (mặc định petcare_hub),
   ODOO_LOGIN, ODOO_PASSWORD (nếu thiếu và đang chạy tay, script sẽ hỏi).
 
 Mã thoát: 0 thành công | 1 lỗi cấu hình/đăng nhập/file đầu vào | 2 SKU không hợp lệ (chưa sửa gì)
@@ -328,7 +328,7 @@ def run(args):
         else:
             log.error("Thiếu biến môi trường ODOO_PASSWORD")
             return EXIT_CONFIG
-    odoo = Odoo(os.environ.get("ODOO_URL", "http://localhost:8070"), os.environ.get("ODOO_DB", "petcare_hub"), login, password)
+    odoo = Odoo(os.environ.get("ODOO_URL", "https://petcare-hub-shared-demo.onrender.com/"), os.environ.get("ODOO_DB", "petcare_hub"), login, password)
     try:
         items = load_input(args.input)
     except ValueError as exc:

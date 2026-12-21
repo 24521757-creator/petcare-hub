@@ -942,7 +942,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8070",
+      "value": "https://petcare-hub-shared-demo.onrender.com/",
       "type": "string"
     },
     {
