@@ -5,6 +5,11 @@ on:
     # UTC: 08:00 and 20:00 in Vietnam (UTC+7).
     - cron: '0 1,13 * * *'
   workflow_dispatch:
+    inputs:
+      apply_inventory:
+        description: Áp dụng file kiểm kê đang chờ
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -45,6 +50,9 @@ jobs:
           else:
               raise SystemExit('Không kết nối được Odoo Render.')
           PY
+      - name: Áp dụng file kiểm kê đã đưa vào lịch
+        if: github.event_name == 'schedule' || inputs.apply_inventory
+        run: python scripts/api_sync/apply_queued_inventory.py
       - name: Đọc tồn kho toàn bộ sản phẩm
         shell: bash
         run: |

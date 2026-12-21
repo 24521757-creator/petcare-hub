@@ -40,7 +40,7 @@ Khi chạy tay, script hỏi tên đăng nhập và mật khẩu Odoo nếu chư
 
 ### Render dùng chung
 
-GitHub Actions đọc kho WH tại Odoo Render vào **08:00 và 20:00 giờ Việt Nam**, với cấu hình UTC `0 1,13 * * *`. GitHub có thể khởi chạy muộn. Xem kết quả trong [Kiểm tra tồn kho trên Render](https://github.com/24521757-creator/petcare-hub/actions/workflows/petcare-demo-stock.yml). Từng lượt hiển thị tổng mặt hàng vật lý, số mặt hàng có theo dõi tồn, tổng **Hiện có** và tổng **Có thể sử dụng**. Lượt có nhãn **Scheduled** là lượt tự chạy. Nút **Run workflow** tạo lượt kiểm tra ngay.
+GitHub Actions chạy vào **08:00 và 20:00 giờ Việt Nam**, với cấu hình UTC `0 1,13 * * *`. Nếu có file CSV đã đưa vào lịch cho kho WH tại Odoo Render, workflow áp dụng file rồi đọc lại tồn. Xem cách tạo và tải file vào Odoo trong [README](../../README.md#4-lịch-kiểm-kê-csv-trên-render). GitHub có thể khởi chạy muộn. Xem kết quả trong [Kiểm tra tồn kho trên Render](https://github.com/24521757-creator/petcare-hub/actions/workflows/petcare-demo-stock.yml). Từng lượt hiển thị tổng mặt hàng vật lý, số mặt hàng có theo dõi tồn, tổng **Hiện có** và tổng **Có thể sử dụng**. Lượt có nhãn **Scheduled** là lượt tự chạy. Nút **Run workflow** mặc định chỉ chạy báo cáo. Chọn **Áp dụng file kiểm kê đang chờ** để xử lý file ngay.
 
 ### Docker trên máy cá nhân
 
