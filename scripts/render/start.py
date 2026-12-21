@@ -52,6 +52,11 @@ with psycopg2.connect(host=url.hostname, port=url.port or 5432,
     with conn.cursor() as cur:
         cur.execute('SELECT value FROM ir_config_parameter WHERE key = %s', (marker,))
         completed = cur.fetchone()
+        cur.execute(
+            'SELECT state FROM ir_module_module WHERE name = %s',
+            ('petcare_ghn_staging',),
+        )
+        ghn_module = cur.fetchone()
 if not completed:
     if dbname != 'petcare_hub':
         raise RuntimeError('UC-06 migration is only enabled for petcare_hub')
@@ -63,4 +68,9 @@ if not completed:
     migration += "\nenv['ir.config_parameter'].sudo().set_param(%r, 'done')\nenv.cr.commit()\n" % marker
     subprocess.run(['odoo', 'shell', '-c', path, '-d', dbname, '--no-http'],
                    input=migration, text=True, check=True)
+if ghn_module != ('installed',) and dbname == 'petcare_hub':
+    subprocess.run([
+        'odoo', '-c', path, '-d', dbname,
+        '-i', 'petcare_ghn_staging', '--stop-after-init', '--no-http',
+    ], check=True)
 os.execvp('odoo', ['odoo', '-c', path])
