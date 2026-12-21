@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "API-03 | GHN thử nghiệm trên Odoo",
+    "description": "Tạo vận đơn qua GHN Staging từ Odoo. Chỉ dùng phiếu demo. Đây là Collection riêng; khóa GHN nằm trên Render.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Đăng nhập Odoo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const state = pm.collectionVariables;",
+              "const base = env.get('base_url'), db = env.get('db'), login = env.get('login'), password = env.get('password');",
+              "const name = String(env.get('ghn_picking_name') || '').trim();",
+              "function stop(message) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(message); }",
+              "if (!base || !db || !login || !password) stop('Chọn môi trường Odoo có đủ base_url, db, login và password.');",
+              "if (!/^WH\\/OUT\\/\\d+$/.test(name)) stop('Điền ghn_picking_name là mã phiếu xuất thử trên Odoo.');",
+              "function setBody(service, method, args) {",
+              "    pm.variables.set('ghn_rpc_body', JSON.stringify({jsonrpc: '2.0', method: 'call', params: {service, method, args}, id: 1}));",
+              "}",
+              "['ghn_uid','ghn_id','ghn_proof','ghn_code'].forEach(key => state.unset(key));",
+              "setBody('common', 'authenticate', [db, login, password, {}]);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Odoo trả kết quả RPC', () => { pm.response.to.have.status(200); pm.expect(data).not.to.have.property('error'); });",
+              "if (data.error || !Object.hasOwn(data, 'result')) { pm.execution.setNextRequest(null); throw new Error(data.error?.data?.message || 'Không có kết quả Odoo.'); }",
+              "pm.test('Đăng nhập thành công', () => pm.expect(data.result).to.be.a('number').and.greaterThan(0));",
+              "if (typeof data.result === 'number' && data.result > 0) pm.collectionVariables.set('ghn_uid', data.result); else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/jsonrpc",
+        "body": {
+          "mode": "raw",
+          "raw": "{{ghn_rpc_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Tìm phiếu xuất thử",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const state = pm.collectionVariables;",
+              "const base = env.get('base_url'), db = env.get('db'), login = env.get('login'), password = env.get('password');",
+              "const name = String(env.get('ghn_picking_name') || '').trim();",
+              "function stop(message) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(message); }",
+              "if (!base || !db || !login || !password) stop('Chọn môi trường Odoo có đủ base_url, db, login và password.');",
+              "if (!/^WH\\/OUT\\/\\d+$/.test(name)) stop('Điền ghn_picking_name là mã phiếu xuất thử trên Odoo.');",
+              "function setBody(service, method, args) {",
+              "    pm.variables.set('ghn_rpc_body', JSON.stringify({jsonrpc: '2.0', method: 'call', params: {service, method, args}, id: 1}));",
+              "}",
+              "const uid = Number(state.get('ghn_uid'));",
+              "if (!Number.isInteger(uid) || uid <= 0) stop('Chạy 01 Đăng nhập trước.');",
+              "['ghn_id','ghn_proof','ghn_code'].forEach(key => state.unset(key));",
+              "setBody('object','execute_kw',[db, uid, password, 'stock.picking', 'search_read', [[['name','=',name],['picking_type_code','=','outgoing']]], {fields:['id','name','origin','state','carrier_tracking_ref','ghn_staging_order_code'],limit:2}]);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Odoo trả kết quả RPC', () => { pm.response.to.have.status(200); pm.expect(data).not.to.have.property('error'); });",
+              "if (data.error || !Object.hasOwn(data, 'result')) { pm.execution.setNextRequest(null); throw new Error(data.error?.data?.message || 'Không có kết quả Odoo.'); }",
+              "const rows = data.result;",
+              "const name = String(pm.environment.get('ghn_picking_name')).trim();",
+              "const valid = rows.length === 1 && rows[0].name === name && ['assigned','done'].includes(rows[0].state) && (!rows[0].carrier_tracking_ref || rows[0].carrier_tracking_ref === rows[0].ghn_staging_order_code);",
+              "pm.test('Tìm đúng một phiếu đủ điều kiện', () => pm.expect(valid).to.equal(true));",
+              "if (!valid) { pm.execution.setNextRequest(null); throw new Error('Chọn phiếu thử hợp lệ, không có mã vận đơn khác.'); }",
+              "const env = pm.environment, state = pm.collectionVariables;",
+              "state.set('ghn_id', rows[0].id);",
+              "state.set('ghn_proof', JSON.stringify([env.get('base_url'), env.get('db'), env.get('login'), Number(state.get('ghn_uid')), name, rows[0].id]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/jsonrpc",
+        "body": {
+          "mode": "raw",
+          "raw": "{{ghn_rpc_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Yêu cầu Odoo tạo mã GHN thử nghiệm",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const state = pm.collectionVariables;",
+              "const base = env.get('base_url'), db = env.get('db'), login = env.get('login'), password = env.get('password');",
+              "const name = String(env.get('ghn_picking_name') || '').trim();",
+              "function stop(message) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(message); }",
+              "if (!base || !db || !login || !password) stop('Chọn môi trường Odoo có đủ base_url, db, login và password.');",
+              "if (!/^WH\\/OUT\\/\\d+$/.test(name)) stop('Điền ghn_picking_name là mã phiếu xuất thử trên Odoo.');",
+              "function setBody(service, method, args) {",
+              "    pm.variables.set('ghn_rpc_body', JSON.stringify({jsonrpc: '2.0', method: 'call', params: {service, method, args}, id: 1}));",
+              "}",
+              "const uid = Number(state.get('ghn_uid'));",
+              "if (!Number.isInteger(uid) || uid <= 0) stop('Chạy 01 Đăng nhập trước.');",
+              "const picked = Number(state.get('ghn_id'));",
+              "const proof = JSON.stringify([base, db, login, uid, name, picked]);",
+              "if (!Number.isInteger(picked) || picked <= 0 || proof !== state.get('ghn_proof')) stop('Chạy 02 Tìm phiếu xuất trong đúng môi trường trước.');",
+              "state.unset('ghn_code');",
+              "setBody('object','execute_kw',[db, uid, password, 'stock.picking', 'ghn_staging_create', [[picked]], {}]);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Odoo trả kết quả RPC', () => { pm.response.to.have.status(200); pm.expect(data).not.to.have.property('error'); });",
+              "if (data.error || !Object.hasOwn(data, 'result')) { pm.execution.setNextRequest(null); throw new Error(data.error?.data?.message || 'Không có kết quả Odoo.'); }",
+              "const result = data.result;",
+              "const valid = result.environment === 'staging' && result.name === String(pm.environment.get('ghn_picking_name')).trim() && typeof result.carrier_tracking_ref === 'string' && result.carrier_tracking_ref.length > 0;",
+              "pm.test('GHN thử nghiệm trả mã cho đúng phiếu', () => pm.expect(valid).to.equal(true));",
+              "if (valid) pm.collectionVariables.set('ghn_code', result.carrier_tracking_ref); else pm.execution.setNextRequest(null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/jsonrpc",
+        "body": {
+          "mode": "raw",
+          "raw": "{{ghn_rpc_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Đọc lại mã GHN trên Odoo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const env = pm.environment;",
+              "const state = pm.collectionVariables;",
+              "const base = env.get('base_url'), db = env.get('db'), login = env.get('login'), password = env.get('password');",
+              "const name = String(env.get('ghn_picking_name') || '').trim();",
+              "function stop(message) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); throw new Error(message); }",
+              "if (!base || !db || !login || !password) stop('Chọn môi trường Odoo có đủ base_url, db, login và password.');",
+              "if (!/^WH\\/OUT\\/\\d+$/.test(name)) stop('Điền ghn_picking_name là mã phiếu xuất thử trên Odoo.');",
+              "function setBody(service, method, args) {",
+              "    pm.variables.set('ghn_rpc_body', JSON.stringify({jsonrpc: '2.0', method: 'call', params: {service, method, args}, id: 1}));",
+              "}",
+              "const uid = Number(state.get('ghn_uid'));",
+              "if (!Number.isInteger(uid) || uid <= 0) stop('Chạy 01 Đăng nhập trước.');",
+              "const picked = Number(state.get('ghn_id'));",
+              "const proof = JSON.stringify([base, db, login, uid, name, picked]);",
+              "if (!Number.isInteger(picked) || picked <= 0 || proof !== state.get('ghn_proof')) stop('Chạy 02 Tìm phiếu xuất trong đúng môi trường trước.');",
+              "if (!state.get('ghn_code')) stop('Chạy bước 03 để có mã GHN cần đối chiếu.');",
+              "setBody('object','execute_kw',[db, uid, password, 'stock.picking', 'read', [[picked]], {fields:['name','origin','carrier_tracking_ref','ghn_staging_order_code']}]);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Odoo trả kết quả RPC', () => { pm.response.to.have.status(200); pm.expect(data).not.to.have.property('error'); });",
+              "if (data.error || !Object.hasOwn(data, 'result')) { pm.execution.setNextRequest(null); throw new Error(data.error?.data?.message || 'Không có kết quả Odoo.'); }",
+              "const code = pm.collectionVariables.get('ghn_code');",
+              "pm.test('Odoo lưu đúng mã GHN trên đúng phiếu', () => {",
+              "    pm.expect(data.result).to.have.lengthOf(1);",
+              "    pm.expect(data.result[0].name).to.equal(String(pm.environment.get('ghn_picking_name')).trim());",
+              "    pm.expect(data.result[0].carrier_tracking_ref).to.equal(code);",
+              "    pm.expect(data.result[0].ghn_staging_order_code).to.equal(code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/jsonrpc",
+        "body": {
+          "mode": "raw",
+          "raw": "{{ghn_rpc_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

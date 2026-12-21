@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_picking_form_ghn_staging" model="ir.ui.view">
+        <field name="name">stock.picking.form.petcare.ghn.staging</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="ghn_staging_order_code" invisible="1"/>
+                <button name="action_ghn_staging_create" type="object"
+                        string="Tạo vận đơn GHN (thử)"
+                        groups="stock.group_stock_manager"
+                        invisible="picking_type_code != 'outgoing' or state not in ['assigned', 'done'] or ghn_staging_order_code"
+                        confirm="Gửi thông tin kiện hàng thử sang môi trường thử nghiệm GHN?"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
