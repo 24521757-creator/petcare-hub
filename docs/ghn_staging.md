@@ -22,6 +22,8 @@ Mẫu cấu hình, thay các giá trị viết hoa trước khi lưu. Dùng số
 {"to_name":"Khach thu PetCare Hub","to_phone":"SO_LIEN_HE_THU","to_address":"DIA_CHI_THU","to_ward_name":"TEN_PHUONG_XA_GHN","to_province_name":"TEN_TINH_THANH_GHN","weight":500,"length":20,"width":15,"height":10}
 ```
 
+Nếu GHN Staging gặp lỗi chuyển đổi địa chỉ, nhập tên tỉnh, quận và phường theo danh mục cũ. Trong JSON thêm `to_district_name` để mô-đun gửi địa chỉ nhận theo định dạng có quận/huyện.
+
 Nếu shop thử chưa có địa chỉ mặc định, thêm đối tượng `sender` vào JSON với các trường `name`, `phone`, `address`, `ward_name`, `district_name` và `province_name`. Dùng địa chỉ theo danh mục quận, phường cũ của GHN cho bên gửi. Mô-đun dùng cùng địa chỉ mẫu cho lấy hàng và trả hàng. Nếu bỏ `sender`, GHN dùng địa chỉ mặc định của shop.
 
 Mô-đun `petcare_ghn_staging` chỉ gọi máy chủ GHN Staging và sử dụng kiện mô phỏng dưới 20 kg. Các thông tin kiện thử được nhập trong biến môi trường, nên có thể demo từ phiếu giao của mọi sản phẩm. Không đọc địa chỉ khách trên phiếu để gửi sang staging. Phí và thu hộ trên đơn Odoo giữ theo cấu hình cũ. [Tài liệu tạo đơn GHN](https://developer.ghn.vn/vi/docs/order/create).
