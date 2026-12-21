@@ -46,4 +46,13 @@ jobs:
               raise SystemExit('Không kết nối được Odoo Render.')
           PY
       - name: Đọc tồn kho toàn bộ sản phẩm
-        run: python scripts/api_sync/report_stock.py
+        shell: bash
+        run: |
+          python scripts/api_sync/report_stock.py | tee "$RUNNER_TEMP/petcare-stock-summary.txt"
+          {
+            echo '### Tồn kho toàn bộ sản phẩm tại kho WH trên Render'
+            echo
+            echo 'Kết quả lấy lúc '"$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo
+            cat "$RUNNER_TEMP/petcare-stock-summary.txt"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
-# API-03 · Mã vận đơn và lịch đồng bộ
+# API-03 · Mã vận đơn và lịch kiểm tra tồn kho
 
-Thực hiện trên máy chạy Odoo tại cổng 8070. Phần A dùng Postman Desktop. Phần B chạy script API-02 của Xuân Dung bằng cron trong Docker. Hai phần có thể thực hiện độc lập.
+Thực hiện trên máy chạy Odoo tại cổng 8070. Phần A dùng Postman Desktop. Phần B thiết lập lịch đọc tồn của toàn bộ danh mục. Hai phần có thể thực hiện độc lập.
 
 ## A. Ghi và kiểm tra mã vận đơn
 
@@ -36,40 +36,34 @@ python scripts/api_sync/sync_tracking.py
 
 Khi chạy tay, script hỏi tên đăng nhập và mật khẩu Odoo nếu chưa đặt biến môi trường. Chỉ chạy lệnh thứ hai khi muốn ghi hoặc đối chiếu mã đã nhập. Nếu kết quả là “Tìm được 0 phiếu giao”, đối chiếu tên phiếu và quyền Kho của tài khoản.
 
-## B. Đặt lịch chạy hai lần mỗi ngày
+## B. Đặt lịch kiểm tra tồn kho
 
-1. Mở Docker Desktop. Kiểm tra `petcare_odoo`, `petcare_db` đang chạy và Odoo mở được ở cổng 8070. Terminal phải ở **gốc repo**, nơi có thư mục `scripts`. Container lịch kết nối nội bộ tới `http://petcare_odoo:8069` qua mạng `petcare_hub_default`.
-2. Mở `scripts/api_sync/cron/products_demo.json`. Ca mẫu dùng **PCH-TN09-TEST-A**, giá **100.000 VND**, tồn đếm **5**. Kiểm tra tồn thực tế của SKU demo trước khi bật. Đây là số lượng tuyệt đối sẽ được đồng bộ mỗi lượt. Nhánh Dung có hai SKU mẫu khác; trên máy Trâm chúng chưa bật theo dõi tồn kho tại thời điểm chuẩn bị. Đầu vào demo riêng cho phép chạy đúng script của Dung với một SKU đã có tồn.
-3. Trong PowerShell từ gốc repo, nhập tài khoản Odoo khi hiện hộp thoại. Tài khoản cần quyền kho và quyền cập nhật trường giá nếu dữ liệu có chênh lệch. Biến đăng nhập chỉ được truyền từ máy đang chạy; người quản trị Docker trên máy có thể xem cấu hình container. Lệnh kiểm tra bên dưới chỉ in kế hoạch.
+### Render dùng chung
+
+GitHub Actions đọc kho WH tại Odoo Render vào **08:00 và 20:00 giờ Việt Nam**, với cấu hình UTC `0 1,13 * * *`. GitHub có thể khởi chạy muộn. Xem kết quả trong [Kiểm tra tồn kho trên Render](https://github.com/24521757-creator/petcare-hub/actions/workflows/petcare-demo-stock.yml). Từng lượt hiển thị tổng mặt hàng vật lý, số mặt hàng có theo dõi tồn, tổng **Hiện có** và tổng **Có thể sử dụng**. Lượt có nhãn **Scheduled** là lượt tự chạy. Nút **Run workflow** tạo lượt kiểm tra ngay.
+
+### Docker trên máy cá nhân
+
+Từ thư mục gốc dự án, mở Docker Desktop và khởi động Odoo cùng PostgreSQL. Container lịch dùng mạng `petcare_hub_default`. Nhập tài khoản có quyền xem tồn kho.
 
 ```powershell
-$cred = Get-Credential -Message "Nhập tài khoản Odoo cho đồng bộ kho"
+$cred = Get-Credential -Message 'Nhập tài khoản Odoo để đọc tồn kho'
 $env:ODOO_LOGIN = $cred.UserName
 $env:ODOO_PASSWORD = $cred.GetNetworkCredential().Password
 $cfg = 'scripts/api_sync/cron/compose.yaml'
-docker compose -p petcare-api03 -f $cfg run --rm --no-deps scheduler python /app/sync_products_stock.py --input /app/cron/products_demo.json --dry-run --log-file /proof/preflight.log
-```
-
-Đọc SKU, vị trí kho và kế hoạch. Nếu mất kết nối, kiểm tra Docker và mạng. Nếu lỗi truy cập, kiểm tra tài khoản. Khi lệnh kết thúc thành công, mới bật lịch.
-
-4. Mở `scripts/api_sync/cron/root`. Lịch mặc định `0 1,13 * * *` chạy **08:00 và 20:00 giờ Việt Nam** mỗi ngày. Để có minh chứng sớm, có thể chọn hai giờ cách nhau 12 tiếng, trong đó lượt đầu cách hiện tại ít nhất 3–5 phút. Ví dụ, muốn chạy lúc **19:35** và **07:35** giờ Việt Nam thì thay năm trường đầu bằng `35 0,12 * * *`. Giữ nguyên lệnh còn lại và lưu file. Lịch dùng UTC; lấy giờ Việt Nam trừ 7, quy về khoảng 0–23.
-5. Bật lịch và kiểm tra chính tệp mà tiến trình cron đã nạp.
-
-```powershell
 docker compose -p petcare-api03 -f $cfg up -d scheduler
-docker compose -p petcare-api03 -f $cfg ps
 docker compose -p petcare-api03 -f $cfg exec scheduler cat /tmp/crontabs/root
 ```
 
-Chụp ảnh cấu hình có đủ hai giờ. Giữ Docker chạy và máy thức qua mốc giờ đã chọn. Cron đọc lại bản sao của lịch khi container khởi động. Nếu đổi `root` sau khi bật, chạy `docker compose -p petcare-api03 -f $cfg restart scheduler`.
-6. Sau mốc giờ, mở Terminal và đọc hai log sau. Trước lượt đầu tiên có thể chưa có file. Lệnh chạy tay và log preflight không dùng làm minh chứng lịch tự chạy.
+Lịch chạy hai lần mỗi ngày theo cùng giờ trên. Trong `scripts/api_sync/cron/logs/`, mỗi lượt thành công tạo file `stock-<thời điểm UTC>.csv`. Mở `cron.log` để xem `START` và `END exit=0`. Để kiểm tra ngay, chạy `docker compose -p petcare-api03 -f $cfg exec scheduler sh /app/cron/run-stock.sh`. Nếu đổi `cron/root`, khởi động lại scheduler để nạp lịch.
+
+Để lấy file từ **Render** ngay, cấu hình container với một tài khoản Odoo hợp lệ trên Render rồi dùng địa chỉ Render cho riêng lần chạy này.
 
 ```powershell
-Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
-Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
+docker compose -p petcare-api03 -f $cfg exec -e ODOO_URL=https://petcare-hub-shared-demo.onrender.com scheduler python /app/report_stock.py --csv /proof/stock-render.csv
 ```
 
-Chụp dòng **START**, thời gian UTC, kết quả đọc lại SKU, dòng **Hoàn tất**, và **END exit=0**. Nếu giá/tồn đã khớp mà script xác nhận dữ liệu đúng, lượt chạy tự động vẫn hợp lệ. Nếu exit khác 0, sửa lỗi theo log rồi đợi lượt cron kế tiếp. Có thể giữ lịch hai lần/ngày đã chọn hoặc đưa về lịch mặc định và khởi động lại scheduler.
+Mỗi dòng CSV là một biến thể vật lý đang hoạt động, gồm mã SKU, tên, số hiện có và số có thể sử dụng. Hai cột số lượng để trống nếu biến thể chưa bật theo dõi tồn. Báo cáo và log cục bộ nằm trong thư mục dự án. Giữ mật khẩu ở cấu hình riêng của máy.
 
 ## Minh chứng để nộp
 

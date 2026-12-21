@@ -50,44 +50,11 @@ Ba collection Postman nằm trong `scripts/api_sync/postman/`. Import collection
 
 **API-03 — Vận đơn (Thùy Trâm):** trong Odoo vào **Tồn kho → Hoạt động → Giao hàng**, mở một phiếu **thử** và ghi lại mã vận đơn cũ. Trong Environment đặt `picking_name` là tên phiếu thử, `tracking_number` là mã thử như `PCH-API03-DEMO-001`, `expect_missing=false` và để `tracking_batch` trống nếu đang chạy một phiếu. Gửi `01 Đăng nhập` → `02 Tìm đúng mã phiếu giao` → `03 Ghi mã vận đơn` → `04 Đọc lại phiếu giao`; tải lại phiếu Odoo và đối chiếu. Trường ghi là `carrier_tracking_ref`; mã demo không chứng minh đã kết nối hãng vận chuyển. Ca phiếu sai phải dừng trước bước ghi. Xem [hướng dẫn API-03](scripts/api_sync/API-03-huong-dan.md).
 
-### 4. Bật lịch tự đồng bộ giá và tồn kho
+### 4. Lịch kiểm tra tồn kho toàn bộ sản phẩm
 
-Lịch Docker cục bộ thuộc phần triển khai của Trâm và **gọi script API-02** của Xuân Dung; nó không chạy collection Postman và không tự cập nhật mã vận đơn. `scripts/api_sync/cron/root` đặt lịch `0 1,13 * * *` theo UTC, tương ứng **08:00 và 20:00 hằng ngày tại Việt Nam**. Bản Docker cục bộ chỉ chạy khi máy thức, Docker, Odoo và PostgreSQL hoạt động.
-
-Với Odoo dùng chung trên Render, workflow [Kiểm tra tồn kho trên Render](.github/workflows/petcare-demo-stock.yml) đọc tồn toàn bộ mặt hàng vật lý tại kho WH vào **08:00 và 20:00 giờ Việt Nam**. Mở lượt chạy GitHub Actions để xem số mặt hàng và tổng tồn. Vào **Tồn kho → Báo cáo → Tồn kho** trên Odoo để xem từng sản phẩm. Workflow chỉ đọc số liệu trong Odoo, không ghi lại giá hoặc số kiểm kê cố định.
-
-Odoo giữ hàng theo cấu hình phiếu giao và giảm cột **Hiện có** khi xác nhận xuất kho. Cột **Có thể sử dụng** phản ánh lượng còn có thể bán sau khi giữ hàng. Postman API-02 kiểm thử một SKU mỗi lượt, còn `sync_products_stock.py` nhận danh sách nhiều SKU. Để đồng bộ số kiểm kê từ bên ngoài, cần có nguồn số đếm theo SKU và vị trí kho. Chỉ bật ghi theo lịch sau khi có nguồn đó để tránh ghi đè các đơn đã phát sinh.
-
-Có thể chạy tay tại GitHub → **Actions → Kiểm tra tồn kho trên Render → Run workflow → main**. Workflow sử dụng Secrets `PETCARE_ODOO_LOGIN` và `PETCARE_ODOO_PASSWORD`. Lịch GitHub có thể bắt đầu trễ so với giờ cấu hình.
-
-1. Mở `scripts/api_sync/cron/products_demo.json`. Mẫu chứa SKU thử `PCH-TN09-TEST-A`, giá `100000`, tồn đếm `5`. Đây là **số tuyệt đối**, không phải dữ liệu tự lấy từ nhà cung cấp: mỗi lần chạy có thể đưa giá/tồn về các giá trị này. Chỉ dùng cho demo và kiểm tra đúng dữ liệu trước khi bật.
-2. Từ thư mục gốc dự án trong PowerShell, xác nhận Odoo đã chạy và mạng Docker `petcare_hub_default` tồn tại. Mạng, tên container Odoo hoặc cơ sở dữ liệu khác phải được chỉnh cho đúng trong `scripts/api_sync/cron/compose.yaml` trước khi tiếp tục.
-3. Nhập tài khoản Odoo có quyền phù hợp khi được hỏi và **xem trước**, chưa ghi dữ liệu:
-
-```powershell
-$cred = Get-Credential -Message 'Nhập tài khoản Odoo cho đồng bộ kho'
-$env:ODOO_LOGIN = $cred.UserName
-$env:ODOO_PASSWORD = $cred.GetNetworkCredential().Password
-$cfg = 'scripts/api_sync/cron/compose.yaml'
-docker compose -p petcare-api03 -f $cfg run --rm --no-deps scheduler python /app/sync_products_stock.py --input /app/cron/products_demo.json --dry-run --log-file /proof/preflight.log
-```
-
-4. Chỉ khi kế hoạch đúng SKU, kho, giá và số lượng mới bật lịch. Kiểm tra container và lịch mà cron thực sự đã nạp:
-
-```powershell
-docker compose -p petcare-api03 -f $cfg up -d scheduler
-docker compose -p petcare-api03 -f $cfg ps
-docker compose -p petcare-api03 -f $cfg exec scheduler cat /tmp/crontabs/root
-```
-
-5. Sau một mốc giờ, kiểm tra `scripts/api_sync/cron/logs/cron.log` và `sync.log` trên máy chạy scheduler. Tìm `START`, kết quả đọc lại SKU và `END exit=0`. Nếu giá/tồn đã đúng, log có thể ghi giữ nguyên; trường hợp đó không chứng minh có thay đổi dữ liệu. Chạy tay hoặc `--dry-run` không chứng minh cron đã tự chạy theo giờ. Nếu sửa file `cron/root`, khởi động lại scheduler để nạp lịch mới.
-
-```powershell
-Get-Content scripts/api_sync/cron/logs/cron.log -Encoding UTF8 -Tail 25
-Get-Content scripts/api_sync/cron/logs/sync.log -Encoding UTF8 -Tail 15
-```
-
-Tài khoản được truyền vào cấu hình container; người quản trị Docker trên máy có thể xem cấu hình đó. Không đăng ảnh chứa mật khẩu, không commit `.env` hoặc environment có mật khẩu. Lịch Docker là cấu hình riêng trên từng máy và không tự chạy chỉ vì pull code; lịch GitHub Actions trên `main` là cấu hình riêng cho Odoo Render dùng chung. Hướng dẫn chi tiết, ca lỗi và cách đối chiếu: [API-03 và cron](scripts/api_sync/API-03-huong-dan.md).
+- **Render dùng chung.** Vào [Actions → Kiểm tra tồn kho trên Render](https://github.com/24521757-creator/petcare-hub/actions/workflows/petcare-demo-stock.yml), mở lượt chạy để xem thời gian và tổng tồn kho WH. Lịch đặt **08:00 và 20:00 giờ Việt Nam** hằng ngày. GitHub có thể khởi chạy muộn. Để chạy ngay, bấm **Run workflow**, chọn `main`. Xem từng mặt hàng tại **Tồn kho → Báo cáo → Tồn kho** trong Odoo Render.
+- **Docker cục bộ.** Lịch cùng hai khung giờ, đọc toàn bộ mặt hàng vật lý đang hoạt động và lưu CSV vào `scripts/api_sync/cron/logs`. Máy cần thức và Docker cần chạy. Xem [cách bật và xuất CSV từ Render](scripts/api_sync/API-03-huong-dan.md#b-đặt-lịch-kiểm-tra-tồn-kho).
+- Cả hai lịch lấy số tồn hiện tại của Odoo. Odoo tính **Hiện có** theo giao dịch kho đã xác nhận và **Có thể sử dụng** sau khi trừ lượng đã giữ. Để ghi số kiểm kê mới từ nguồn ngoài, dùng `sync_products_stock.py` với danh sách số đếm theo SKU. Mẫu thử một SKU trong Postman dành cho kiểm thử API-02.
 
 **Các việc còn cần nhóm bổ sung hoặc xác nhận:**
 

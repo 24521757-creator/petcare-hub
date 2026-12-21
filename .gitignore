@@ -237,3 +237,6 @@ postgres-data/
 .DS_Store
 Thumbs.db
 ~$*
+
+# PETCARE HUB: locally generated stock reports
+/scripts/api_sync/cron/logs/

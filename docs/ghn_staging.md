@@ -2,8 +2,8 @@
 
 ## Lấy thông tin tài khoản thử nghiệm
 
-1. Tạo tài khoản hoặc đăng nhập [GHN Staging](https://5sao.ghn.dev/) và thiết lập shop/lấy hàng thử nghiệm.
-2. Mở [GHN Developer Staging](https://developer.ghn.dev/), đăng nhập số điện thoại của tài khoản staging, vào tài khoản → **Manage token / Quản lý token** để lấy Token. Xem [hướng dẫn GHN](https://developer.ghn.vn/vi/docs/token/get-token).
+1. Tạo tài khoản hoặc đăng nhập [GHN Staging](https://5sao.ghn.dev/) và thiết lập shop thử nghiệm. Trang có thể hiện mục **Báo cáo - Live**. Miễn là địa chỉ là `5sao.ghn.dev`, bạn đang dùng môi trường thử nghiệm.
+2. Mở [GHN Developer Staging](https://developer.ghn.dev/), đăng nhập số điện thoại của tài khoản staging, vào tài khoản → **Manage token / Quản lý token** để lấy Token. Xem [hướng dẫn GHN](https://developer.ghn.dev/vi/docs/token/get-token).
 3. Lấy **ShopId** của shop thử trong thông tin tài khoản/shop. Nếu giao diện không hiện, API [Get Shop](https://developer.ghn.vn/en/docs/shop/get-shop) trên staging trả `data.shops[]._id`. Dùng Token staging.
 
 ## Điền biến trên Render
