@@ -1,8 +1,445 @@
 {
   "exported_order_ids": [
-    1
+    1,
+    8,
+    10,
+    11,
+    13,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    30,
+    31
   ],
   "orders": [
+    {
+      "order_id": 31,
+      "order_code": "S00029",
+      "customer": {
+        "id": 66,
+        "name": "petcare_hub"
+      },
+      "total": 2364725.0,
+      "items": [
+        {
+          "product_id": 4,
+          "product_name": "[LAB3-PETSMART-5338786] Blue Buffalo Wilderness High Protein, Salmon with Wholesome Grains Adult Dry Dog Food",
+          "quantity": 1.0,
+          "unit_price": 2149750.0,
+          "subtotal": 2149750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 30,
+      "order_code": "S00028",
+      "customer": {
+        "id": 64,
+        "name": "Jone"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 27,
+      "order_code": "S00025",
+      "customer": {
+        "id": 63,
+        "name": "KIEM THU STRIPE - KHONG GIAO"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 26,
+      "order_code": "S00024",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 110000.0,
+      "items": [
+        {
+          "product_id": 2,
+          "product_name": "Hạt thử nghiệm TR-10",
+          "quantity": 1.0,
+          "unit_price": 100000.0,
+          "subtotal": 100000.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 24,
+      "order_code": "S00022",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2474725.0,
+      "items": [
+        {
+          "product_id": 6,
+          "product_name": "[LAB3-PETSMART-5154856] Hill's® Science Diet® Sensitive Stomach & Skin Adult Dry Dog Food - Chicken & Barley",
+          "quantity": 1.0,
+          "unit_price": 2249750.0,
+          "subtotal": 2249750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 23,
+      "order_code": "S00021",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 22,
+      "order_code": "S00020",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2062225.0,
+      "items": [
+        {
+          "product_id": 7,
+          "product_name": "[LAB3-PETSMART-5349022] Simply Nourish® Limited Ingredient Grain Free Large Breed Adult Dry Dog Food - Salmon & Sweet Potato",
+          "quantity": 1.0,
+          "unit_price": 1874750.0,
+          "subtotal": 1874750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 18,
+      "order_code": "S00016",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2007225.0,
+      "items": [
+        {
+          "product_id": 11,
+          "product_name": "[LAB3-PETSMART-5299994] Natural Balance Limited Ingredient Diets Adult Dry Dog Food - Salmon & Sweet Potato",
+          "quantity": 1.0,
+          "unit_price": 1824750.0,
+          "subtotal": 1824750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 21,
+      "order_code": "S00019",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 4509450.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 4,
+          "product_name": "[LAB3-PETSMART-5338786] Blue Buffalo Wilderness High Protein, Salmon with Wholesome Grains Adult Dry Dog Food",
+          "quantity": 1.0,
+          "unit_price": 2149750.0,
+          "subtotal": 2149750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 20,
+      "order_code": "S00018",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 6654175.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 4,
+          "product_name": "[LAB3-PETSMART-5338786] Blue Buffalo Wilderness High Protein, Salmon with Wholesome Grains Adult Dry Dog Food",
+          "quantity": 1.0,
+          "unit_price": 2149750.0,
+          "subtotal": 2149750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 8,
+      "order_code": "S00008",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 17,
+      "order_code": "S00015",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 16,
+      "order_code": "S00014",
+      "customer": {
+        "id": 3,
+        "name": "Administrator"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 13,
+      "order_code": "S00013",
+      "customer": {
+        "id": 19,
+        "name": "Trâm Bạch Đặng Thùy"
+      },
+      "total": 2144725.0,
+      "items": [
+        {
+          "product_id": 3,
+          "product_name": "[LAB3-PETSMART-5252900] Purina Pro Plan Sensitive Skin and Stomach Dry Dog Food Adult Salmon & Rice Formula Digestive Health",
+          "quantity": 1.0,
+          "unit_price": 1949750.0,
+          "subtotal": 1949750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 11,
+      "order_code": "S00011",
+      "customer": {
+        "id": 17,
+        "name": "Khách kiểm thử Stripe TR-10"
+      },
+      "total": 758725.0,
+      "items": [
+        {
+          "product_id": 9,
+          "product_name": "[LAB3-PETSMART-5379763] Pedigree® Grilled Steak & Vegetable Flavor Dry Dog Food",
+          "quantity": 1.0,
+          "unit_price": 689750.0,
+          "subtotal": 689750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
+    {
+      "order_id": 10,
+      "order_code": "S00010",
+      "customer": {
+        "id": 16,
+        "name": "Khách kiểm thử TR-10"
+      },
+      "total": 758725.0,
+      "items": [
+        {
+          "product_id": 9,
+          "product_name": "[LAB3-PETSMART-5379763] Pedigree® Grilled Steak & Vegetable Flavor Dry Dog Food",
+          "quantity": 1.0,
+          "unit_price": 689750.0,
+          "subtotal": 689750.0
+        },
+        {
+          "product_id": 1,
+          "product_name": "[Delivery_007] Standard delivery",
+          "quantity": 1.0,
+          "unit_price": 0.0,
+          "subtotal": 0.0
+        }
+      ]
+    },
     {
       "order_id": 1,
       "order_code": "S00001",
