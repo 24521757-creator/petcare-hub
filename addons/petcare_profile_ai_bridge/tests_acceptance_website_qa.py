@@ -16,6 +16,7 @@ def run():
     assert module.WebsiteAssistant._question_intent('Chó và mèo chơi gì?')[0] is None
     assert module.WebsiteAssistant._question_scope('Thời tiết hôm nay thế nào?') == 'unclear'
     assert module.WebsiteAssistant._question_scope('Tìm đồ chơi cho mèo') == 'relevant'
+    assert module.WebsiteAssistant._question_scope('lược chải lông đi bạn') == 'relevant'
     assert module.WebsiteAssistant._question_scope('Thùi ăn gì?', 'Thùi') == 'relevant'
     assert module.WebsiteAssistant._question_scope('Mèo của tôi, email test@example.invalid') == 'sensitive'
     assert module.WebsiteAssistant._question_scope('Gọi số 0901234567') == 'sensitive'

@@ -67,7 +67,7 @@ class WebsiteAssistant(http.Controller):
         if any(re.search(pattern, plain, re.I) for pattern in sensitive):
             return 'sensitive'
         terms = (r'\b(thu cung|cun|meo|pet|dog|cat|kitten|puppy|'
-                 r'do choi|thuc an|pate|grooming|spa|cham soc thu cung|'
+                 r'do choi|thuc an|pate|grooming|spa|cham soc thu cung|chai long|'
                  r'thu y|san pham|cua hang|cao sofa|cao ghe|cao mong|tru cao|ban cao|'
                  r'don hang|giao hang|ton kho|choi voi|giong cho|giong meo)\b')
         clean_name = ''.join(c for c in unicodedata.normalize('NFD', (pet_name or '').casefold())
