@@ -9,6 +9,10 @@ class PetProfile(models.Model):
     # model. These are read-only aliases of the authoritative profile fields.
     weight = fields.Float(related='weight_kg', readonly=True)
     pc_ai_coat = fields.Selection(related='coat_type', readonly=True)
+    pc_ai_scratch_preference = fields.Selection(
+        [('horizontal', 'Thích cào ngang'), ('vertical', 'Thích cào đứng')],
+        string='Sở thích đã lưu', copy=False,
+    )
 
     def action_pc_profile_advice(self):
         self.ensure_one()

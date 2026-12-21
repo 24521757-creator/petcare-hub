@@ -58,6 +58,11 @@ with psycopg2.connect(host=url.hostname, port=url.port or 5432,
             (shared_addons, 'installed'),
         )
         installed_addons = {name for name, in cur.fetchall()}
+        cur.execute(
+            'SELECT state, latest_version FROM ir_module_module WHERE name = %s',
+            ('petcare_profile_ai_bridge',),
+        )
+        assistant_module = cur.fetchone()
 if not completed:
     if dbname != 'petcare_hub':
         raise RuntimeError('UC-06 migration is only enabled for petcare_hub')
@@ -75,4 +80,12 @@ if missing_addons and dbname == 'petcare_hub':
         'odoo', '-c', path, '-d', dbname,
         '-i', ','.join(missing_addons), '--stop-after-init', '--no-http',
     ], check=True)
+# Upgrade the assistant schema and QWeb views before serving the new controller.
+if assistant_module and assistant_module[0] in ('installed', 'to upgrade'):
+    installed_version = tuple(int(part) for part in (assistant_module[1] or '0').split('.'))
+    if installed_version < (19, 0, 1, 1, 0):
+        subprocess.run([
+            'odoo', '-c', path, '-d', dbname,
+            '-u', 'petcare_profile_ai_bridge', '--stop-after-init', '--no-http',
+        ], check=True)
 os.execvp('odoo', ['odoo', '-c', path])

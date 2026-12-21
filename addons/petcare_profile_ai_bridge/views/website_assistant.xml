@@ -42,6 +42,7 @@
         .header{position:relative;flex:none;background:#316b52;color:white;padding:13px 48px 13px 16px}.header h3{margin:0 0 5px;font-size:17px}.header small{color:#e8f4eb}.header .close-chat{position:absolute;top:10px;right:12px;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:white;font-size:27px;line-height:1;cursor:pointer}.header .close-chat:hover,.header .close-chat:focus-visible{background:#ffffff30;outline:2px solid #fff;outline-offset:1px}.pet-picker{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px}.pet-picker select{width:auto;max-width:100%;padding:4px 8px;border:1px solid #bcd6c5;border-radius:8px;background:white;color:#253b30;font:inherit}
         .content{display:flex;flex:1;min-height:0;flex-direction:column}.conversation{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px;scroll-behavior:smooth}.bubble{padding:10px 12px;border-radius:14px;line-height:1.45;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:white;border:1px solid #dfeae2;border-bottom-left-radius:4px}.user{background:#d8eadc;margin-left:32px;border-bottom-right-radius:4px}.notice{background:#f7f2e7}.product{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;background:white;border:1px solid #dfeae2;border-radius:10px}.product img{width:60px;height:60px;object-fit:contain}.product a{font-weight:600}
         form{flex:none;padding:10px 12px;background:white;border-top:1px solid #dfeae2}.composer{display:flex;align-items:end;gap:8px}.composer textarea{flex:1;min-width:0;max-height:96px;resize:vertical;padding:9px;border:1px solid #b7cbbf;border-radius:10px;font:inherit}.composer button{width:auto;min-width:48px;min-height:40px;margin:0;padding:8px 10px}button{background:#27644c;color:white;border:0;border-radius:9px;cursor:pointer;font:inherit;font-weight:600}.quick-action{background:transparent;color:#27644c;padding:5px 0;margin:4px 0 0;text-align:left;font-size:12px}.quick-action:hover{text-decoration:underline}a{color:#27644c}small{line-height:1.3;color:#52695c}.privacy{font-size:11px;margin-top:5px}.privacy summary{cursor:pointer}
+        .send-status{margin:0 0 7px;color:#52695c;font-size:12px}.send-status:empty{display:none}button:disabled{opacity:.6;cursor:wait}
       </style>
     </head><body><div class="header"><button id="close_assistant" class="close-chat" type="button" aria-label="Đóng trợ lý">×</button><h3>🐾 Trợ lý PetCare</h3><small>Cùng tìm món phù hợp cho bé</small>
       <div t-if="not is_guest" class="pet-picker"><label for="assistant_pet">Đang tư vấn cho</label><select id="assistant_pet" name="pet_id" form="assistant_form"><option value="0" t-att-selected="'selected' if not selected_id else None">Tìm chung</option><t t-foreach="pets" t-as="pet"><option t-att-value="pet.id" t-att-selected="'selected' if selected_id == pet.id else None"><t t-esc="pet.name"/></option></t></select></div>
@@ -53,26 +54,139 @@
       <t t-if="question"><div class="bubble user"><t t-esc="question"/></div></t>
       <p t-if="error" class="bubble notice" role="alert"><t t-esc="error"/></p>
       <div t-if="answer" t-attf-class="bubble #{'bot' if answer_from_ai else 'notice'}" role="status"><t t-esc="answer"/><br/><small t-if="answer_from_ai">Trả lời chung từ AI, có thể sai; hãy kiểm tra với nguồn đáng tin cậy hoặc bác sĩ thú y.</small></div>
-      <div t-if="browse_url and not result" class="bubble bot">Mình chưa tìm được món phù hợp để giới thiệu ngay. Bạn có thể xem thêm trong cửa hàng; nhớ kiểm tra thông tin sản phẩm trước khi chọn nhé.<br/><a t-att-href="browse_url" target="_top">Xem danh mục →</a></div>
+      <div t-if="preference_offer and selected_pet" class="bubble bot">
+        <button class="quick-action" type="submit" form="assistant_form" name="action"
+                t-att-value="'save_preference:' + preference_offer">Lưu cho <t t-esc="selected_pet.name"/></button>
+        <small> Dùng sở thích này cho lần tư vấn sau.</small>
+      </div>
+      <div t-if="saved_preference and selected_pet" class="bubble bot">
+        Đã lưu cho <t t-esc="selected_pet.name"/>: thích <t t-esc="saved_preference"/>.
+        <button class="quick-action" type="submit" form="assistant_form" name="action" value="clear_preference">Bỏ lưu</button>
+      </div>
+      <div t-if="browse_url and not result" class="bubble bot"><t t-if="not answer">Mình chưa có món phù hợp để giới thiệu ngay. Bạn có thể xem thêm trong cửa hàng; nhớ kiểm tra thông tin sản phẩm trước khi chọn nhé.<br/></t><a t-att-href="browse_url" target="_top">Xem danh mục →</a></div>
       <t t-if="result"><div t-if="result['status'] == 'no_match'" class="bubble bot" role="status">
           Mình chưa tìm thấy sản phẩm đủ thông tin phù hợp cho bé. Bạn có thể xem toàn bộ cửa hàng hoặc kiểm tra lại hồ sơ nhé.
           <br/><a href="/my/pets" target="_top">Xem hồ sơ thú cưng</a> · <a href="/shop" target="_top">Xem cửa hàng</a>
         </div>
-        <t t-else=""><div class="bubble bot"><t t-if="result['status'] == 'catalog'">Mình tìm được vài sản phẩm để bạn tham khảo cho bé 🐾 Bạn xem thêm thông tin chi tiết trước khi chọn nhé.</t><t t-else="">Mình tìm được các sản phẩm đã duyệt cho bé 🐾 Bạn xem chi tiết từng món nhé.</t></div>
+        <t t-else=""><div class="bubble bot"><t t-if="result.get('cards')">Một vài món bạn có thể xem thêm 🐾</t><t t-else="">Mình tìm được các sản phẩm đã duyệt cho bé 🐾 Bạn xem chi tiết từng món nhé.</t></div>
           <div t-if="result['status'] == 'fallback'" class="bubble notice">Chưa có diễn giải từ AI. Các sản phẩm được chọn theo thông tin đã duyệt.</div>
-          <div class="product" t-foreach="result['products']" t-as="product"><img t-att-src="'/web/image/product.template/%s/image_128' % product.id" alt=""/><div><a t-att-href="product.website_url" target="_top"><t t-esc="product.name"/></a><br/><strong t-out="result['prices'][product.id]['price_reduce']" t-options="{'widget': 'monetary', 'display_currency': request.website.currency_id}"/><br/><small><t t-if="result['status'] == 'catalog'">Sản phẩm tham khảo · Chưa xác minh tồn kho và độ phù hợp</t><t t-elif="product.type == 'service'">Chưa kiểm tra lịch trống</t><t t-else="">Còn khả dụng khi kiểm tra</t></small><br/><a t-att-href="product.website_url" target="_top">Xem sản phẩm →</a></div></div>
+          <div class="product" t-foreach="result['products']" t-as="product">
+            <img t-att-src="'/web/image/product.template/%s/image_128' % product.id" alt=""/>
+            <div>
+              <a t-att-href="product.website_url" target="_top"><t t-esc="result.get('reference_number', product_index + 1)"/>. <t t-esc="product.name"/></a><br/>
+              <strong t-out="result['prices'][product.id]['price_reduce']" t-options="{'widget': 'monetary', 'display_currency': request.website.currency_id}"/><br/>
+              <t t-set="card" t-value="result.get('cards', {}).get(product.id)"/>
+              <small t-if="card">
+                <t t-if="card['public_available_qty'] is not None">Còn <t t-out="'%g' % card['public_available_qty']"/></t>
+                <t t-elif="card['availability'] == 'available'">Còn hàng khi kiểm tra</t>
+                <t t-elif="card['availability'] == 'out'">Hiện hết hàng</t>
+                <t t-else="">Chưa có số tồn trên website</t>
+                · <t t-if="card['verified_for_profile']">Đã đối chiếu hồ sơ</t><t t-else="">Món tham khảo</t>
+              </small>
+              <small t-elif="product.type == 'service'">Chưa kiểm tra lịch trống</small>
+              <small t-else="">Còn khả dụng khi kiểm tra</small><br/>
+              <a t-att-href="product.website_url" target="_top">Xem sản phẩm →</a>
+            </div>
+          </div>
           <div t-if="not answer and result['advice']" class="bubble bot"><t t-esc="result['advice']"/></div>
         </t>
       </t>
       <p><small>Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</small></p></div>
       <t t-if="not is_guest"><form id="assistant_form" action="/petcare/assistant" method="post">
         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+        <p id="assistant_send_status" class="send-status" role="status"/>
         <div class="composer"><textarea id="assistant_question" name="question" maxlength="500" rows="2" aria-label="Câu hỏi cho trợ lý" placeholder="Bạn muốn tìm gì cho bé?"/><button type="submit" name="action" value="ask" aria-label="Gửi câu hỏi">Gửi</button></div>
         <button class="quick-action" type="submit" name="action" value="recommend">✨ Gợi ý sản phẩm theo hồ sơ</button>
         <small>Cuộc trò chuyện được lưu để hỗ trợ tư vấn.</small><details class="privacy"><summary>Thông tin tư vấn</summary>Câu hỏi gần đây, loài, cân nặng và kiểu lông có thể được gửi tới Gemini. Đừng nhập thông tin cá nhân. Gợi ý không thay thế tư vấn thú y; tình trạng hàng có thể thay đổi.</details>
       </form></t>
       </div>
-      <script>var chat = document.getElementById('assistant_conversation'); if (chat) chat.scrollTop = chat.scrollHeight; var closeAssistant = document.getElementById('close_assistant'); if (closeAssistant) closeAssistant.addEventListener('click', function () { var frame = window.frameElement; var launcher = frame &amp;&amp; frame.closest('.pc-assistant-launcher'); if (launcher) { launcher.open = false; launcher.querySelector('summary').focus(); } });</script>
+      <script>
+        (() => {
+          const chat = document.getElementById('assistant_conversation');
+          chat.scrollTop = chat.scrollHeight;
+          document.getElementById('close_assistant').addEventListener('click', () => {
+            const launcher = window.frameElement?.closest('.pc-assistant-launcher');
+            if (launcher) {
+              launcher.open = false;
+              launcher.querySelector('summary').focus();
+            }
+          });
+
+          const form = document.getElementById('assistant_form');
+          if (!form) return;
+          const status = document.getElementById('assistant_send_status');
+          const question = document.getElementById('assistant_question');
+          let sending = false;
+
+          function showSignIn() {
+            const link = document.createElement('a');
+            link.href = '/web/login?redirect=/my/pets';
+            link.target = '_top';
+            link.textContent = 'Đăng nhập lại';
+            status.replaceChildren('Phiên đăng nhập đã hết. ', link, ' để tiếp tục nhé.');
+          }
+
+          form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (sending) return;
+            const action = event.submitter?.value || 'ask';
+            if (action === 'ask' &amp;&amp; !question.value.trim()) {
+              question.focus();
+              return;
+            }
+            const data = new URLSearchParams(new FormData(form));
+            data.set('action', action);
+            const buttons = Array.from(form.elements).filter(control => control.type === 'submit');
+            const submittedQuestion = question.value;
+            sending = true;
+            buttons.forEach(button => { button.disabled = true; });
+            status.textContent = 'Mình đang xem câu hỏi của bạn…';
+            chat.setAttribute('aria-busy', 'true');
+            const controller = new AbortController();
+            const timer = window.setTimeout(() => controller.abort(), 40000);
+            try {
+              const response = await fetch(form.action, {
+                method: 'POST', body: data, mode: 'same-origin', signal: controller.signal,
+              });
+              if (response.status === 401 || response.status === 403 ||
+                  (response.redirected &amp;&amp; new URL(response.url).pathname === '/web/login')) {
+                showSignIn();
+                return;
+              }
+              if (!response.ok) {
+                if (response.status === 400) {
+                  status.textContent = 'Mình chưa gửi được câu hỏi. Bạn sao chép câu hỏi rồi tải lại trang để thử nhé.';
+                  return;
+                }
+                throw new Error('Assistant response ' + response.status);
+              }
+              const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+              const nextChat = page.getElementById('assistant_conversation');
+              if (!nextChat) throw new Error('Assistant conversation missing');
+              if (!page.getElementById('assistant_form')) {
+                showSignIn();
+                return;
+              }
+              const rejected = nextChat.querySelector('[role="alert"]');
+              chat.replaceChildren(...nextChat.childNodes);
+              chat.scrollTop = chat.scrollHeight;
+              status.textContent = '';
+              if (action === 'ask' &amp;&amp; question.value === submittedQuestion &amp;&amp; !rejected) {
+                question.value = '';
+              }
+            } catch (error) {
+              status.textContent = error.name === 'AbortError'
+                ? 'Mình chờ phản hồi hơi lâu. Câu hỏi vẫn còn trong ô, bạn có thể thử lại.'
+                : 'Mình chưa nhận được phản hồi. Câu hỏi vẫn còn trong ô, bạn có thể thử lại.';
+            } finally {
+              window.clearTimeout(timer);
+              sending = false;
+              buttons.forEach(button => { button.disabled = false; });
+              chat.removeAttribute('aria-busy');
+            }
+          });
+        })();
+      </script>
     </body></html>
   </template>
 </odoo>

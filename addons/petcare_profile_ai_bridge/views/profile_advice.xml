@@ -25,6 +25,8 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
                 <group string="Trợ lý gợi ý">
+                    <field name="pc_ai_scratch_preference" groups="base.group_system,petcare_ai_assistant.group_uc10_staff"
+                           help="Sở thích khách xác nhận trong trợ lý PetCare."/>
                     <button name="action_pc_profile_advice" type="object"
                             string="Lấy gợi ý sản phẩm" class="btn-primary"
                             groups="base.group_system,petcare_ai_assistant.group_uc10_staff"/>
