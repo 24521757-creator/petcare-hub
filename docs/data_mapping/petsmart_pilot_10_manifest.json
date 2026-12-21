@@ -1,0 +1,7 @@
+[
+  {"source": "petsmart", "seed_sku": "LAB3-PETSMART-5372250", "candidate_skus": ["5287506", "5287508"]},
+  {"source": "petsmart", "seed_sku": "LAB3-PETSMART-5349022", "candidate_skus": ["5349021"]},
+  {"source": "petsmart", "seed_sku": "LAB3-PETSMART-5252900", "candidate_skus": ["5339374", "5339575"]},
+  {"source": "petsmart", "seed_sku": "LAB3-PETSMART-5135727", "candidate_skus": ["5272611", "5362681", "5362683"]},
+  {"source": "petsmart", "seed_sku": "LAB3-PETSMART-5154856", "candidate_skus": ["5154855", "5242066"]}
+]

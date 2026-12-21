@@ -180,6 +180,31 @@ cách Việt hóa tên, quy cách và ảnh; kiểm tra trùng với database tr
 luôn thành công; có thể dùng HTML đã lưu hợp lệ và ghi rõ thời điểm lấy dữ
 liệu. Không tăng số lượng bằng cách đổi mã hoặc nhân bản một sản phẩm.
 
+### Lô thử crawl 10 SKU mới
+
+`petsmart_pilot_10_manifest.json` chọn 10 SKU biến thể từ năm trang PetSmart
+đã có trong bộ seed. `crawl_batch_preview.py` dùng lại hàm trích xuất của
+`crawl_product.py`, tải mỗi trang một lần, kiểm tra SKU/URL/giá nguồn và quy
+tắc danh mục, rồi đối chiếu từng SKU với toàn bộ 755 bản ghi seed và CSV 762
+bản ghi xuất từ Odoo dùng chung ngày 21/12/2026. Chạy từ thư mục gốc repo:
+
+```powershell
+python -B -X utf8 .\scripts\product_pipeline\crawl_batch_preview.py `
+  --manifest .\docs\data_mapping\petsmart_pilot_10_manifest.json `
+  --existing-export "đường_dẫn_đến_CSV_Odoo_đủ_762_dòng" `
+  --expected-existing-count 762 --rate 25000 `
+  --out-json .\docs\data_mapping\petsmart_pilot_10_raw.json `
+  --out-preview .\docs\data_mapping\petsmart_pilot_10_preview_DO_NOT_IMPORT.csv
+```
+
+Kết quả có 10 SKU và 10 URL nguồn khác nhau, giá USD dương, breadcrumb đều
+map vào `Chó / Thức ăn cho chó / Thức ăn khô`. Đối chiếu đọc-only trên bản sao
+`petcare_hub_mapping_test` cũng trả 0 SKU trùng. CSV chỉ để duyệt; cột tên
+Việt, quy cách và ảnh tải về còn trống, trạng thái `REVIEW_REQUIRED`.
+**Không nhập CSV này vào Odoo.** Bản xuất 762 dòng là ảnh chụp tại thời điểm
+xuất; cần xuất lại toàn bộ từ database đích ngay trước đợt nhập thật. Giá VNĐ
+trong preview dùng tỷ lệ mẫu 25.000, không phải tỷ giá hiện hành.
+
 ### Mốc Odoo dùng chung trên Render
 
 CSV xuất ngày 21/12/2026 có 762 `product.template`, đúng ba cột `Tên`,

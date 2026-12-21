@@ -135,7 +135,7 @@ def matches_source_id(old_sku, old_url, source, source_id):
 
 
 def check_existing_skus(sku, source, source_id, source_url, existing_export=None,
-                        expected_existing_count=None):
+                        expected_existing_count=None, announce=True):
     for filename in ("products.json", "toys.json", "cat_catalog_extra.json"):
         for product in json.loads((SEED / filename).read_text(encoding="utf-8")):
             old_sku = product.get("sku") or ""
@@ -172,7 +172,8 @@ def check_existing_skus(sku, source, source_id, source_url, existing_export=None
                 raise ValueError(f"Sản phẩm đã có trên Odoo Render: {old_sku or old_url}")
             if matches_source_id(old_sku, old_url, source, source_id):
                 raise ValueError(f"Mã nguồn đã có trên Odoo Render: {source_id}")
-        print(f"Đã kiểm tra {len(rows)} bản ghi xuất từ Odoo: không trùng SKU/URL nguồn")
+        if announce:
+            print(f"Đã kiểm tra {len(rows)} bản ghi xuất từ Odoo: không trùng SKU/URL nguồn")
     local_ids = DATA_DIR / "odoo_existing_ids_LOCAL.csv"
     if local_ids.exists():
         headers, rows = read_csv(local_ids)
