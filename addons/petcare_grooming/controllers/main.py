@@ -13,7 +13,7 @@ class GroomingBookingController(http.Controller):
         website=True,
         methods=["GET"],
     )
-    def grooming_book(self, **kwargs):
+    def grooming_book(self, pet_id=None, **kwargs):
         partner = request.env.user.partner_id
         pet_domain = [
             ("customer_id", "=", partner.id),
@@ -22,6 +22,13 @@ class GroomingBookingController(http.Controller):
         if kwargs.get("species") in ("dog", "cat"):
             pet_domain.append(("species", "=", kwargs["species"]))
         pets = request.env["petcare.pet"].sudo().search(pet_domain)
+        try:
+            selected_pet_id = int(pet_id)
+        except (TypeError, ValueError):
+            selected_pet_id = None
+        if selected_pet_id not in pets.ids:
+            selected_pet_id = None
+
         slots = request.env["petcare.timeslot"].sudo().search([
             ("active", "=", True),
             ("start_datetime", ">", fields.Datetime.now()),
@@ -32,6 +39,7 @@ class GroomingBookingController(http.Controller):
             "error": False,
             "pets": pets,
             "slots": slots,
+            "selected_pet_id": selected_pet_id,
         })
 
     @http.route(
@@ -126,6 +134,7 @@ class GroomingBookingController(http.Controller):
                 "pets": pets,
                 "slots": slots,
                 "error": str(exc),
+                "selected_pet_id": pet.id,
             })
 
         return request.render("petcare_grooming.grooming_booking_success", {

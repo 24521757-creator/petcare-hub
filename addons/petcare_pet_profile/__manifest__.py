@@ -1,6 +1,6 @@
 {
     "name": "PetCare Hub - Pet Profile",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Quan ly ho so thu cung - UC04 / NH08",
     "category": "Website",
     "depends": ["petcare_foundation", "portal", "website"],

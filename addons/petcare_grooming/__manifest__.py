@@ -1,6 +1,6 @@
 {
     "name": "PetCare Hub - Grooming",
-    "version": "19.0.1.0.2",
+    "version": "19.0.1.0.3",
     "depends": ["website_sale", "payment", "petcare_pet_profile"],
     "data": [
     "security/ir.model.access.csv",

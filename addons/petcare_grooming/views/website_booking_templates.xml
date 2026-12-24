@@ -66,7 +66,8 @@
                                             class="form-select" required="required">
                                         <option value="">Chọn thú cưng</option>
                                         <option t-foreach="pets" t-as="pet"
-                                                t-att-value="pet.id">
+                                                t-att-value="pet.id"
+                                                t-att-selected="'selected' if pet.id == selected_pet_id else None">
                                             <t t-out="pet.name"/> (<t t-out="'Chó' if pet.species == 'dog' else 'Mèo'"/> · <t t-out="pet.weight_kg"/> kg)
                                         </option>
                                     </select>

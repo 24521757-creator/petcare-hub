@@ -47,6 +47,11 @@ with os.fdopen(fd, 'w', encoding='utf-8') as stream:
 # original price script checks the expected rules and stops on custom data.
 marker = 'petcare.render.uc06_prices_20261220'
 shared_addons = ('petcare_ghn_staging', 'petcare_stock_count')
+view_versions = {
+    'petcare_profile_ai_bridge': (19, 0, 1, 1, 1),
+    'petcare_pet_profile': (19, 0, 1, 0, 1),
+    'petcare_grooming': (19, 0, 1, 0, 3),
+}
 with psycopg2.connect(host=url.hostname, port=url.port or 5432,
                       user=unquote(url.username), password=unquote(url.password or ''),
                       dbname=dbname) as conn:
@@ -59,10 +64,10 @@ with psycopg2.connect(host=url.hostname, port=url.port or 5432,
         )
         installed_addons = {name for name, in cur.fetchall()}
         cur.execute(
-            'SELECT state, latest_version FROM ir_module_module WHERE name = %s',
-            ('petcare_profile_ai_bridge',),
+            'SELECT name, latest_version FROM ir_module_module WHERE name IN %s AND state IN %s',
+            (tuple(view_versions), ('installed', 'to upgrade')),
         )
-        assistant_module = cur.fetchone()
+        installed_view_versions = cur.fetchall()
 if not completed:
     if dbname != 'petcare_hub':
         raise RuntimeError('UC-06 migration is only enabled for petcare_hub')
@@ -80,12 +85,15 @@ if missing_addons and dbname == 'petcare_hub':
         'odoo', '-c', path, '-d', dbname,
         '-i', ','.join(missing_addons), '--stop-after-init', '--no-http',
     ], check=True)
-# Upgrade the assistant schema and QWeb views before serving the new controller.
-if assistant_module and assistant_module[0] in ('installed', 'to upgrade'):
-    installed_version = tuple(int(part) for part in (assistant_module[1] or '0').split('.'))
-    if installed_version < (19, 0, 1, 1, 1):
-        subprocess.run([
-            'odoo', '-c', path, '-d', dbname,
-            '-u', 'petcare_profile_ai_bridge', '--stop-after-init', '--no-http',
-        ], check=True)
+# Reload changed QWeb views in the existing database before accepting traffic.
+outdated_addons = [
+    name for name, version in installed_view_versions
+    if tuple(int(part) for part in (version or '0').split('.')) < view_versions[name]
+    and (completed or name != 'petcare_grooming')
+]
+if outdated_addons:
+    subprocess.run([
+        'odoo', '-c', path, '-d', dbname,
+        '-u', ','.join(outdated_addons), '--stop-after-init', '--no-http',
+    ], check=True)
 os.execvp('odoo', ['odoo', '-c', path])

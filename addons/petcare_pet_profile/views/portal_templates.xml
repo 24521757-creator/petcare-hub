@@ -94,7 +94,7 @@
                                            class="pc-btn-outline">
                                             Chỉnh sửa
                                         </a>
-                                        <a t-if="pet.active" href="/petcare/booking" class="btn petcare-btn pc-btn-compact">
+                                        <a t-if="pet.active" t-att-href="'/grooming/book?pet_id=%s' % pet.id" class="btn petcare-btn pc-btn-compact">
                                             Đặt lịch spa →
                                         </a>
                                         <form t-if="pet.active"
